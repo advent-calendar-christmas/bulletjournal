@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>yasmina. — Personal Blog & Bullet Journal</title>
+  <title>Yasmina — Personal Blog & Bullet Journal</title>
 
   <!-- Google Fonts: EB Garamond, Playfair Display, Lora, Inter, Quicksand, Caveat -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -146,6 +146,25 @@
     #themeDrawer, #mobileSidebar {
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
+    /* Visual Bookshelf Styling */
+    .shelf-plank {
+      height: 16px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 26%, #c8a986) 0%, color-mix(in srgb, var(--accent-primary) 18%, #9c7a54) 100%);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14), inset 0 2px 2px rgba(255, 255, 255, 0.35);
+    }
+    .shelf-book {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+    }
+    .shelf-book:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.18);
+      z-index: 10;
+    }
+    .active-day-ring {
+      box-shadow: 0 0 0 2.5px var(--accent-primary);
+    }
   </style>
 </head>
 <body class="paper-dot-grid antialiased">
@@ -157,9 +176,9 @@
     <button onclick="toggleMobileSidebar(true)" class="p-2 rounded-xl border border-ink hover:bg-secondary transition" aria-label="Open menu">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <div class="flex items-center gap-2">
-      <span id="mobileBrandInitial" class="w-7 h-7 rounded-full bg-primary flex items-center justify-center font-heading text-base">y</span>
-      <span id="mobileBrandTitle" class="font-heading text-xl font-semibold">yasmina.</span>
+    <div onclick="navigateTo('blog-feed')" class="flex items-center gap-2.5 cursor-pointer">
+      <span class="w-8 h-8 rounded-full bg-primary flex items-center justify-center font-heading text-lg text-white">Y</span>
+      <span class="font-heading text-xl font-semibold tracking-tight">Yasmina</span>
     </div>
     <button onclick="toggleThemeDrawer(true)" class="p-2 rounded-xl border border-ink hover:bg-secondary transition" aria-label="Customize Theme">
       <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -178,20 +197,20 @@
 
     <!-- LEFT NOTEBOOK SIDEBAR (~260px on desktop, slide-out on mobile) -->
     <aside id="mobileSidebar" class="sidebar-surface fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-[264px] flex-shrink-0 flex flex-col -translate-x-full lg:translate-x-0">
-      <!-- Editable Brand Header -->
+      <!-- Permanent Brand Header -->
       <div class="px-6 pt-6 pb-4 flex items-start justify-between gap-2">
-        <div class="flex items-center gap-3 flex-1 min-w-0">
-          <div id="sidebarBrandInitial" onclick="navigateTo('blog-feed')" class="w-9 h-9 rounded-full bg-primary flex-shrink-0 flex items-center justify-center font-heading text-xl shadow-sm cursor-pointer">y</div>
+        <div onclick="navigateTo('blog-feed')" class="flex items-center gap-3.5 flex-1 min-w-0 cursor-pointer select-none">
+          <div class="w-11 h-11 rounded-full bg-primary flex-shrink-0 flex items-center justify-center font-heading text-2xl text-white shadow-sm">Y</div>
           <div class="min-w-0 flex-1">
-            <input type="text" id="siteTitleInput" value="yasmina." oninput="updateSiteBrand('siteTitle', this.value)" title="Click to rename your blog" class="w-full bg-transparent font-heading text-2xl font-semibold leading-none tracking-tight focus:outline-none focus:border-b border-ink" />
-            <input type="text" id="siteSubtitleInput" value="wannabe daily · no context" oninput="updateSiteBrand('siteSubtitle', this.value)" title="Click to edit subtitle" class="w-full bg-transparent text-[10px] uppercase tracking-[0.14em] text-muted mt-1 focus:outline-none focus:border-b border-ink" />
+            <div class="font-heading text-2xl font-semibold leading-none tracking-tight text-ink">Yasmina</div>
+            <div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5 font-medium">PERSONAL BLOG</div>
           </div>
         </div>
         <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-secondary text-sm">✕</button>
       </div>
 
       <!-- Cloud Sync Status Badge -->
-      <div class="px-6 pb-3">
+      <div class="px-6 pb-3 flex flex-wrap items-center gap-1.5">
         <div id="cloudSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/70 text-[10px] font-medium text-muted">
           <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           <span id="cloudSyncText">Connecting to cloud…</span>
@@ -205,9 +224,6 @@
           <p class="px-3 text-[10px] uppercase tracking-[0.16em] text-muted font-semibold mb-2">Journal</p>
           <button onclick="navigateTo('blog-feed')" id="nav-blog-feed" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
             <span class="text-base">📖</span><span>Daily Feed</span>
-          </button>
-          <button onclick="openNewPostEditor()" id="nav-write-post" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
-            <span class="text-base">✍️</span><span>Longer Yap</span>
           </button>
         </div>
 
@@ -226,6 +242,12 @@
           <button onclick="navigateTo('life-mind')" id="nav-life-mind" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
             <span class="text-base">☁️</span><span>Life & Mind</span>
           </button>
+          <button onclick="navigateTo('finance')" id="nav-finance" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">💰</span><span>Spending & Savings</span>
+          </button>
+          <button onclick="navigateTo('pumpky')" id="nav-pumpky" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">🐾</span><span>Pumpky</span>
+          </button>
           <button onclick="navigateTo('study')" id="nav-study" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
             <span class="text-base">🎓</span><span>Study Tracker</span>
           </button>
@@ -237,6 +259,15 @@
           <button onclick="navigateTo('bookshelf')" id="nav-bookshelf" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
             <span class="text-base">📚</span><span>Bookshelf & Reviews</span>
           </button>
+        </div>
+
+        <!-- TINY PUMPKY VET NOTIFICATION SQUARE -->
+        <div class="pt-3 border-t border-ink space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <p class="text-[10px] uppercase tracking-[0.16em] text-muted font-semibold">🐾 Pumpky Vet</p>
+            <button onclick="navigateTo('pumpky')" class="text-[10px] text-primary hover:underline font-medium">Open</button>
+          </div>
+          <div id="sidebarPumpkyVetCard" onclick="navigateTo('pumpky')" class="p-2.5 rounded-2xl border border-ink bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition"></div>
         </div>
 
         <!-- TINY EXAM & STUDY MINI-CALENDAR -->
@@ -292,16 +323,20 @@
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
             <div>
               <span class="font-script text-2xl text-primary block mb-1">wannabe daily (posted when i remembered)</span>
-              <h2 class="font-heading text-4xl sm:text-5xl font-semibold tracking-tight">no context.</h2>
+              <h2 class="font-heading text-4xl sm:text-5xl font-semibold tracking-tight">Blog</h2>
               <p class="text-sm text-muted mt-1.5 max-w-xl">drop a random thought, a 3am ramble, or a photo. no title needed.</p>
             </div>
-            <button onclick="openNewPostEditor()" class="px-5 py-2.5 rounded-full border border-ink paper-card text-xs font-medium hover:bg-secondary transition self-start sm:self-auto">
-              ✍️ Longer Yap
-            </button>
+            <div class="month-picker-slot"></div>
           </div>
 
           <!-- INSTANT QUICK DROP COMPOSER -->
           <div class="paper-card rounded-3xl p-5 sm:p-7 space-y-4 max-w-2xl mx-auto">
+            <input type="hidden" id="quickDropEditId" value="" />
+            <div id="quickDropEditBanner" class="hidden flex items-center justify-between px-3.5 py-2 rounded-2xl bg-secondary text-xs">
+              <span class="font-medium">Editing your post</span>
+              <button type="button" onclick="cancelQuickDropEdit()" class="text-primary hover:underline font-medium">Cancel</button>
+            </div>
+
             <!-- Optional Title (Hidden by default) -->
             <div id="quickDropTitleWrap" class="hidden">
               <input type="text" id="quickDropTitle" placeholder="optional title..." class="w-full bg-transparent font-heading text-2xl font-semibold focus:outline-none border-b border-ink pb-2" />
@@ -348,16 +383,16 @@
                 <button type="button" onclick="toggleQuickExtra('quickDropPhotoWrap')" class="px-2.5 py-1 rounded-full text-[11px] border border-ink hover:bg-secondary transition" title="Add photo">📷</button>
                 <button type="button" onclick="toggleQuickExtra('quickDropDateWrap')" class="px-2.5 py-1 rounded-full text-[11px] border border-ink hover:bg-secondary transition" title="Change date/time">🕒</button>
                 <select id="quickDropVibe" onchange="handleQuickVibeSelect(this.value)" class="px-2.5 py-1 rounded-full text-[11px] border border-ink bg-transparent focus:outline-none cursor-pointer">
-                  <option value="no context">no context</option>
-                  <option value="daily-ish">daily-ish</option>
-                  <option value="3am">3am</option>
-                  <option value="yap">yap</option>
-                  <option value="random">random</option>
+                  <option value="">no vibe</option>
                   <option value="__custom__">+ custom vibe...</option>
                 </select>
-                <input type="text" id="quickDropCustomVibe" placeholder="vibe..." class="hidden w-24 px-2.5 py-1 rounded-full text-[11px] border border-ink bg-transparent focus:outline-none" />
+                <div id="quickDropCustomVibeWrap" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-ink bg-secondary/30">
+                  <input type="text" id="quickDropCustomVibe" placeholder="new type..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitCustomVibeFromInput(); }" class="w-24 bg-transparent text-[11px] focus:outline-none" />
+                  <input type="color" id="quickDropCustomVibeColor" value="#e9dff7" title="Pick type color" class="w-5 h-5 rounded-full cursor-pointer border-0 bg-transparent" />
+                  <button type="button" onclick="commitCustomVibeFromInput()" class="px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-medium">Save</button>
+                </div>
               </div>
-              <button type="button" onclick="submitQuickDrop()" class="bg-primary px-6 py-2 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">
+              <button type="button" id="quickDropSubmitBtn" onclick="submitQuickDrop()" class="bg-primary px-6 py-2 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">
                 Post
               </button>
             </div>
@@ -395,94 +430,6 @@
             </div>
             <div id="readerBody" class="editor-area text-base sm:text-lg leading-relaxed space-y-4 pt-1"></div>
           </article>
-        </section>
-
-        <!-- ===================================
-             PAGE 2: LONGER YAP / STUDIO (OPTIONAL EVERYTHING)
-             =================================== -->
-        <section id="page-write-post" class="page-view hidden space-y-8">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
-            <div>
-              <span class="font-script text-2xl text-primary block mb-1">everything here is optional</span>
-              <h2 id="editorPageHeading" class="font-heading text-4xl font-semibold">Longer Yap</h2>
-            </div>
-            <div class="flex items-center gap-3">
-              <button onclick="navigateTo('blog-feed')" class="px-5 py-2.5 rounded-full border border-ink text-sm hover:bg-secondary transition">Cancel</button>
-              <button onclick="saveBlogPost()" class="bg-primary px-6 py-2.5 rounded-full text-sm font-medium shadow-sm hover:opacity-90 transition">Post</button>
-            </div>
-          </div>
-
-          <div class="paper-card rounded-3xl p-6 sm:p-10 space-y-6">
-            <input type="hidden" id="editPostId" value="" />
-
-            <input type="text" id="postTitleInput" placeholder="optional title (leave blank if no context)..." class="w-full bg-transparent font-heading text-3xl sm:text-4xl font-semibold focus:outline-none border-b border-ink pb-4" />
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Date (2027+)</label>
-                <input type="date" id="postDateInput" min="2027-01-01" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
-              </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Time (optional)</label>
-                <input type="time" id="postTimeInput" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
-              </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Vibe Tag</label>
-                <select id="postCategoryInput" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm">
-                  <option value="no context">no context</option>
-                  <option value="daily-ish">daily-ish</option>
-                  <option value="3am">3am</option>
-                  <option value="yap">yap</option>
-                  <option value="random">random</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Tags (optional)</label>
-                <input type="text" id="postTagsInput" placeholder="late night, matcha, uni" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
-              </div>
-            </div>
-
-            <!-- Cover Photo -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Photo URL (optional)</label>
-                <input type="url" id="postCoverUrlInput" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
-              </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Or Upload Photo</label>
-                <input type="file" accept="image/*" onchange="handleBlogCoverUpload(event)" class="w-full text-xs text-muted file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:bg-secondary file:text-ink cursor-pointer" />
-              </div>
-            </div>
-
-            <!-- Rich Text Toolbar -->
-            <div class="flex flex-wrap items-center gap-1.5 p-2.5 rounded-2xl border border-ink bg-secondary/40">
-              <button type="button" onclick="execCmd('bold')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-sm font-bold" title="Bold">B</button>
-              <button type="button" onclick="execCmd('italic')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-sm italic font-heading" title="Italic">I</button>
-              <button type="button" onclick="execCmd('underline')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-sm underline" title="Underline">U</button>
-              <span class="w-px h-5 bg-gray-300 mx-1"></span>
-              <button type="button" onclick="execCmd('formatBlock', 'H2')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-semibold" title="Heading">H2</button>
-              <button type="button" onclick="execCmd('formatBlock', 'BLOCKQUOTE')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium" title="Quote">“Quote”</button>
-              <button type="button" onclick="execCmd('insertUnorderedList')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium" title="Bullet List">• List</button>
-              <button type="button" onclick="execCmd('insertOrderedList')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium" title="Numbered List">1. List</button>
-              <span class="w-px h-5 bg-gray-300 mx-1"></span>
-              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs cursor-pointer" title="Text Color">
-                <span class="font-semibold">A</span>
-                <input type="color" value="#2c2238" onchange="execCmd('foreColor', this.value)" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs cursor-pointer" title="Highlight Color">
-                <span>🖍</span>
-                <input type="color" value="#f5e6a3" onchange="execCmd('hiliteColor', this.value)" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <span class="w-px h-5 bg-gray-300 mx-1"></span>
-              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium cursor-pointer" title="Insert Inline Image">
-                <span>🖼️ Image</span>
-                <input type="file" accept="image/*" onchange="insertInlineEditorImage(event)" class="hidden" />
-              </label>
-            </div>
-
-            <!-- ContentEditable Body -->
-            <div id="postBodyEditor" contenteditable="true" data-placeholder="write whatever is on your mind..." class="editor-area min-h-[300px] p-5 rounded-2xl border border-ink bg-transparent text-base leading-relaxed focus:outline-none"></div>
-          </div>
         </section>
 
         <!-- ===================================
@@ -597,12 +544,16 @@
             </div>
 
             <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <div>
                   <h3 class="font-heading text-2xl font-semibold">Coffees & Matcha</h3>
-                  <p class="text-xs text-muted">Click a day to cycle cups (0–5) & pick your go-to drink</p>
+                  <p class="text-xs text-muted">Pick your go-to drink below, then click any day to cycle 0–5 cups.</p>
                 </div>
                 <span id="coffeeTotalBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-semibold">0 cups</span>
+              </div>
+              <div class="space-y-2">
+                <p class="text-[10px] uppercase tracking-wider text-muted font-semibold">Your Go-To Drink</p>
+                <div id="goToDrinkPicker" class="flex flex-wrap gap-1.5"></div>
               </div>
               <div id="coffeeGrid" class="grid grid-cols-7 gap-2"></div>
             </div>
@@ -662,7 +613,6 @@
           <div class="flex flex-wrap gap-2.5">
             <button onclick="switchLifeTab('screen')" id="life-tab-screen" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">📱 Screen Time</button>
             <button onclick="switchLifeTab('weather')" id="life-tab-weather" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🌤️ Weather</button>
-            <button onclick="switchLifeTab('spending')" id="life-tab-spending" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">💳 Spending</button>
             <button onclick="switchLifeTab('dreams')" id="life-tab-dreams" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🌙 Dreams</button>
           </div>
 
@@ -688,43 +638,244 @@
             <div id="weatherGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
           </div>
 
-          <!-- 6C: SPENDING -->
-          <div id="life-panel-spending" class="hidden paper-card rounded-3xl p-6 sm:p-10 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h3 class="font-heading text-3xl font-semibold">Spending Tracker</h3>
-                <p class="text-sm text-muted">Color-code spending days or log exact € amounts.</p>
-              </div>
-              <div class="flex gap-2">
-                <span id="spendingTotalBadge" class="px-4 py-1.5 rounded-full bg-secondary text-sm font-semibold">€0.00</span>
-                <span id="noSpendCountBadge" class="px-4 py-1.5 rounded-full border border-ink text-sm font-medium">0 No-Spend Days</span>
-              </div>
-            </div>
-            <div id="spendingKey" class="flex flex-wrap gap-2"></div>
-            <div id="spendingGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
-            <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-ink">
-              <span class="text-xs text-muted">Log exact spend:</span>
-              <input type="number" id="spendDayInput" min="1" max="31" value="1" class="w-16 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" placeholder="Day" />
-              <input type="number" id="spendAmountInput" min="0" step="0.5" placeholder="€ Amount" class="w-28 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
-              <input type="text" id="spendNoteInput" placeholder="Category / Note (e.g., Coffee, Books)" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
-              <button onclick="logExactSpending()" class="bg-primary px-5 py-2 rounded-full text-xs font-medium">Save €</button>
-            </div>
-          </div>
-
           <!-- 6D: DREAMS -->
           <div id="life-panel-dreams" class="hidden paper-card rounded-3xl p-6 sm:p-10 space-y-6">
-            <div>
-              <h3 class="font-heading text-3xl font-semibold">Dream Tracker & Journal</h3>
-              <p class="text-sm text-muted">Tag each night's dream vibe and write down what you remember.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-3xl font-semibold">Dream Tracker & Journal</h3>
+                <p class="text-sm text-muted">Click any day to tag your dream vibe & select it for notes. Automatically moves to the next unlogged day.</p>
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-ink bg-secondary/40 text-xs">
+                <button type="button" onclick="stepSelectedDay('dream', -1)" class="w-6 h-6 rounded-full hover:bg-white/70 font-bold">‹</button>
+                <span class="font-medium px-1">Day <strong id="dreamSelectedDayLabel">1</strong></span>
+                <button type="button" onclick="stepSelectedDay('dream', 1)" class="w-6 h-6 rounded-full hover:bg-white/70 font-bold">›</button>
+              </div>
             </div>
             <div id="dreamKey" class="flex flex-wrap gap-2"></div>
             <div id="dreamGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
             <div class="pt-4 border-t border-ink flex flex-col sm:flex-row gap-3">
-              <input type="number" id="dreamDayInput" min="1" max="31" value="1" class="w-20 px-3 py-2.5 rounded-xl border border-ink bg-transparent text-sm" />
-              <input type="text" id="dreamNoteInput" placeholder="Write your dream note for this day..." class="flex-1 px-4 py-2.5 rounded-xl border border-ink bg-transparent text-sm" />
+              <input type="text" id="dreamNoteInput" placeholder="Write your dream note for the selected day..." onkeydown="if(event.key==='Enter') saveDreamNote()" class="flex-1 px-4 py-2.5 rounded-xl border border-ink bg-transparent text-sm" />
               <button onclick="saveDreamNote()" class="bg-primary px-6 py-2.5 rounded-full text-sm font-medium">Save Dream</button>
             </div>
             <div id="dreamNotesList" class="space-y-2 pt-2"></div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 6B: SPENDING & SAVINGS (CLEAR DEDICATED SPREAD)
+             =================================== -->
+        <section id="page-finance" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">budget, savings counter & bills</span>
+              <h2 class="font-heading text-4xl font-semibold">Spending & Savings</h2>
+              <p class="text-sm text-muted mt-1">Track what you spent, watch your savings grow, and keep a checklist of what you have to pay.</p>
+            </div>
+            <div class="month-picker-slot"></div>
+          </div>
+
+          <!-- 3 Clear Summary Counter Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="paper-card rounded-3xl p-6 space-y-1">
+              <span class="text-[11px] uppercase tracking-wider text-muted font-semibold">Spent This Month</span>
+              <div id="finSpentCounter" class="font-heading text-4xl font-semibold text-ink">€0.00</div>
+              <p id="finNoSpendSub" class="text-xs text-muted">0 no-spend days ✨</p>
+            </div>
+            <div class="paper-card rounded-3xl p-6 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-wider text-muted font-semibold">Savings Counter</span>
+                <span id="finSavingsGoalPct" class="text-xs font-semibold text-primary">0%</span>
+              </div>
+              <div id="finSavedCounter" class="font-heading text-4xl font-semibold text-primary">€0.00</div>
+              <div class="h-2 w-full rounded-full bg-secondary overflow-hidden">
+                <div id="finSavingsBar" class="h-full bg-primary transition-all" style="width:0%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-muted pt-0.5">
+                <span>Monthly goal:</span>
+                <label class="inline-flex items-center gap-1">€<input type="number" id="finSavingsGoalInput" min="0" step="10" onchange="updateSavingsGoal(this.value)" class="w-16 bg-transparent border-b border-ink text-right font-medium text-ink focus:outline-none" /></label>
+              </div>
+            </div>
+            <div class="paper-card rounded-3xl p-6 space-y-1">
+              <span class="text-[11px] uppercase tracking-wider text-muted font-semibold">Left to Pay (Bills)</span>
+              <div id="finToPayCounter" class="font-heading text-4xl font-semibold text-ink">€0.00</div>
+              <p id="finBillsCountSub" class="text-xs text-muted">0 unpaid items</p>
+            </div>
+          </div>
+
+          <!-- Two-Column: Savings Log + What I Have to Pay -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Savings Deposits -->
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">Add to Savings</h3>
+                <p class="text-xs text-muted">Every time you put money aside, log it here to grow your counter.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input type="number" id="finSaveAmtInput" min="0" step="1" placeholder="€ Amount" class="w-28 px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+                <input type="text" id="finSaveNoteInput" placeholder="e.g., Skipped takeout, birthday €" onkeydown="if(event.key==='Enter') addSavingsEntry()" class="flex-1 min-w-[140px] px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+                <button onclick="addSavingsEntry()" class="bg-primary px-5 py-2 rounded-full text-xs font-medium">+ Save</button>
+              </div>
+              <div id="finSavingsList" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
+            </div>
+
+            <!-- What I Have to Pay -->
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">What I Have to Pay</h3>
+                <p class="text-xs text-muted">Rent, phone, subscriptions, Pumpky's food, or money owed.</p>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                <input type="text" id="finBillNameInput" placeholder="Item (e.g., Spotify)" class="col-span-2 sm:col-span-5 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <input type="number" id="finBillAmtInput" min="0" step="0.5" placeholder="€" class="sm:col-span-3 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <input type="text" id="finBillDueInput" placeholder="Due (e.g., 15th)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <button onclick="addBillItem()" class="col-span-2 sm:col-span-2 bg-primary px-3 py-2 rounded-full text-xs font-medium">Add</button>
+              </div>
+              <div id="finBillsList" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Clear Daily Spending Calendar & Expense Log -->
+          <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">Daily Spending Calendar</h3>
+                <p class="text-xs text-muted">Click a day to select it, then log what you spent or mark it as a No-Spend Day.</p>
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-ink bg-secondary/40 text-xs">
+                <button type="button" onclick="stepSelectedDay('finance', -1)" class="w-6 h-6 rounded-full hover:bg-white/70 font-bold">‹</button>
+                <span class="font-medium px-1">Day <strong id="finSelectedDayLabel">1</strong></span>
+                <button type="button" onclick="stepSelectedDay('finance', 1)" class="w-6 h-6 rounded-full hover:bg-white/70 font-bold">›</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 text-[11px] text-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#b8e0c2"></span> No Spend</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#f9e09b"></span> Light (&lt;€20)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#f4b69c"></span> Medium (€20–50)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#e898a8"></span> Heavy (€50+)</span>
+            </div>
+
+            <div id="finDailyGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2"></div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t border-ink">
+              <input type="number" id="finSpendAmtInput" min="0" step="0.5" placeholder="€ Amount" class="w-28 px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+              <input type="text" id="finSpendNoteInput" placeholder="What did you buy? (e.g., Iced matcha, groceries)" onkeydown="if(event.key==='Enter') logDailyExpense()" class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+              <button onclick="logDailyExpense()" class="bg-primary px-5 py-2 rounded-full text-xs font-medium">+ Log Spend</button>
+              <button onclick="markNoSpendDay()" class="px-4 py-2 rounded-full border border-ink hover:bg-secondary text-xs font-medium">✨ No-Spend Day</button>
+            </div>
+
+            <div id="finExpensesList" class="space-y-2 max-h-[240px] overflow-y-auto"></div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 6C: PUMPKY TRACKER (CAT CARE & VET)
+             =================================== -->
+        <section id="page-pumpky" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">everything for my baby</span>
+              <h2 class="font-heading text-4xl font-semibold">🐾 Pumpky</h2>
+              <p class="text-sm text-muted mt-1">Daily care, day/night behavior, vet appointments, and health milestones.</p>
+            </div>
+            <div class="month-picker-slot"></div>
+          </div>
+
+          <!-- Top Grid: Vet Appointments + Health Milestones -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Vet Appointments -->
+            <div class="lg:col-span-7 paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-heading text-2xl font-semibold">🩺 Veterinary Appointments</h3>
+                  <p class="text-xs text-muted">Upcoming visits automatically show in your sidebar notification square.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <input type="date" id="vetDateInput" min="2027-01-01" class="sm:col-span-4 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <input type="text" id="vetReasonInput" placeholder="Reason (e.g., Booster shots, checkup)" class="sm:col-span-5 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <button onclick="addPumpkyVetAppt()" class="sm:col-span-3 bg-primary px-4 py-2 rounded-full text-xs font-medium">+ Add Visit</button>
+              </div>
+              <div id="pumpkyVetList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Cat Health Milestones -->
+            <div class="lg:col-span-5 paper-card rounded-3xl p-6 sm:p-8 space-y-4">
+              <h3 class="font-heading text-2xl font-semibold">🩺 Health & Milestones</h3>
+              <div class="space-y-3 text-xs">
+                <label class="flex items-center justify-between p-3 rounded-2xl border border-ink cursor-pointer">
+                  <span class="font-medium">✂️ Spayed / Neutered</span>
+                  <input type="checkbox" id="pumpkySpayedCheck" onchange="updatePumpkyHealth('spayed', this.checked)" class="w-4 h-4 rounded" />
+                </label>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[10px] uppercase text-muted mb-1">Spayed Date</label>
+                    <input type="date" id="pumpkySpayedDate" onchange="updatePumpkyHealth('spayedDate', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] uppercase text-muted mb-1">Weight (kg)</label>
+                    <input type="number" step="0.1" id="pumpkyWeight" placeholder="4.2" oninput="updatePumpkyHealth('weight', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] uppercase text-muted mb-1">Last Deworming</label>
+                    <input type="date" id="pumpkyDewormDate" onchange="updatePumpkyHealth('dewormDate', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] uppercase text-muted mb-1">Last Flea Treatment</label>
+                    <input type="date" id="pumpkyFleaDate" onchange="updatePumpkyHealth('fleaDate', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase text-muted mb-1">Vaccines / Microchip / Notes</label>
+                  <input type="text" id="pumpkyHealthNotes" placeholder="Microchip #, allergies, favorite food..." oninput="updatePumpkyHealth('notes', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Pumpky Tracker -->
+          <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">Daily Care & Behavior</h3>
+                <p class="text-xs text-muted">Click any day on the calendar to log Pumpky's routine and separate Day vs. Night mood.</p>
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-ink bg-secondary/40 text-xs">
+                <button type="button" onclick="stepSelectedDay('pumpky', -1)" class="w-6 h-6 rounded-full hover:bg-white/70 font-bold">‹</button>
+                <span class="font-medium px-1">Day <strong id="pumpkySelectedDayLabel">1</strong></span>
+                <button type="button" onclick="stepSelectedDay('pumpky', 1)" class="w-6 h-6 rounded-full hover:bg-white/70 font-bold">›</button>
+              </div>
+            </div>
+
+            <!-- Selected Day Controls -->
+            <div class="p-5 rounded-2xl border border-ink bg-secondary/20 space-y-5">
+              <!-- Care Toggles -->
+              <div class="space-y-2">
+                <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">Daily Routine (Day <span id="pumpkyDayInline">1</span>)</p>
+                <div id="pumpkyRoutineButtons" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Day vs Night Behavior -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-ink">
+                <div class="space-y-2">
+                  <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">☀️ Daytime Behavior</p>
+                  <div id="pumpkyDayBehaviorBtns" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="space-y-2">
+                  <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">🌙 Nighttime Behavior</p>
+                  <div id="pumpkyNightBehaviorBtns" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
+              <!-- Daily Note -->
+              <div class="flex gap-2 pt-2">
+                <input type="text" id="pumpkyDailyNoteInput" placeholder="Cute or chaotic moment today..." onkeydown="if(event.key==='Enter') savePumpkyDailyNote()" class="flex-1 px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <button onclick="savePumpkyDailyNote()" class="bg-primary px-4 py-2 rounded-full text-xs font-medium">Save Note</button>
+              </div>
+            </div>
+
+            <!-- Monthly 1-31 Overview Grid -->
+            <div id="pumpkyDailyGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2"></div>
           </div>
         </section>
 
@@ -771,7 +922,11 @@
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-ink">
                 <select id="studyLogSubject" class="px-3 py-2.5 rounded-xl border border-ink bg-transparent text-xs"></select>
-                <input type="number" id="studyLogDay" min="1" max="31" value="1" class="px-3 py-2.5 rounded-xl border border-ink bg-transparent text-xs" placeholder="Day" />
+                <div class="inline-flex items-center justify-between px-2.5 py-1.5 rounded-xl border border-ink text-xs">
+                  <button type="button" onclick="stepSelectedDay('study', -1)" class="w-5 h-5 rounded hover:bg-secondary font-bold">‹</button>
+                  <span>Day <strong id="studySelectedDayLabel">1</strong></span>
+                  <button type="button" onclick="stepSelectedDay('study', 1)" class="w-5 h-5 rounded hover:bg-secondary font-bold">›</button>
+                </div>
                 <input type="number" id="studyLogHours" min="0.25" max="16" step="0.25" value="2" class="px-3 py-2.5 rounded-xl border border-ink bg-transparent text-xs" placeholder="Hours" />
                 <button onclick="logStudySession()" class="bg-primary px-4 py-2.5 rounded-full text-xs font-medium">Log Hours</button>
               </div>
@@ -804,11 +959,21 @@
             <div>
               <span class="font-script text-2xl text-primary block mb-1">reading log & scrapbook reviews</span>
               <h2 class="font-heading text-4xl font-semibold">My Bookshelf</h2>
-              <p class="text-sm text-muted mt-1">Click any book card to open its full-page bullet journal review sheet.</p>
+              <p class="text-sm text-muted mt-1">Click any book on the shelf to open its full-page bullet journal review sheet.</p>
             </div>
             <button onclick="createAndOpenBook()" class="bg-primary px-6 py-2.5 rounded-full text-sm font-medium shadow-sm hover:opacity-90 transition">+ Add Book</button>
           </div>
 
+          <!-- Visual Bookshelf Display -->
+          <div class="paper-card rounded-3xl p-6 sm:p-10 space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs uppercase tracking-wider text-muted font-semibold">My Reading Shelf</span>
+              <span id="bookshelfCountBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-semibold">0 books</span>
+            </div>
+            <div id="visualBookshelfRows" class="space-y-10"></div>
+          </div>
+
+          <!-- Detailed Book Cards -->
           <div id="bookshelfGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7"></div>
         </section>
 
@@ -881,11 +1046,11 @@
                 </div>
                 <div>
                   <label class="text-[11px] uppercase text-muted">Start Date</label>
-                  <input type="date" id="revStartDate" onchange="updateBookField('startDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                  <input type="date" id="revStartDate" min="2027-01-01" onchange="updateBookField('startDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
                 </div>
                 <div>
                   <label class="text-[11px] uppercase text-muted">End Date</label>
-                  <input type="date" id="revEndDate" onchange="updateBookField('endDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                  <input type="date" id="revEndDate" min="2027-01-01" onchange="updateBookField('endDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
                 </div>
               </div>
 
@@ -949,6 +1114,21 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-6 space-y-7">
+      <!-- Auto Monthly Aesthetic Toggle -->
+      <div class="p-4 rounded-2xl border border-ink bg-secondary/40 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold">Auto Monthly Aesthetic</p>
+            <p class="text-[11px] text-muted">Unique vibe for every month & year</p>
+          </div>
+          <input type="checkbox" id="autoMonthlyThemeToggle" onchange="toggleAutoMonthlyTheme(this.checked)" class="w-4 h-4 rounded cursor-pointer" />
+        </div>
+        <div class="flex items-center justify-between text-[11px] pt-1 border-t border-ink">
+          <span id="currentMonthVibeBadge" class="font-medium text-primary"></span>
+          <button type="button" onclick="resetCurrentMonthVibe()" class="text-muted hover:text-ink underline">Reset month vibe</button>
+        </div>
+      </div>
+
       <!-- 8 Distinct Color-Family Presets -->
       <div class="space-y-3">
         <label class="text-[11px] uppercase tracking-wider text-muted font-semibold">8 Color-Family Presets</label>
@@ -1199,10 +1379,41 @@
       { id: 'midnight', name: 'Midnight Ink', bg: '#161b26', card: '#1f2636', text: '#eef2f6', accent: '#b695f8', secondary: '#2a3247', dot: '#394563' }
     ];
 
+    // 18 CURATED MONTHLY AESTHETICS (changes every month AND every year!)
+    const MONTHLY_AESTHETICS = [
+      { id: 'frosted-lilac', name: 'Frosted Lilac', bg: '#f6f3fb', card: '#ffffff', text: '#2c2238', accent: '#8b68c4', secondary: '#e9dff7', dot: '#c5b3e6', paper: 'dot-grid', font: 'EB Garamond' },
+      { id: 'rosewater', name: 'Rosewater Blush', bg: '#fcf3f5', card: '#ffffff', text: '#3d1c27', accent: '#c95f7a', secondary: '#f7dce3', dot: '#e3aebc', paper: 'lined', font: 'Playfair Display' },
+      { id: 'matcha', name: 'Matcha Garden', bg: '#f5f4ec', card: '#fdfcf7', text: '#222e22', accent: '#648554', secondary: '#dde8d5', dot: '#b3c7a7', paper: 'dot-grid', font: 'Lora' },
+      { id: 'peach-sorbet', name: 'Peach Sorbet', bg: '#fdf5f0', card: '#fffcfa', text: '#3a241d', accent: '#d97757', secondary: '#fae1d5', dot: '#e6beab', paper: 'plain', font: 'Quicksand' },
+      { id: 'sage-linen', name: 'Sage Linen', bg: '#f1f5f1', card: '#fbfdfb', text: '#1e2d24', accent: '#4d8265', secondary: '#d8eadf', dot: '#a8cab6', paper: 'graph', font: 'EB Garamond' },
+      { id: 'coastal', name: 'Coastal Sky', bg: '#f0f6fa', card: '#ffffff', text: '#16293d', accent: '#2b7bb9', secondary: '#d6eaf8', dot: '#9ec5e3', paper: 'dot-grid', font: 'Inter' },
+      { id: 'buttercream', name: 'Buttercream Sun', bg: '#fcf9ec', card: '#fffef8', text: '#332d21', accent: '#c9931d', secondary: '#faefc8', dot: '#e0cb89', paper: 'lined', font: 'Playfair Display' },
+      { id: 'periwinkle', name: 'Periwinkle Cloud', bg: '#f2f4fc', card: '#ffffff', text: '#1f2544', accent: '#5a6fd6', secondary: '#dfe4fa', dot: '#b3bdec', paper: 'dot-grid', font: 'Quicksand' },
+      { id: 'espresso-cream', name: 'Espresso Cream', bg: '#f6f1eb', card: '#fdfbf7', text: '#2f2219', accent: '#8c5a3c', secondary: '#eadfd5', dot: '#cbb6a4', paper: 'lined', font: 'Lora' },
+      { id: 'terracotta', name: 'Terracotta Autumn', bg: '#f9f1e9', card: '#fffaf4', text: '#382218', accent: '#c85a32', secondary: '#f7dfd4', dot: '#e0b29e', paper: 'dot-grid', font: 'EB Garamond' },
+      { id: 'plum-dusk', name: 'Plum Dusk', bg: '#f7f1f6', card: '#ffffff', text: '#311a2c', accent: '#8f3d7a', secondary: '#eedbe9', dot: '#cfa8c5', paper: 'plain', font: 'Playfair Display' },
+      { id: 'cherry', name: 'Deep Cherry Winter', bg: '#faf5f0', card: '#fffdf9', text: '#2b181b', accent: '#991b2e', secondary: '#f4d9dd', dot: '#d9a7b0', paper: 'dot-grid', font: 'EB Garamond' },
+      { id: 'blueberry-milk', name: 'Blueberry Milk', bg: '#f3f5fa', card: '#ffffff', text: '#1e2438', accent: '#4f6aa8', secondary: '#dde4f4', dot: '#aebce0', paper: 'graph', font: 'Inter' },
+      { id: 'mint-cream', name: 'Mint Sorbet', bg: '#f0f8f6', card: '#ffffff', text: '#1a302b', accent: '#3c9984', secondary: '#d4efe8', dot: '#9ed6c8', paper: 'dot-grid', font: 'Quicksand' },
+      { id: 'amber-honey', name: 'Amber Honey', bg: '#faf5ea', card: '#fffdf7', text: '#362712', accent: '#b8741e', secondary: '#f4e3c1', dot: '#d9bc86', paper: 'lined', font: 'Lora' },
+      { id: 'eucalyptus', name: 'Eucalyptus Fog', bg: '#f2f5f4', card: '#ffffff', text: '#202b29', accent: '#567a73', secondary: '#dce6e4', dot: '#afc4c0', paper: 'plain', font: 'Inter' },
+      { id: 'crimson-velvet', name: 'Crimson Velvet', bg: '#fbf2f3', card: '#ffffff', text: '#36151c', accent: '#b52b47', secondary: '#f6d8de', dot: '#dfa4b0', paper: 'dot-grid', font: 'Playfair Display' },
+      { id: 'midnight', name: 'Midnight Ink', bg: '#161b26', card: '#1f2636', text: '#eef2f6', accent: '#b695f8', secondary: '#2a3247', dot: '#394563', paper: 'dot-grid', font: 'EB Garamond' }
+    ];
+
+    function getAutoThemeForMonth(year, month) {
+      // Multiplier 13 is coprime with 18, so every year shifts January/February/etc. to a brand new aesthetic!
+      const idx = Math.abs((year - 2027) * 13 + month) % MONTHLY_AESTHETICS.length;
+      return { ...MONTHLY_AESTHETICS[idx] };
+    }
+
     const DEFAULT_STATE = {
-      siteTitle: 'yasmina.',
-      siteSubtitle: 'wannabe daily · no context',
-      theme: { ...THEME_PRESETS[0], paper: 'dot-grid', font: 'EB Garamond' },
+      siteTitle: 'Yasmina',
+      siteSubtitle: 'PERSONAL BLOG',
+      customVibes: [],
+      autoMonthlyTheme: true,
+      monthThemes: {},
+      theme: { ...MONTHLY_AESTHETICS[0] },
       ui: {
         page: 'blog-feed',
         bodyTab: 'sleep',
@@ -1217,10 +1428,14 @@
         activeSleepKey: '8h',
         activeStepsKey: '6k-8k',
         activeWeatherKey: 'sunny',
-        activeSpendingKey: 'no-spend',
         activePeriodKey: 'light',
         selectedPeriodDay: 1,
         activeDreamKey: 'good',
+        selectedDreamDay: 1,
+        selectedFinanceDay: 1,
+        selectedPumpkyDay: 1,
+        selectedStudyDay: 1,
+        goToDrink: '☕ Iced Coffee',
         blogCategoryFilter: 'All'
       },
       moodKey: [
@@ -1232,11 +1447,17 @@
         { id: 'sad', label: 'Sad', color: '#9ec1e6' }
       ],
       habits: [
-        { id: 'h1', name: 'Morning Walk', color: '#d4e9d7' },
-        { id: 'h2', name: 'Drink 2L Water', color: '#d7eaf7' },
-        { id: 'h3', name: 'Read 20 Mins', color: '#f7dce4' },
-        { id: 'h4', name: 'Creative Journaling', color: '#ebe0f7' }
+        { id: 'h1', name: 'Brushed Teeth', color: '#d7eaf7' },
+        { id: 'h2', name: 'Went Out', color: '#d4e9d7' },
+        { id: 'h3', name: 'Did Dishes', color: '#fce8cc' },
+        { id: 'h4', name: 'Cooked', color: '#f7dce4' },
+        { id: 'h5', name: 'Skincare', color: '#ebe0f7' },
+        { id: 'h6', name: 'Made Bed', color: '#e2ecd5' }
       ],
+      pumpky: {
+        health: { spayed: false, spayedDate: '', weight: '', dewormDate: '', fleaDate: '', notes: '' },
+        vetAppts: []
+      },
       studySubjects: [
         { id: 's1', name: 'Computer Science', color: '#8b68c4' },
         { id: 's2', name: 'Mathematics', color: '#2b7bb9' },
@@ -1273,7 +1494,7 @@
         '2027-01': {
           moods: { 1: 'happy', 2: 'calm', 3: 'excited', 4: 'calm', 5: 'happy', 6: 'tired' },
           moodReflection: 'A fresh start to 2027 with slow mornings and lots of reading.',
-          habits: { h1: { 1: true, 2: true, 4: true }, h2: { 1: true, 2: true, 3: true }, h3: { 1: true, 3: true, 5: true } },
+          habits: { h1: { 1: true, 2: true }, h2: { 1: true }, h3: { 1: true, 2: true } },
           screenTime: { 1: '<2h', 2: '2-4h', 3: '2-4h' },
           shower: { 1: 'shower', 2: 'hair', 3: 'shower' },
           sleep: { 1: '8h', 2: '7h', 3: '8h', 4: '9h+' },
@@ -1281,8 +1502,14 @@
           coffee: { 1: 1, 2: 2, 3: 1 },
           steps: { 1: '8k-10k', 2: '6k-8k', 3: '10k+' },
           weather: { 1: 'sunny', 2: 'cloudy', 3: 'rainy' },
-          spending: { 1: 'no-spend', 2: '<15', 3: 'no-spend' },
-          spendingAmounts: { 2: 12.5 },
+          spending: {},
+          spendingAmounts: {},
+          expenses: [],
+          noSpendDays: {},
+          savingsGoal: 150,
+          savingsLogs: [],
+          bills: [],
+          pumpkyDaily: {},
           period: {},
           periodSymptoms: {},
           dreams: { 1: 'peaceful', 2: 'vivid' },
@@ -1290,103 +1517,34 @@
           studySessions: [{ subjectId: 's1', day: 1, hours: 2.5 }, { subjectId: 's2', day: 2, hours: 1.5 }, { subjectId: 's3', day: 3, hours: 2 }]
         }
       },
-      posts: [
-        {
-          id: 'post-drop-1',
-          title: '',
-          date: '2027-01-12',
-          time: '02:47',
-          category: '3am',
-          tags: [],
-          cover: '',
-          body: '<p>why does iced matcha taste 10x better when you are supposed to be studying</p>'
-        },
-        {
-          id: 'post-drop-2',
-          title: '',
-          date: '2027-01-09',
-          time: '18:15',
-          category: 'no context',
-          tags: [],
-          cover: '',
-          body: '<p>three completely unrelated things from today:</p><ul><li>saw a cat sitting in a bakery window like it owned the place</li><li>finally understood one slide of linear algebra</li><li>forgot my umbrella and somehow didn’t even mind</li></ul>'
-        },
-        {
-          id: 'post-drop-3',
-          title: '',
-          date: '2027-01-06',
-          time: '11:20',
-          category: 'daily-ish',
-          tags: [],
-          cover: '',
-          body: '<p>promising myself i will post here every day (this is already day 6 and post 2, we move).</p>'
-        },
-        {
-          id: 'post-drop-4',
-          title: '',
-          date: '2027-01-02',
-          time: '23:04',
-          category: 'random',
-          tags: [],
-          cover: '',
-          body: '<p>the streetlights look extra cinematic after it rains and nobody is outside.</p>'
-        }
-      ],
-      books: [
-        {
-          id: 'book-1',
-          title: 'The Secret History',
-          author: 'Donna Tartt',
-          genre: 'Dark Academia',
-          format: 'Physical',
-          startDate: '2027-01-01',
-          endDate: '2027-01-12',
-          cover: '',
-          rating: 5,
-          recommend: true,
-          subRatings: { tension: 5, content: 4, sadness: 4, romance: 2, funny: 2, ending: 5 },
-          favCharacter: 'Henry Winter',
-          summary: 'A group of eccentric classics students at a small Vermont college discover a way of thinking and living that is worlds away from their peers.',
-          review: 'Hypnotic, atmospheric, and impossible to put down. Every chapter feels like crisp autumn air and old library books.',
-          tropes: ['Dark Academia', 'Unreliable Narrator', 'Secret Society'],
-          quotes: ['Beauty is terror. Whatever we call beautiful, we quiver before it.'],
-          moodboard: ['', '', '', '']
-        },
-        {
-          id: 'book-2',
-          title: 'Before the Coffee Gets Cold',
-          author: 'Toshikazu Kawaguchi',
-          genre: 'Magical Realism',
-          format: 'Physical',
-          startDate: '2027-01-14',
-          endDate: '',
-          cover: '',
-          rating: 4,
-          recommend: true,
-          subRatings: { tension: 2, content: 5, sadness: 4, romance: 3, funny: 2, ending: 4 },
-          favCharacter: 'Kazu',
-          summary: 'In a small back alley in Tokyo, there is a café which has been serving carefully brewed coffee for more than one hundred years—and offering customers the chance to travel back in time.',
-          review: 'Gentle, tender, and deeply comforting. A lovely winter afternoon read.',
-          tropes: ['Time Travel', 'Cozy Café', 'Found Family'],
-          quotes: ['At the end of the day, whether one returns to the past or travels to the future, the present does not change.'],
-          moodboard: ['', '', '', '']
-        }
-      ]
+      posts: [],
+      books: []
     };
 
-    const STORAGE_KEY = 'yasmina_bujo_v1';
+    const STORAGE_KEY = 'yasmina_bujo_v2';
+
+    function normalizeCustomVibes(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(v => typeof v === 'string' ? { name: v, color: '#e9dff7' } : v).filter(v => v && v.name);
+    }
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yasmina_bujo_v1');
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           theme: { ...DEFAULT_STATE.theme, ...(parsed.theme || {}) },
-          ui: { ...DEFAULT_STATE.ui, ...(parsed.ui || {}) }
+          ui: { ...DEFAULT_STATE.ui, ...(parsed.ui || {}) },
+          pumpky: {
+            health: { ...DEFAULT_STATE.pumpky.health, ...(parsed.pumpky?.health || {}) },
+            vetAppts: Array.isArray(parsed.pumpky?.vetAppts) ? parsed.pumpky.vetAppts : []
+          },
+          monthThemes: parsed.monthThemes || {}
         };
+        merged.customVibes = normalizeCustomVibes(merged.customVibes);
         if (merged.ui.year < 2027) merged.ui.year = 2027;
         if ((merged.ui.calYear || 2027) < 2027) merged.ui.calYear = 2027;
         return merged;
@@ -1404,8 +1562,14 @@
         ...structuredClone(DEFAULT_STATE),
         ...remote,
         theme: { ...DEFAULT_STATE.theme, ...(remote.theme || {}) },
-        ui: { ...DEFAULT_STATE.ui, ...(remote.ui || {}) }
+        ui: { ...DEFAULT_STATE.ui, ...(remote.ui || {}) },
+        pumpky: {
+          health: { ...DEFAULT_STATE.pumpky.health, ...(remote.pumpky?.health || {}) },
+          vetAppts: Array.isArray(remote.pumpky?.vetAppts) ? remote.pumpky.vetAppts : []
+        },
+        monthThemes: remote.monthThemes || {}
       };
+      state.customVibes = normalizeCustomVibes(state.customVibes);
       if (state.ui.year < 2027) state.ui.year = 2027;
       if ((state.ui.calYear || 2027) < 2027) state.ui.calYear = 2027;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1418,27 +1582,8 @@
       if (window.saveToCloud) window.saveToCloud(state);
     }
 
-    function updateSiteBrand(field, value) {
-      state[field] = value;
-      applyBrandUI();
-      saveState();
-    }
-
     function applyBrandUI() {
-      const title = state.siteTitle || 'yasmina.';
-      const sub = state.siteSubtitle || 'journal & bujo';
-      const initial = (title.trim()[0] || 'y');
-      document.title = `${title} — Personal Blog & Bullet Journal`;
-      const ti = document.getElementById('siteTitleInput');
-      const si = document.getElementById('siteSubtitleInput');
-      if (ti && ti.value !== title) ti.value = title;
-      if (si && si.value !== sub) si.value = sub;
-      const sbInit = document.getElementById('sidebarBrandInitial');
-      const mbInit = document.getElementById('mobileBrandInitial');
-      const mbTitle = document.getElementById('mobileBrandTitle');
-      if (sbInit) sbInit.textContent = initial;
-      if (mbInit) mbInit.textContent = initial;
-      if (mbTitle) mbTitle.textContent = title;
+      document.title = 'Yasmina — Personal Blog & Bullet Journal';
     }
 
     function showToast(msg) {
@@ -1474,10 +1619,41 @@
         state.bujoData[k] = {
           moods: {}, moodReflection: '', habits: {}, screenTime: {}, shower: {}, sleep: {},
           water: {}, coffee: {}, steps: {}, weather: {}, spending: {}, spendingAmounts: {},
+          expenses: [], noSpendDays: {}, savingsGoal: 150, savingsLogs: [], bills: [],
+          pumpkyDaily: {},
           period: {}, periodSymptoms: {}, dreams: {}, dreamNotes: {}, studySessions: []
         };
       }
-      return state.bujoData[k];
+      const d = state.bujoData[k];
+      if (!Array.isArray(d.expenses)) d.expenses = [];
+      if (!d.noSpendDays) d.noSpendDays = {};
+      if (typeof d.savingsGoal !== 'number') d.savingsGoal = 150;
+      if (!Array.isArray(d.savingsLogs)) d.savingsLogs = [];
+      if (!Array.isArray(d.bills)) d.bills = [];
+      if (!d.pumpkyDaily) d.pumpkyDaily = {};
+      return d;
+    }
+
+    function getNextUnloggedDay(days, loggedCheckFn) {
+      for (let d = 1; d <= days; d++) {
+        if (!loggedCheckFn(d)) return d;
+      }
+      return days;
+    }
+
+    function stepSelectedDay(kind, delta) {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const map = { dream: 'selectedDreamDay', finance: 'selectedFinanceDay', pumpky: 'selectedPumpkyDay', study: 'selectedStudyDay' };
+      const prop = map[kind];
+      if (!prop) return;
+      let next = (state.ui[prop] || 1) + delta;
+      if (next < 1) next = days;
+      if (next > days) next = 1;
+      state.ui[prop] = next;
+      if (kind === 'dream') renderLifeTrackers();
+      else if (kind === 'finance') renderFinancePage();
+      else if (kind === 'pumpky') renderPumpkyPage();
+      else if (kind === 'study') renderStudyTracker();
     }
 
     // =========================================
@@ -1496,6 +1672,7 @@
       sb.classList.toggle('-translate-x-full', !open);
       bd.classList.toggle('hidden', !open);
     }
+
     function navigateTo(pageId, isUserAction = true) {
       const target = document.getElementById(`page-${pageId}`);
       const resolvedPage = target ? pageId : 'blog-feed';
@@ -1504,7 +1681,6 @@
         sec.classList.toggle('hidden', sec.id !== `page-${resolvedPage}`);
       });
 
-      // Highlight matching sidebar nav button
       const navMatch = resolvedPage === 'blog-reader' ? 'blog-feed' : resolvedPage === 'book-review' ? 'bookshelf' : resolvedPage;
       document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
         const active = btn.id === `nav-${navMatch}`;
@@ -1528,6 +1704,8 @@
       else if (resolvedPage === 'habits') renderHabitsTracker();
       else if (resolvedPage === 'body-care') switchBodyTab(state.ui.bodyTab || 'sleep', false);
       else if (resolvedPage === 'life-mind') switchLifeTab(state.ui.lifeTab || 'screen', false);
+      else if (resolvedPage === 'finance') renderFinancePage();
+      else if (resolvedPage === 'pumpky') renderPumpkyPage();
       else if (resolvedPage === 'study') renderStudyTracker();
       else if (resolvedPage === 'bookshelf') renderBookshelf();
     }
@@ -1555,7 +1733,19 @@
       if (year < 2027) { year = 2027; month = 0; }
       state.ui.month = month;
       state.ui.year = year;
+      // Smart-select next unlogged day for the newly opened month
+      const days = getDaysInMonth(year, month);
+      const data = getMonthData();
+      state.ui.selectedDreamDay = getNextUnloggedDay(days, d => !!(data.dreams[d] || (data.dreamNotes && data.dreamNotes[d])));
+      state.ui.selectedFinanceDay = getNextUnloggedDay(days, d => !!(data.noSpendDays[d] || data.expenses.some(e => e.day === d)));
+      state.ui.selectedPumpkyDay = getNextUnloggedDay(days, d => {
+        const pd = data.pumpkyDaily[d];
+        return !!(pd && (pd.litter || pd.wetFood || pd.water || pd.play || pd.dayMood || pd.nightMood || pd.note));
+      });
+      state.ui.selectedStudyDay = getNextUnloggedDay(days, d => (data.studySessions || []).some(s => s.day === d));
       saveState();
+      applyTheme();
+      renderPresetButtons();
       renderMonthPickers();
       rerenderActiveMonthPage();
     }
@@ -1575,12 +1765,53 @@
       else if (p === 'habits') renderHabitsTracker();
       else if (p === 'body-care') renderBodyTrackers();
       else if (p === 'life-mind') renderLifeTrackers();
+      else if (p === 'finance') renderFinancePage();
+      else if (p === 'pumpky') renderPumpkyPage();
       else if (p === 'study') renderStudyTracker();
     }
 
     // =========================================
-    // THEME & PAPER STUDIO
+    // THEME & PAPER STUDIO (MONTH + YEAR AESTHETICS)
     // =========================================
+    function getActiveThemeObject() {
+      if (state.autoMonthlyTheme !== false) {
+        const mk = getMonthKey();
+        if (state.monthThemes && state.monthThemes[mk]) {
+          return { ...getAutoThemeForMonth(state.ui.year, state.ui.month), ...state.monthThemes[mk] };
+        }
+        return getAutoThemeForMonth(state.ui.year, state.ui.month);
+      }
+      return state.theme;
+    }
+
+    function saveActiveThemeMutation(patch) {
+      if (state.autoMonthlyTheme !== false) {
+        const mk = getMonthKey();
+        if (!state.monthThemes) state.monthThemes = {};
+        state.monthThemes[mk] = { ...getActiveThemeObject(), ...patch };
+      } else {
+        state.theme = { ...state.theme, ...patch };
+      }
+    }
+
+    function toggleAutoMonthlyTheme(enabled) {
+      state.autoMonthlyTheme = enabled;
+      applyTheme();
+      renderPresetButtons();
+      saveState();
+      showToast(enabled ? 'Monthly aesthetics enabled!' : 'Using single global theme');
+    }
+
+    function resetCurrentMonthVibe() {
+      const mk = getMonthKey();
+      if (state.monthThemes) delete state.monthThemes[mk];
+      state.autoMonthlyTheme = true;
+      applyTheme();
+      renderPresetButtons();
+      saveState();
+      showToast(`Restored ${MONTHS[state.ui.month]} ${state.ui.year} aesthetic!`);
+    }
+
     function toggleThemeDrawer(open) {
       const dr = document.getElementById('themeDrawer');
       const bd = document.getElementById('themeDrawerBackdrop');
@@ -1592,8 +1823,9 @@
     function renderPresetButtons() {
       const grid = document.getElementById('presetButtonsGrid');
       if (!grid) return;
+      const activeTheme = getActiveThemeObject();
       grid.innerHTML = THEME_PRESETS.map(p => {
-        const active = state.theme.id === p.id;
+        const active = activeTheme.id === p.id;
         return `
           <button type="button" onclick="applyThemePreset('${p.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border text-left transition ${active ? 'border-2 bg-secondary/60 shadow-xs' : 'border-ink hover:bg-secondary/30'}" style="${active ? 'border-color: var(--accent-primary)' : ''}">
             <span class="text-xs font-medium truncate">${p.name}</span>
@@ -1609,7 +1841,7 @@
     function applyThemePreset(id) {
       const preset = THEME_PRESETS.find(p => p.id === id);
       if (!preset) return;
-      state.theme = { ...state.theme, ...preset };
+      saveActiveThemeMutation({ ...preset });
       applyTheme();
       renderPresetButtons();
       saveState();
@@ -1617,7 +1849,7 @@
     }
 
     function applyTheme() {
-      const t = state.theme;
+      const t = getActiveThemeObject();
       const root = document.documentElement.style;
       root.setProperty('--bg-color', t.bg);
       root.setProperty('--card-bg', t.card);
@@ -1632,7 +1864,14 @@
       document.body.classList.remove('paper-dot-grid', 'paper-lined', 'paper-graph', 'paper-plain');
       document.body.classList.add(`paper-${t.paper || 'dot-grid'}`);
 
-      // Sync pickers & hex readouts
+      const toggleEl = document.getElementById('autoMonthlyThemeToggle');
+      if (toggleEl) toggleEl.checked = state.autoMonthlyTheme !== false;
+      const vibeBadge = document.getElementById('currentMonthVibeBadge');
+      if (vibeBadge) {
+        const autoVibe = getAutoThemeForMonth(state.ui.year, state.ui.month);
+        vibeBadge.textContent = `${MONTHS_SHORT[state.ui.month]} ${state.ui.year}: ${t.name || autoVibe.name}`;
+      }
+
       ['bg', 'card', 'text', 'accent', 'secondary', 'dot'].forEach(k => {
         const picker = document.getElementById(`picker-${k}`);
         const hex = document.getElementById(`hex-${k}`);
@@ -1656,31 +1895,26 @@
     }
 
     function updateCustomColor(key, val) {
-      state.theme[key] = val;
-      state.theme.id = 'custom';
+      saveActiveThemeMutation({ [key]: val, id: 'custom', name: 'Custom Vibe' });
       applyTheme();
       renderPresetButtons();
       saveState();
     }
 
     function setPaperStyle(paper) {
-      state.theme.paper = paper;
+      saveActiveThemeMutation({ paper });
       applyTheme();
       saveState();
     }
 
     function setFontStyle(font) {
-      state.theme.font = font;
+      saveActiveThemeMutation({ font });
       applyTheme();
       saveState();
     }
 
     function resetThemeToDefault() {
-      state.theme = { ...THEME_PRESETS[0], paper: 'dot-grid', font: 'EB Garamond' };
-      applyTheme();
-      renderPresetButtons();
-      saveState();
-      showToast('Theme reset to Lilac Mist');
+      resetCurrentMonthVibe();
     }
 
     function exportAllData() {
@@ -1744,8 +1978,8 @@
 
       label.textContent = `${MONTHS_SHORT[m]} ${y}`;
 
-      const firstDay = new Date(y, m, 1).getDay(); // 0=Sun..6=Sat
-      const startOffset = (firstDay + 6) % 7; // Monday-first offset
+      const firstDay = new Date(y, m, 1).getDay();
+      const startOffset = (firstDay + 6) % 7;
       const daysInMonth = getDaysInMonth(y, m);
       const exams = state.exams || [];
 
@@ -1773,7 +2007,6 @@
       }
       grid.innerHTML = cells;
 
-      // Render Upcoming Exams (next 3)
       const sorted = [...exams].sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 3);
       upcomingEl.innerHTML = sorted.length ? sorted.map(ex => {
         const left = (ex.topics || []).filter(t => !t.done).length;
@@ -1875,11 +2108,12 @@
     }
 
     // =========================================
-    // PAGE 1 & 2: DAILY FEED, QUICK DROP & LONGER YAP
+    // PAGE 1: DAILY FEED & COLOR-CODED QUICK DROP
     // =========================================
     function getDefault2027Date() {
       const now = new Date();
-      const y = Math.max(2027, now.getFullYear());
+      if (now.getFullYear() < 2027) return '2027-01-01';
+      const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
@@ -1888,11 +2122,6 @@
     function getCurrentTimeStr() {
       const now = new Date();
       return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    }
-
-    function execCmd(cmd, val = null) {
-      document.execCommand(cmd, false, val);
-      document.getElementById('postBodyEditor').focus();
     }
 
     function execQuickCmd(cmd, val = null) {
@@ -1904,13 +2133,73 @@
       document.getElementById(id).classList.toggle('hidden');
     }
 
+    function getSavedVibes() {
+      const list = normalizeCustomVibes(state.customVibes);
+      (state.posts || []).forEach(p => {
+        if (p.category && !list.some(v => v.name === p.category)) {
+          list.push({ name: p.category, color: '#e9dff7' });
+        }
+      });
+      return list;
+    }
+
+    function getVibeColor(name) {
+      if (!name) return '';
+      const found = getSavedVibes().find(v => v.name === name);
+      return found ? found.color : '#e9dff7';
+    }
+
+    function saveCustomVibe(name, color = '#e9dff7') {
+      const clean = (name || '').trim();
+      if (!clean || clean === '__custom__') return '';
+      state.customVibes = normalizeCustomVibes(state.customVibes);
+      const existing = state.customVibes.find(v => v.name.toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        existing.color = color || existing.color;
+        return existing.name;
+      }
+      state.customVibes.push({ name: clean, color: color || '#e9dff7' });
+      return clean;
+    }
+
+    function renderVibeSelects(quickSelected = null) {
+      const vibes = getSavedVibes();
+      const optionsHtml = `
+        <option value="">no vibe</option>
+        ${vibes.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}</option>`).join('')}
+        <option value="__custom__">+ custom vibe...</option>
+      `;
+
+      const qSel = document.getElementById('quickDropVibe');
+      if (qSel) {
+        const prev = quickSelected !== null ? quickSelected : qSel.value;
+        qSel.innerHTML = optionsHtml;
+        qSel.value = (prev && (vibes.some(v => v.name === prev) || prev === '__custom__')) ? prev : '';
+      }
+    }
+
+    function commitCustomVibeFromInput() {
+      const inp = document.getElementById('quickDropCustomVibe');
+      const col = document.getElementById('quickDropCustomVibeColor');
+      const wrap = document.getElementById('quickDropCustomVibeWrap');
+      const val = saveCustomVibe(inp ? inp.value : '', col ? col.value : '#e9dff7');
+      if (!val) return;
+      inp.value = '';
+      wrap.classList.add('hidden');
+      saveState();
+      renderVibeSelects(val);
+      renderBlogFeed();
+      showToast(`Saved type "${val}"!`);
+    }
+
     function handleQuickVibeSelect(val) {
-      const customInp = document.getElementById('quickDropCustomVibe');
+      const wrap = document.getElementById('quickDropCustomVibeWrap');
+      const inp = document.getElementById('quickDropCustomVibe');
       if (val === '__custom__') {
-        customInp.classList.remove('hidden');
-        customInp.focus();
+        wrap.classList.remove('hidden');
+        inp.focus();
       } else {
-        customInp.classList.add('hidden');
+        wrap.classList.add('hidden');
       }
     }
 
@@ -1923,6 +2212,39 @@
         showToast('Photo attached!');
       };
       reader.readAsDataURL(file);
+    }
+
+    function editPostInQuickDrop(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      navigateTo('blog-feed');
+      document.getElementById('quickDropEditId').value = post.id;
+      document.getElementById('quickDropEditBanner').classList.remove('hidden');
+      document.getElementById('quickDropSubmitBtn').textContent = 'Update';
+      document.getElementById('quickDropEditor').innerHTML = post.body || '';
+      document.getElementById('quickDropTitle').value = post.title || '';
+      document.getElementById('quickDropTitleWrap').classList.toggle('hidden', !post.title);
+      document.getElementById('quickDropPhotoUrl').value = post.cover || '';
+      document.getElementById('quickDropPhotoWrap').classList.toggle('hidden', !post.cover);
+      document.getElementById('quickDropDate').value = post.date || '';
+      document.getElementById('quickDropTime').value = post.time || '';
+      renderVibeSelects(post.category || '');
+      document.getElementById('quickDropEditor').focus();
+    }
+
+    function cancelQuickDropEdit() {
+      document.getElementById('quickDropEditId').value = '';
+      document.getElementById('quickDropEditBanner').classList.add('hidden');
+      document.getElementById('quickDropSubmitBtn').textContent = 'Post';
+      document.getElementById('quickDropEditor').innerHTML = '';
+      document.getElementById('quickDropTitle').value = '';
+      document.getElementById('quickDropPhotoUrl').value = '';
+      document.getElementById('quickDropDate').value = '';
+      document.getElementById('quickDropTime').value = '';
+      document.getElementById('quickDropCustomVibe').value = '';
+      document.getElementById('quickDropCustomVibeWrap').classList.add('hidden');
+      ['quickDropTitleWrap', 'quickDropPhotoWrap', 'quickDropDateWrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      renderVibeSelects('');
     }
 
     function submitQuickDrop() {
@@ -1939,108 +2261,34 @@
 
       const vibeSelect = document.getElementById('quickDropVibe').value;
       const customVibe = (document.getElementById('quickDropCustomVibe').value || '').trim();
-      const category = vibeSelect === '__custom__' ? (customVibe || 'no context') : vibeSelect;
+      const customColor = document.getElementById('quickDropCustomVibeColor').value || '#e9dff7';
+      const category = vibeSelect === '__custom__' ? saveCustomVibe(customVibe, customColor) : vibeSelect;
       const date = document.getElementById('quickDropDate').value || getDefault2027Date();
       const time = document.getElementById('quickDropTime').value || getCurrentTimeStr();
+      const editId = document.getElementById('quickDropEditId').value;
 
-      state.posts.unshift({
-        id: 'post-' + Date.now(),
-        title,
-        date,
-        time,
-        category,
-        tags: [],
-        cover,
-        body: body || ''
-      });
+      if (editId) {
+        const idx = state.posts.findIndex(p => p.id === editId);
+        if (idx > -1) {
+          state.posts[idx] = { ...state.posts[idx], title, date, time, category, cover, body: body || '' };
+        }
+      } else {
+        state.posts.unshift({
+          id: 'post-' + Date.now(),
+          title,
+          date,
+          time,
+          category,
+          tags: [],
+          cover,
+          body: body || ''
+        });
+      }
 
-      // Reset Quick Drop
-      editor.innerHTML = '';
-      document.getElementById('quickDropTitle').value = '';
-      document.getElementById('quickDropPhotoUrl').value = '';
-      document.getElementById('quickDropDate').value = '';
-      document.getElementById('quickDropTime').value = '';
-      document.getElementById('quickDropCustomVibe').value = '';
-      document.getElementById('quickDropCustomVibe').classList.add('hidden');
-      document.getElementById('quickDropVibe').value = 'no context';
-      ['quickDropTitleWrap', 'quickDropPhotoWrap', 'quickDropDateWrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
-
+      cancelQuickDropEdit();
       saveState();
       renderBlogFeed();
-      showToast('Posted!');
-    }
-
-    function openNewPostEditor(postId = null) {
-      navigateTo('write-post');
-      if (postId) {
-        const post = state.posts.find(p => p.id === postId);
-        if (!post) return;
-        document.getElementById('editorPageHeading').textContent = 'Edit Drop';
-        document.getElementById('editPostId').value = post.id;
-        document.getElementById('postTitleInput').value = post.title || '';
-        document.getElementById('postDateInput').value = post.date || getDefault2027Date();
-        document.getElementById('postTimeInput').value = post.time || '';
-        document.getElementById('postCategoryInput').value = post.category || 'no context';
-        document.getElementById('postTagsInput').value = (post.tags || []).join(', ');
-        document.getElementById('postCoverUrlInput').value = post.cover || '';
-        document.getElementById('postBodyEditor').innerHTML = post.body || '';
-      } else {
-        document.getElementById('editorPageHeading').textContent = 'Longer Yap';
-        document.getElementById('editPostId').value = '';
-        document.getElementById('postTitleInput').value = '';
-        document.getElementById('postDateInput').value = getDefault2027Date();
-        document.getElementById('postTimeInput').value = getCurrentTimeStr();
-        document.getElementById('postCategoryInput').value = 'no context';
-        document.getElementById('postTagsInput').value = '';
-        document.getElementById('postCoverUrlInput').value = '';
-        document.getElementById('postBodyEditor').innerHTML = '';
-      }
-    }
-
-    function handleBlogCoverUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('postCoverUrlInput').value = reader.result;
-        showToast('Photo attached!');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function insertInlineEditorImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('postBodyEditor').focus();
-        document.execCommand('insertImage', false, reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveBlogPost() {
-      const id = document.getElementById('editPostId').value;
-      const title = document.getElementById('postTitleInput').value.trim();
-      const date = document.getElementById('postDateInput').value || getDefault2027Date();
-      const time = document.getElementById('postTimeInput').value || getCurrentTimeStr();
-      const category = document.getElementById('postCategoryInput').value || 'no context';
-      const tags = document.getElementById('postTagsInput').value.split(',').map(s => s.trim()).filter(Boolean);
-      const cover = document.getElementById('postCoverUrlInput').value.trim();
-      const body = document.getElementById('postBodyEditor').innerHTML.trim();
-      const plain = (document.getElementById('postBodyEditor').textContent || '').trim();
-
-      if (!plain && !title && !cover) { showToast('Write something or add a photo first.'); return; }
-
-      if (id) {
-        const idx = state.posts.findIndex(p => p.id === id);
-        if (idx > -1) state.posts[idx] = { id, title, date, time, category, tags, cover, body };
-      } else {
-        state.posts.unshift({ id: 'post-' + Date.now(), title, date, time, category, tags, cover, body });
-      }
-      saveState();
-      navigateTo('blog-feed');
-      showToast('Posted!');
+      showToast(editId ? 'Updated!' : 'Posted!');
     }
 
     function deleteBlogPostInline(id) {
@@ -2053,13 +2301,13 @@
     }
 
     function renderBlogFeed() {
-      const baseVibes = ['All', 'no context', 'daily-ish', '3am', 'yap', 'random'];
-      const extraVibes = [...new Set(state.posts.map(p => p.category).filter(c => c && !baseVibes.includes(c)))];
-      const cats = [...baseVibes, ...extraVibes];
+      const vibes = getSavedVibes();
+      const pills = [{ name: 'All', color: '' }, ...vibes];
 
-      document.getElementById('blogCategoryPills').innerHTML = cats.map(c => {
-        const active = state.ui.blogCategoryFilter === c;
-        return `<button onclick="setBlogCategory('${c.replace(/'/g, "\\'")}')" class="px-3.5 py-1 rounded-full text-[11px] font-medium border border-ink transition ${active ? 'bg-primary text-white border-transparent' : 'paper-card hover:bg-secondary'}">${c}</button>`;
+      document.getElementById('blogCategoryPills').innerHTML = pills.map(v => {
+        const active = state.ui.blogCategoryFilter === v.name;
+        const dot = v.color ? `<span class="w-2.5 h-2.5 rounded-full inline-block border border-black/15" style="background:${v.color}"></span>` : '';
+        return `<button onclick="setBlogCategory('${v.name.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-medium border border-ink transition ${active ? 'bg-primary text-white border-transparent' : 'paper-card hover:bg-secondary'}">${dot}<span>${v.name}</span></button>`;
       }).join('');
 
       const q = (document.getElementById('blogSearchInput').value || '').toLowerCase();
@@ -2075,15 +2323,17 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
+      grid.innerHTML = filtered.map(p => {
+        const vColor = getVibeColor(p.category);
+        return `
         <article class="paper-card rounded-3xl p-6 sm:p-8 space-y-4 transition-all">
           <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono">${p.date}${p.time ? ' · ' + p.time : ''}</span>
-              ${p.category ? `<span class="px-2.5 py-0.5 rounded-full bg-secondary font-medium text-ink">${p.category}</span>` : ''}
+              ${p.category ? `<span class="px-2.5 py-0.5 rounded-full font-medium text-[#221d29]" style="background:${vColor}">${p.category}</span>` : ''}
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="openNewPostEditor('${p.id}')" class="hover:text-ink transition">edit</button>
+              <button onclick="editPostInQuickDrop('${p.id}')" class="hover:text-ink transition">edit</button>
               <span>·</span>
               <button onclick="deleteBlogPostInline('${p.id}')" class="hover:text-red-500 transition">delete</button>
             </div>
@@ -2094,10 +2344,9 @@
           ${p.cover ? `<div class="rounded-2xl overflow-hidden max-h-[380px]"><img src="${p.cover}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'"/></div>` : ''}
 
           ${p.body ? `<div class="editor-area text-[15px] sm:text-base leading-relaxed">${p.body}</div>` : ''}
-
-          ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5 pt-2 text-[11px] text-muted">${p.tags.map(t => `<span>#${t}</span>`).join('')}</div>` : ''}
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function setBlogCategory(c) { state.ui.blogCategoryFilter = c; renderBlogFeed(); }
@@ -2106,10 +2355,10 @@
       const p = state.posts.find(x => x.id === id);
       if (!p) return;
       navigateTo('blog-reader');
+      const vColor = getVibeColor(p.category);
       document.getElementById('readerMeta').innerHTML = `
         <span class="font-mono">${p.date}${p.time ? ' · ' + p.time : ''}</span>
-        ${p.category ? `<span class="px-3 py-0.5 rounded-full bg-secondary font-medium text-ink">${p.category}</span>` : ''}
-        ${(p.tags || []).map(t => `<span>#${t}</span>`).join('')}
+        ${p.category ? `<span class="px-3 py-0.5 rounded-full font-medium text-[#221d29]" style="background:${vColor}">${p.category}</span>` : ''}
       `;
       const rt = document.getElementById('readerTitle');
       if (p.title) { rt.textContent = p.title; rt.classList.remove('hidden'); }
@@ -2119,7 +2368,7 @@
       if (p.cover) { document.getElementById('readerCoverImg').src = p.cover; cw.classList.remove('hidden'); }
       else { cw.classList.add('hidden'); }
       document.getElementById('readerBody').innerHTML = p.body || '';
-      document.getElementById('readerEditBtn').onclick = () => openNewPostEditor(p.id);
+      document.getElementById('readerEditBtn').onclick = () => editPostInQuickDrop(p.id);
       document.getElementById('readerDeleteBtn').onclick = () => {
         askConfirm('Delete Drop?', 'This entry will be permanently removed.', () => {
           state.posts = state.posts.filter(x => x.id !== p.id);
@@ -2514,10 +2763,12 @@
       { id: 'rainy', label: '🌧️ Rainy' }, { id: 'stormy', label: '⛈️ Stormy' }, { id: 'windy', label: '🌬️ Windy' },
       { id: 'snowy', label: '❄️ Snowy' }
     ];
-    const SPENDING_KEYS = [
-      { id: 'no-spend', label: 'No Spend', color: '#b8e0c2' }, { id: '<15', label: '<€15', color: '#d8e8b5' },
-      { id: '15-30', label: '€15–30', color: '#f9e09b' }, { id: '30-50', label: '€30–50', color: '#f4b69c' },
-      { id: '50+', label: '€50+', color: '#e898a8' }
+    const GO_TO_DRINKS = [
+      { id: '☕ Iced Coffee', icon: '☕' },
+      { id: '🍵 Matcha', icon: '🍵' },
+      { id: '🥛 Latte', icon: '🥛' },
+      { id: '🫖 Tea', icon: '🫖' },
+      { id: '⚡ Espresso', icon: '⚡' }
     ];
     const PERIOD_KEYS = [
       { id: 'spotting', label: 'Spotting', color: '#f7dce4' }, { id: 'light', label: 'Light', color: '#f2b5c4' },
@@ -2544,13 +2795,14 @@
     }
 
     function switchLifeTab(tab, shouldSave = true) {
-      state.ui.lifeTab = tab;
-      ['screen', 'weather', 'spending', 'dreams'].forEach(t => {
-        document.getElementById(`life-panel-${t}`).classList.toggle('hidden', t !== tab);
+      const resolved = ['screen', 'weather', 'dreams'].includes(tab) ? tab : 'screen';
+      state.ui.lifeTab = resolved;
+      ['screen', 'weather', 'dreams'].forEach(t => {
+        document.getElementById(`life-panel-${t}`).classList.toggle('hidden', t !== resolved);
         const btn = document.getElementById(`life-tab-${t}`);
-        btn.classList.toggle('bg-primary', t === tab);
-        btn.classList.toggle('text-white', t === tab);
-        btn.classList.toggle('paper-card', t !== tab);
+        btn.classList.toggle('bg-primary', t === resolved);
+        btn.classList.toggle('text-white', t === resolved);
+        btn.classList.toggle('paper-card', t !== resolved);
       });
       if (shouldSave) saveState();
       renderLifeTrackers();
@@ -2604,7 +2856,6 @@
       const days = getDaysInMonth(state.ui.year, state.ui.month);
       const data = getMonthData();
 
-      // Sleep
       renderKeyButtons('sleepKey', SLEEP_KEYS, state.ui.activeSleepKey, 'activeSleepKey', 'renderBodyTrackers');
       renderColorDayGrid('sleepGrid', days, data.sleep, SLEEP_KEYS, 'toggleSleepDay');
       const sleepVals = Object.values(data.sleep).map(id => (SLEEP_KEYS.find(k => k.id === id) || {}).hours).filter(Boolean);
@@ -2617,7 +2868,6 @@
       }
       document.getElementById('sleepBarChart').innerHTML = sBars;
 
-      // Water & Coffee
       let wTotal = 0, wHtml = '';
       for (let d = 1; d <= days; d++) {
         const g = data.water[d] || 0; wTotal += g;
@@ -2627,20 +2877,26 @@
       document.getElementById('waterTotalBadge').textContent = `${wTotal} glasses`;
 
       let cTotal = 0, cHtml = '';
+      const activeDrink = GO_TO_DRINKS.find(d => d.id === state.ui.goToDrink) || GO_TO_DRINKS[0];
+      const drinkPickerEl = document.getElementById('goToDrinkPicker');
+      if (drinkPickerEl) {
+        drinkPickerEl.innerHTML = GO_TO_DRINKS.map(d => {
+          const active = d.id === activeDrink.id;
+          return `<button type="button" onclick="selectGoToDrink('${d.id}')" class="px-3 py-1 rounded-full text-xs border transition ${active ? 'bg-primary text-white border-transparent' : 'border-ink hover:bg-secondary'}">${d.id}</button>`;
+        }).join('');
+      }
       for (let d = 1; d <= days; d++) {
         const c = data.coffee[d] || 0; cTotal += c;
-        cHtml += `<button onclick="cycleCoffeeDay(${d})" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs font-medium hover:scale-105 transition ${c > 0 ? 'bg-secondary' : ''}"><span>${d}</span><span class="text-[9px]">${c > 0 ? '☕'.repeat(Math.min(c, 3)) + (c > 3 ? '+' : '') : ''}</span></button>`;
+        cHtml += `<button onclick="cycleCoffeeDay(${d})" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs font-medium hover:scale-105 transition ${c > 0 ? 'bg-secondary' : ''}"><span>${d}</span><span class="text-[9px]">${c > 0 ? activeDrink.icon.repeat(Math.min(c, 3)) + (c > 3 ? '+' : '') : ''}</span></button>`;
       }
       document.getElementById('coffeeGrid').innerHTML = cHtml;
-      document.getElementById('coffeeTotalBadge').textContent = `${cTotal} cups`;
+      document.getElementById('coffeeTotalBadge').textContent = `${cTotal} cups · ${activeDrink.icon}`;
 
-      // Shower & Steps
       renderKeyButtons('showerKey', SHOWER_KEYS, state.ui.activeShowerKey, 'activeShowerKey', 'renderBodyTrackers');
       document.getElementById('showerWheel').innerHTML = buildRadialWheelSVG(days, data.shower, SHOWER_KEYS, 'toggleShowerDay', 'shower');
       renderKeyButtons('stepsKey', STEPS_KEYS, state.ui.activeStepsKey, 'activeStepsKey', 'renderBodyTrackers');
       renderColorDayGrid('stepsGrid', days, data.steps, STEPS_KEYS, 'toggleStepsDay');
 
-      // Period
       renderKeyButtons('periodKey', PERIOD_KEYS, state.ui.activePeriodKey, 'activePeriodKey', 'renderBodyTrackers');
       renderColorDayGrid('periodGrid', days, data.period, PERIOD_KEYS, 'togglePeriodDay');
       document.getElementById('periodSelectedDayLabel').textContent = state.ui.selectedPeriodDay;
@@ -2652,11 +2908,9 @@
       const days = getDaysInMonth(state.ui.year, state.ui.month);
       const data = getMonthData();
 
-      // Screen Time
       renderKeyButtons('screenTimeKey', SCREEN_KEYS, state.ui.activeScreenKey, 'activeScreenKey', 'renderLifeTrackers');
       document.getElementById('screenTimeWheel').innerHTML = buildRadialWheelSVG(days, data.screenTime, SCREEN_KEYS, 'toggleScreenDay', 'phone');
 
-      // Weather
       document.getElementById('weatherKey').innerHTML = WEATHER_KEYS.map(k => `<button onclick="state.ui.activeWeatherKey='${k.id}'; renderLifeTrackers();" class="px-3.5 py-1.5 rounded-full text-xs border border-ink transition ${state.ui.activeWeatherKey === k.id ? 'bg-primary text-white border-transparent' : 'hover:bg-secondary'}">${k.label}</button>`).join('');
       let weHtml = '';
       for (let d = 1; d <= days; d++) {
@@ -2665,22 +2919,32 @@
       }
       document.getElementById('weatherGrid').innerHTML = weHtml;
 
-      // Spending
-      renderKeyButtons('spendingKey', SPENDING_KEYS, state.ui.activeSpendingKey, 'activeSpendingKey', 'renderLifeTrackers');
-      renderColorDayGrid('spendingGrid', days, data.spending, SPENDING_KEYS, 'toggleSpendingDay');
-      const total = Object.values(data.spendingAmounts || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
-      const noSpend = Object.values(data.spending || {}).filter(v => v === 'no-spend').length;
-      document.getElementById('spendingTotalBadge').textContent = `€${total.toFixed(2)}`;
-      document.getElementById('noSpendCountBadge').textContent = `${noSpend} No-Spend Days`;
-
-      // Dreams
+      // Dreams with smart day selector
+      const selDreamDay = Math.min(days, Math.max(1, state.ui.selectedDreamDay || 1));
+      state.ui.selectedDreamDay = selDreamDay;
+      document.getElementById('dreamSelectedDayLabel').textContent = selDreamDay;
       renderKeyButtons('dreamKey', DREAM_KEYS, state.ui.activeDreamKey, 'activeDreamKey', 'renderLifeTrackers');
-      renderColorDayGrid('dreamGrid', days, data.dreams, DREAM_KEYS, 'toggleDreamDay');
+      let dGridHtml = '';
+      for (let d = 1; d <= days; d++) {
+        const keyObj = DREAM_KEYS.find(k => k.id === data.dreams[d]);
+        const bg = keyObj ? keyObj.color : '';
+        const isSel = d === selDreamDay;
+        const hasNote = !!(data.dreamNotes && data.dreamNotes[d]);
+        dGridHtml += `<button onclick="toggleDreamDay(${d})" style="${bg ? `background-color:${bg}; color:#221d29; border-color:${bg};` : ''}" class="h-11 rounded-xl border border-ink text-xs font-medium transition hover:scale-105 relative ${bg ? 'font-semibold' : 'text-muted'} ${isSel ? 'active-day-ring' : ''}">${d}${hasNote ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary"></span>' : ''}</button>`;
+      }
+      document.getElementById('dreamGrid').innerHTML = dGridHtml;
+
       const notes = data.dreamNotes || {};
       const keys = Object.keys(notes).sort((a, b) => Number(a) - Number(b));
       document.getElementById('dreamNotesList').innerHTML = keys.length
         ? keys.map(d => `<div class="p-3 rounded-xl bg-secondary/50 text-sm flex justify-between gap-3"><span><strong>Day ${d}:</strong> ${notes[d]}</span><button onclick="deleteDreamNote(${d})" class="text-muted hover:text-red-500">✕</button></div>`).join('')
         : '<p class="text-xs text-muted italic">No dream journal entries yet this month.</p>';
+    }
+
+    function selectGoToDrink(drinkId) {
+      state.ui.goToDrink = drinkId;
+      saveState();
+      renderBodyTrackers();
     }
 
     function toggleSleepDay(d) { const o = getMonthData().sleep; o[d] = o[d] === state.ui.activeSleepKey ? null : state.ui.activeSleepKey; saveState(); renderBodyTrackers(); }
@@ -2692,37 +2956,300 @@
     function togglePeriodSymptom(s) { const data = getMonthData(); if (!data.periodSymptoms) data.periodSymptoms = {}; const d = state.ui.selectedPeriodDay; const arr = data.periodSymptoms[d] || []; data.periodSymptoms[d] = arr.includes(s) ? arr.filter(x => x !== s) : [...arr, s]; saveState(); renderBodyTrackers(); }
     function toggleScreenDay(d) { const o = getMonthData().screenTime; o[d] = o[d] === state.ui.activeScreenKey ? null : state.ui.activeScreenKey; saveState(); renderLifeTrackers(); }
     function toggleWeatherDay(d) { const o = getMonthData().weather; o[d] = o[d] === state.ui.activeWeatherKey ? null : state.ui.activeWeatherKey; saveState(); renderLifeTrackers(); }
-    function toggleSpendingDay(d) { const o = getMonthData().spending; o[d] = o[d] === state.ui.activeSpendingKey ? null : state.ui.activeSpendingKey; saveState(); renderLifeTrackers(); }
-    function logExactSpending() {
-      const d = parseInt(document.getElementById('spendDayInput').value, 10);
-      const amt = parseFloat(document.getElementById('spendAmountInput').value);
-      if (isNaN(d) || isNaN(amt)) return;
+
+    function toggleDreamDay(d) {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
       const data = getMonthData();
-      if (!data.spendingAmounts) data.spendingAmounts = {};
-      data.spendingAmounts[d] = amt;
-      data.spending[d] = amt === 0 ? 'no-spend' : amt < 15 ? '<15' : amt <= 30 ? '15-30' : amt <= 50 ? '30-50' : '50+';
-      document.getElementById('spendAmountInput').value = '';
-      document.getElementById('spendNoteInput').value = '';
-      saveState(); renderLifeTrackers(); showToast(`Logged €${amt.toFixed(2)} for Day ${d}`);
+      const wasSet = data.dreams[d] === state.ui.activeDreamKey;
+      data.dreams[d] = wasSet ? null : state.ui.activeDreamKey;
+      state.ui.selectedDreamDay = d;
+      saveState();
+      renderLifeTrackers();
     }
-    function toggleDreamDay(d) { document.getElementById('dreamDayInput').value = d; const o = getMonthData().dreams; o[d] = o[d] === state.ui.activeDreamKey ? null : state.ui.activeDreamKey; saveState(); renderLifeTrackers(); }
     function saveDreamNote() {
-      const d = parseInt(document.getElementById('dreamDayInput').value, 10);
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const d = state.ui.selectedDreamDay || 1;
       const note = document.getElementById('dreamNoteInput').value.trim();
-      if (!note || isNaN(d)) return;
+      if (!note) return;
       const data = getMonthData();
       if (!data.dreamNotes) data.dreamNotes = {};
       data.dreamNotes[d] = note;
       document.getElementById('dreamNoteInput').value = '';
-      saveState(); renderLifeTrackers(); showToast('Dream note saved!');
+      // Automatically advance to next unlogged day!
+      state.ui.selectedDreamDay = getNextUnloggedDay(days, day => !!(data.dreamNotes[day]));
+      saveState();
+      renderLifeTrackers();
+      showToast(`Dream saved for Day ${d}!`);
     }
     function deleteDreamNote(d) { delete getMonthData().dreamNotes[d]; saveState(); renderLifeTrackers(); }
+
+    // =========================================
+    // PAGE 6B: SPENDING & SAVINGS
+    // =========================================
+    function renderFinancePage() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const data = getMonthData();
+      const selDay = Math.min(days, Math.max(1, state.ui.selectedFinanceDay || 1));
+      state.ui.selectedFinanceDay = selDay;
+      document.getElementById('finSelectedDayLabel').textContent = selDay;
+
+      // Totals
+      const totalSpent = data.expenses.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+      const totalSaved = data.savingsLogs.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+      const goal = data.savingsGoal || 0;
+      const pct = goal > 0 ? Math.min(100, Math.round((totalSaved / goal) * 100)) : 0;
+      const unpaidBills = data.bills.filter(b => !b.paid);
+      const totalToPay = unpaidBills.reduce((s, b) => s + (parseFloat(b.amount) || 0), 0);
+      const noSpendCount = Object.values(data.noSpendDays).filter(Boolean).length;
+
+      document.getElementById('finSpentCounter').textContent = `€${totalSpent.toFixed(2)}`;
+      document.getElementById('finNoSpendSub').textContent = `${noSpendCount} no-spend day${noSpendCount === 1 ? '' : 's'} ✨`;
+      document.getElementById('finSavedCounter').textContent = `€${totalSaved.toFixed(2)}`;
+      document.getElementById('finSavingsGoalPct').textContent = `${pct}%`;
+      document.getElementById('finSavingsBar').style.width = `${pct}%`;
+      document.getElementById('finSavingsGoalInput').value = goal;
+      document.getElementById('finToPayCounter').textContent = `€${totalToPay.toFixed(2)}`;
+      document.getElementById('finBillsCountSub').textContent = `${unpaidBills.length} unpaid item${unpaidBills.length === 1 ? '' : 's'}`;
+
+      // Savings Log
+      document.getElementById('finSavingsList').innerHTML = data.savingsLogs.length ? data.savingsLogs.map(s => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-secondary/40 text-xs">
+          <div><strong class="text-primary">+€${parseFloat(s.amount).toFixed(2)}</strong> <span class="text-muted ml-1">${s.note || 'Savings deposit'}</span></div>
+          <button onclick="deleteSavingsEntry('${s.id}')" class="text-muted hover:text-red-500">✕</button>
+        </div>`).join('') : '<p class="text-xs text-muted italic">No savings logged yet this month.</p>';
+
+      // Bills / What I Have to Pay
+      document.getElementById('finBillsList').innerHTML = data.bills.length ? data.bills.map(b => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-ink text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" ${b.paid ? 'checked' : ''} onchange="toggleBillPaid('${b.id}')" class="rounded" />
+            <span class="${b.paid ? 'line-through text-muted' : 'font-medium'}">${b.name}</span>
+            ${b.due ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted">${b.due}</span>` : ''}
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-semibold ${b.paid ? 'text-muted line-through' : ''}">€${parseFloat(b.amount).toFixed(2)}</span>
+            <button onclick="deleteBillItem('${b.id}')" class="text-muted hover:text-red-500">✕</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-muted italic">Nothing added to pay yet.</p>';
+
+      // Daily Calendar Grid
+      const dayTotals = {};
+      data.expenses.forEach(e => { dayTotals[e.day] = (dayTotals[e.day] || 0) + (parseFloat(e.amount) || 0); });
+      let gridHtml = '';
+      for (let d = 1; d <= days; d++) {
+        const amt = dayTotals[d] || 0;
+        const isNoSpend = !!data.noSpendDays[d] && amt === 0;
+        let bg = '';
+        if (isNoSpend) bg = '#b8e0c2';
+        else if (amt > 0 && amt < 20) bg = '#f9e09b';
+        else if (amt >= 20 && amt <= 50) bg = '#f4b69c';
+        else if (amt > 50) bg = '#e898a8';
+        const isSel = d === selDay;
+        gridHtml += `<button onclick="selectFinanceDay(${d})" style="${bg ? `background-color:${bg}; color:#221d29; border-color:${bg};` : ''}" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs font-medium transition hover:scale-105 ${isSel ? 'active-day-ring' : ''}"><span>${d}</span><span class="text-[9px]">${amt > 0 ? '€' + Math.round(amt) : isNoSpend ? '✨' : ''}</span></button>`;
+      }
+      document.getElementById('finDailyGrid').innerHTML = gridHtml;
+
+      // Expenses List
+      const sortedExp = [...data.expenses].sort((a, b) => b.day - a.day);
+      document.getElementById('finExpensesList').innerHTML = sortedExp.length ? sortedExp.map(e => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-secondary/40 text-xs">
+          <span><strong>Day ${e.day}:</strong> ${e.note || 'Expense'} — <strong class="font-mono">€${parseFloat(e.amount).toFixed(2)}</strong></span>
+          <button onclick="deleteDailyExpense('${e.id}')" class="text-muted hover:text-red-500">✕</button>
+        </div>`).join('') : '<p class="text-xs text-muted italic">No expenses logged yet this month.</p>';
+    }
+
+    function selectFinanceDay(d) { state.ui.selectedFinanceDay = d; renderFinancePage(); }
+    function updateSavingsGoal(v) { getMonthData().savingsGoal = Math.max(0, parseFloat(v) || 0); saveState(); renderFinancePage(); }
+    function addSavingsEntry() {
+      const amt = parseFloat(document.getElementById('finSaveAmtInput').value);
+      const note = document.getElementById('finSaveNoteInput').value.trim();
+      if (isNaN(amt) || amt <= 0) { showToast('Enter a savings amount.'); return; }
+      getMonthData().savingsLogs.unshift({ id: 'sav-' + Date.now(), amount: amt, note });
+      document.getElementById('finSaveAmtInput').value = '';
+      document.getElementById('finSaveNoteInput').value = '';
+      saveState(); renderFinancePage(); showToast(`+€${amt.toFixed(2)} saved!`);
+    }
+    function deleteSavingsEntry(id) { const d = getMonthData(); d.savingsLogs = d.savingsLogs.filter(x => x.id !== id); saveState(); renderFinancePage(); }
+    function addBillItem() {
+      const name = document.getElementById('finBillNameInput').value.trim();
+      const amt = parseFloat(document.getElementById('finBillAmtInput').value);
+      const due = document.getElementById('finBillDueInput').value.trim();
+      if (!name || isNaN(amt)) { showToast('Enter item name and € amount.'); return; }
+      getMonthData().bills.push({ id: 'bill-' + Date.now(), name, amount: amt, due, paid: false });
+      document.getElementById('finBillNameInput').value = '';
+      document.getElementById('finBillAmtInput').value = '';
+      document.getElementById('finBillDueInput').value = '';
+      saveState(); renderFinancePage(); showToast('Added to bills!');
+    }
+    function toggleBillPaid(id) { const b = getMonthData().bills.find(x => x.id === id); if (b) { b.paid = !b.paid; saveState(); renderFinancePage(); } }
+    function deleteBillItem(id) { const d = getMonthData(); d.bills = d.bills.filter(x => x.id !== id); saveState(); renderFinancePage(); }
+    function logDailyExpense() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const day = state.ui.selectedFinanceDay || 1;
+      const amt = parseFloat(document.getElementById('finSpendAmtInput').value);
+      const note = document.getElementById('finSpendNoteInput').value.trim();
+      if (isNaN(amt) || amt <= 0) { showToast('Enter an expense amount.'); return; }
+      const data = getMonthData();
+      data.expenses.push({ id: 'exp-' + Date.now(), day, amount: amt, note });
+      delete data.noSpendDays[day];
+      document.getElementById('finSpendAmtInput').value = '';
+      document.getElementById('finSpendNoteInput').value = '';
+      state.ui.selectedFinanceDay = getNextUnloggedDay(days, d => !!(data.noSpendDays[d] || data.expenses.some(e => e.day === d)));
+      saveState(); renderFinancePage(); showToast(`Logged €${amt.toFixed(2)} for Day ${day}`);
+    }
+    function markNoSpendDay() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const day = state.ui.selectedFinanceDay || 1;
+      const data = getMonthData();
+      data.noSpendDays[day] = !data.noSpendDays[day];
+      if (data.noSpendDays[day]) {
+        state.ui.selectedFinanceDay = getNextUnloggedDay(days, d => !!(data.noSpendDays[d] || data.expenses.some(e => e.day === d)));
+      }
+      saveState(); renderFinancePage();
+    }
+    function deleteDailyExpense(id) { const d = getMonthData(); d.expenses = d.expenses.filter(x => x.id !== id); saveState(); renderFinancePage(); }
+
+    // =========================================
+    // PAGE 6C: PUMPKY TRACKER & SIDEBAR VET CARD
+    // =========================================
+    const PUMPKY_ROUTINES = [
+      { key: 'litter', label: '🧹 Litter Cleaned' },
+      { key: 'wetFood', label: '🥫 Wet Food' },
+      { key: 'water', label: '💧 Fresh Water & Kibble' },
+      { key: 'play', label: '🧶 Play / Brushing' }
+    ];
+    const PUMPKY_DAY_MOODS = ['😇 Angel', '🧶 Playful', '😴 Sleepy', '🤍 Clingy', '😈 Menace'];
+    const PUMPKY_NIGHT_MOODS = ['😴 Slept Peacefully', '💨 3am Zoomies', '🗣️ Screaming', '🤍 Cuddled', '😈 Chaos'];
+
+    function renderSidebarVetCard() {
+      const el = document.getElementById('sidebarPumpkyVetCard');
+      if (!el) return;
+      const appts = [...(state.pumpky?.vetAppts || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      if (!appts.length) {
+        el.innerHTML = `<p class="text-[11px] text-muted">No vet visits scheduled.</p><p class="text-[10px] text-primary mt-0.5">+ Add appointment</p>`;
+        return;
+      }
+      const next = appts[0];
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-semibold truncate">${next.reason || 'Vet Visit'}</span>
+          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-primary text-white flex-shrink-0">${(next.date || '').slice(5)}</span>
+        </div>
+        <p class="text-[10px] text-muted mt-0.5">${appts.length > 1 ? `+${appts.length - 1} more scheduled` : next.date}</p>`;
+    }
+
+    function renderPumpkyPage() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const data = getMonthData();
+      const selDay = Math.min(days, Math.max(1, state.ui.selectedPumpkyDay || 1));
+      state.ui.selectedPumpkyDay = selDay;
+
+      // Health fields
+      const h = state.pumpky.health || {};
+      document.getElementById('pumpkySpayedCheck').checked = !!h.spayed;
+      document.getElementById('pumpkySpayedDate').value = h.spayedDate || '';
+      document.getElementById('pumpkyWeight').value = h.weight || '';
+      document.getElementById('pumpkyDewormDate').value = h.dewormDate || '';
+      document.getElementById('pumpkyFleaDate').value = h.fleaDate || '';
+      document.getElementById('pumpkyHealthNotes').value = h.notes || '';
+
+      // Vet list
+      const appts = [...(state.pumpky.vetAppts || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      document.getElementById('pumpkyVetList').innerHTML = appts.length ? appts.map(a => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-ink text-xs">
+          <div>
+            <span class="font-mono text-primary font-semibold mr-2">${a.date}</span>
+            <span class="font-medium">${a.reason}</span>
+          </div>
+          <button onclick="deletePumpkyVetAppt('${a.id}')" class="text-muted hover:text-red-500">✕</button>
+        </div>`).join('') : '<p class="text-xs text-muted italic">No vet appointments scheduled yet.</p>';
+
+      // Selected day care & behavior
+      document.getElementById('pumpkySelectedDayLabel').textContent = selDay;
+      document.getElementById('pumpkyDayInline').textContent = selDay;
+      const dayLog = data.pumpkyDaily[selDay] || {};
+
+      document.getElementById('pumpkyRoutineButtons').innerHTML = PUMPKY_ROUTINES.map(r => {
+        const active = !!dayLog[r.key];
+        return `<button onclick="togglePumpkyRoutine('${r.key}')" class="px-3.5 py-2 rounded-full text-xs font-medium border transition ${active ? 'bg-primary text-white border-transparent shadow-xs' : 'border-ink paper-card hover:bg-secondary'}">${r.label}</button>`;
+      }).join('');
+
+      document.getElementById('pumpkyDayBehaviorBtns').innerHTML = PUMPKY_DAY_MOODS.map(m => {
+        const active = dayLog.dayMood === m;
+        return `<button onclick="setPumpkyBehavior('dayMood', '${m}')" class="px-3 py-1.5 rounded-full text-xs border transition ${active ? 'bg-primary text-white border-transparent' : 'border-ink paper-card hover:bg-secondary'}">${m}</button>`;
+      }).join('');
+
+      document.getElementById('pumpkyNightBehaviorBtns').innerHTML = PUMPKY_NIGHT_MOODS.map(m => {
+        const active = dayLog.nightMood === m;
+        return `<button onclick="setPumpkyBehavior('nightMood', '${m}')" class="px-3 py-1.5 rounded-full text-xs border transition ${active ? 'bg-primary text-white border-transparent' : 'border-ink paper-card hover:bg-secondary'}">${m}</button>`;
+      }).join('');
+
+      document.getElementById('pumpkyDailyNoteInput').value = dayLog.note || '';
+
+      // 1-31 grid
+      let gridHtml = '';
+      for (let d = 1; d <= days; d++) {
+        const log = data.pumpkyDaily[d] || {};
+        const icons = [log.litter ? '🧹' : '', log.wetFood ? '🥫' : '', log.dayMood ? log.dayMood.split(' ')[0] : '', log.nightMood ? log.nightMood.split(' ')[0] : ''].filter(Boolean).slice(0, 3).join('');
+        const isSel = d === selDay;
+        gridHtml += `<button onclick="selectPumpkyDay(${d})" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs transition hover:scale-105 ${icons ? 'bg-secondary/60 font-semibold' : 'text-muted'} ${isSel ? 'active-day-ring' : ''}"><span>${d}</span><span class="text-[9px] leading-none">${icons}</span></button>`;
+      }
+      document.getElementById('pumpkyDailyGrid').innerHTML = gridHtml;
+    }
+
+    function selectPumpkyDay(d) { state.ui.selectedPumpkyDay = d; renderPumpkyPage(); }
+    function updatePumpkyHealth(field, val) {
+      if (!state.pumpky.health) state.pumpky.health = {};
+      state.pumpky.health[field] = val;
+      saveState();
+    }
+    function addPumpkyVetAppt() {
+      const date = document.getElementById('vetDateInput').value || getDefault2027Date();
+      const reason = document.getElementById('vetReasonInput').value.trim();
+      if (!reason) { showToast('Enter the reason for the vet visit.'); return; }
+      state.pumpky.vetAppts.push({ id: 'vet-' + Date.now(), date, reason });
+      document.getElementById('vetReasonInput').value = '';
+      saveState();
+      renderPumpkyPage();
+      renderSidebarVetCard();
+      showToast('Vet appointment saved!');
+    }
+    function deletePumpkyVetAppt(id) {
+      state.pumpky.vetAppts = state.pumpky.vetAppts.filter(x => x.id !== id);
+      saveState();
+      renderPumpkyPage();
+      renderSidebarVetCard();
+    }
+    function togglePumpkyRoutine(key) {
+      const data = getMonthData();
+      const d = state.ui.selectedPumpkyDay || 1;
+      if (!data.pumpkyDaily[d]) data.pumpkyDaily[d] = {};
+      data.pumpkyDaily[d][key] = !data.pumpkyDaily[d][key];
+      saveState();
+      renderPumpkyPage();
+    }
+    function setPumpkyBehavior(field, val) {
+      const data = getMonthData();
+      const d = state.ui.selectedPumpkyDay || 1;
+      if (!data.pumpkyDaily[d]) data.pumpkyDaily[d] = {};
+      data.pumpkyDaily[d][field] = data.pumpkyDaily[d][field] === val ? '' : val;
+      saveState();
+      renderPumpkyPage();
+    }
+    function savePumpkyDailyNote() {
+      const data = getMonthData();
+      const d = state.ui.selectedPumpkyDay || 1;
+      if (!data.pumpkyDaily[d]) data.pumpkyDaily[d] = {};
+      data.pumpkyDaily[d].note = document.getElementById('pumpkyDailyNoteInput').value.trim();
+      saveState();
+      renderPumpkyPage();
+      showToast(`Saved Pumpky note for Day ${d}!`);
+    }
 
     // =========================================
     // PAGE 7: STUDY TRACKER
     // =========================================
     function renderStudyTracker() {
-      // Render Synced Exams & Syllabus Manager
       const examsEl = document.getElementById('studyExamsList');
       if (examsEl) {
         const exams = [...(state.exams || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -2765,6 +3292,10 @@
       }
 
       const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const selStudyDay = Math.min(days, Math.max(1, state.ui.selectedStudyDay || 1));
+      state.ui.selectedStudyDay = selStudyDay;
+      const studyDayLbl = document.getElementById('studySelectedDayLabel');
+      if (studyDayLbl) studyDayLbl.textContent = selStudyDay;
       const sessions = getMonthData().studySessions || [];
       document.getElementById('studySubjectsList').innerHTML = state.studySubjects.map(s => {
         const hrs = sessions.filter(x => x.subjectId === s.id).reduce((a, b) => a + b.hours, 0);
@@ -2791,7 +3322,18 @@
     }
     function addStudySubject() { const name = document.getElementById('newSubjectName').value.trim(); if (!name) return; state.studySubjects.push({ id: 's-' + Date.now(), name, color: document.getElementById('newSubjectColor').value }); document.getElementById('newSubjectName').value = ''; saveState(); renderStudyTracker(); }
     function deleteStudySubject(id) { state.studySubjects = state.studySubjects.filter(s => s.id !== id); saveState(); renderStudyTracker(); }
-    function logStudySession() { const subjectId = document.getElementById('studyLogSubject').value, day = parseInt(document.getElementById('studyLogDay').value, 10), hours = parseFloat(document.getElementById('studyLogHours').value); if (!subjectId || isNaN(day) || isNaN(hours)) return; const data = getMonthData(); if (!data.studySessions) data.studySessions = []; data.studySessions.push({ subjectId, day, hours }); saveState(); renderStudyTracker(); showToast(`Logged ${hours}h!`); }
+    function logStudySession() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const subjectId = document.getElementById('studyLogSubject').value;
+      const day = state.ui.selectedStudyDay || 1;
+      const hours = parseFloat(document.getElementById('studyLogHours').value);
+      if (!subjectId || isNaN(hours)) return;
+      const data = getMonthData();
+      if (!data.studySessions) data.studySessions = [];
+      data.studySessions.push({ subjectId, day, hours });
+      state.ui.selectedStudyDay = getNextUnloggedDay(days, d => data.studySessions.some(s => s.day === d));
+      saveState(); renderStudyTracker(); showToast(`Logged ${hours}h for Day ${day}!`);
+    }
     function addStudyTodo() { const inp = document.getElementById('studyTodoInput'); if (!inp.value.trim()) return; state.studyTodos.unshift({ id: 't-' + Date.now(), text: inp.value.trim(), done: false }); inp.value = ''; saveState(); renderStudyTracker(); }
     function toggleStudyTodo(id) { const t = state.studyTodos.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); renderStudyTracker(); } }
     function deleteStudyTodo(id) { state.studyTodos = state.studyTodos.filter(x => x.id !== id); saveState(); renderStudyTracker(); }
@@ -2799,10 +3341,57 @@
     // =========================================
     // PAGE 8: BOOKSHELF & FULL-PAGE REVIEW SHEET
     // =========================================
+    const SPINE_COLORS = ['#d8c4eb', '#f4c6d0', '#c8e0cc', '#c3ddf0', '#f5dbb8', '#e6c8ba', '#d2d8f2'];
+
     function renderBookshelf() {
+      const countBadge = document.getElementById('bookshelfCountBadge');
+      if (countBadge) countBadge.textContent = `${state.books.length} book${state.books.length === 1 ? '' : 's'}`;
+
+      // Visual Bookshelf Rows
+      const shelfEl = document.getElementById('visualBookshelfRows');
+      if (shelfEl) {
+        if (!state.books.length) {
+          shelfEl.innerHTML = `
+            <div class="pt-8">
+              <div class="flex items-end justify-center gap-4 min-h-[150px] px-4 pb-2 text-center">
+                <p class="text-sm text-muted italic">Your wooden shelf is waiting for its first book — click "+ Add Book" to place one here 📚</p>
+              </div>
+              <div class="shelf-plank w-full"></div>
+            </div>`;
+        } else {
+          const perRow = 6;
+          let rowsHtml = '';
+          for (let r = 0; r < state.books.length; r += perRow) {
+            const slice = state.books.slice(r, r + perRow);
+            const booksHtml = slice.map((b, i) => {
+              const bg = SPINE_COLORS[(r + i) % SPINE_COLORS.length];
+              const hClass = i % 3 === 0 ? 'h-44' : i % 3 === 1 ? 'h-40' : 'h-48';
+              return `
+                <button onclick="openBookReviewPage('${b.id}')" title="${b.title || 'Untitled'}"
+                  class="shelf-book relative w-24 sm:w-28 ${hClass} rounded-t-lg rounded-b-[2px] border border-black/15 overflow-hidden flex-shrink-0 flex flex-col justify-between text-left shadow-md"
+                  style="background:${bg};">
+                  ${b.cover
+                    ? `<img src="${b.cover}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+                    : `<div class="p-2.5 h-full flex flex-col justify-between text-[#221d29]">
+                         <span class="font-heading text-xs sm:text-sm font-semibold leading-tight line-clamp-4">${b.title || 'Untitled'}</span>
+                         <span class="text-[9px] opacity-75 truncate">${b.author || ''}</span>
+                       </div>`}
+                  ${b.rating > 0 ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/65 text-amber-300 text-[9px] font-semibold">★ ${b.rating}</span>` : ''}
+                </button>`;
+            }).join('');
+            rowsHtml += `
+              <div>
+                <div class="flex items-end gap-3 sm:gap-4 px-3 sm:px-6 overflow-x-auto pb-0.5">${booksHtml}</div>
+                <div class="shelf-plank w-full"></div>
+              </div>`;
+          }
+          shelfEl.innerHTML = rowsHtml;
+        }
+      }
+
       const grid = document.getElementById('bookshelfGrid');
       if (!state.books.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-16 paper-card rounded-3xl text-muted">Your bookshelf is empty. Click "+ Add Book" to start!</div>`;
+        grid.innerHTML = '';
         return;
       }
       grid.innerHTML = state.books.map(b => {
@@ -2831,7 +3420,7 @@
     }
 
     function createAndOpenBook() {
-      const b = { id: 'book-' + Date.now(), title: 'New Book', author: '', genre: '', format: 'Physical', startDate: new Date().toISOString().slice(0, 10), endDate: '', cover: '', rating: 0, recommend: true, subRatings: { tension: 0, content: 0, sadness: 0, romance: 0, funny: 0, ending: 0 }, favCharacter: '', summary: '', review: '', tropes: [], quotes: [], moodboard: ['', '', '', ''] };
+      const b = { id: 'book-' + Date.now(), title: 'New Book', author: '', genre: '', format: 'Physical', startDate: getDefault2027Date(), endDate: '', cover: '', rating: 0, recommend: true, subRatings: { tension: 0, content: 0, sadness: 0, romance: 0, funny: 0, ending: 0 }, favCharacter: '', summary: '', review: '', tropes: [], quotes: [], moodboard: ['', '', '', ''] };
       state.books.unshift(b);
       saveState();
       openBookReviewPage(b.id);
@@ -2848,6 +3437,7 @@
       document.getElementById('revFormat').value = b.format || 'Physical';
       document.getElementById('revStartDate').value = b.startDate || '';
       document.getElementById('revEndDate').value = b.endDate || '';
+      document.getElementById('revEndDate').min = b.startDate || '2027-01-01';
       document.getElementById('revFavChar').value = b.favCharacter || '';
       document.getElementById('revSummary').value = b.summary || '';
       document.getElementById('revReview').value = b.review || '';
@@ -2881,7 +3471,26 @@
         </div>`).join('');
     }
 
-    function updateBookField(f, v) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; b[f] = v; saveState(); renderBookReviewDynamicParts(b); }
+    function updateBookField(f, v) {
+      const b = state.books.find(x => x.id === activeBookId);
+      if (!b) return;
+      if (f === 'endDate' && v && b.startDate && v < b.startDate) {
+        v = b.startDate;
+        document.getElementById('revEndDate').value = v;
+        showToast("End date can't be before start date!");
+      }
+      b[f] = v;
+      if (f === 'startDate') {
+        const endEl = document.getElementById('revEndDate');
+        if (endEl) endEl.min = v || '2027-01-01';
+        if (b.endDate && v && b.endDate < v) {
+          b.endDate = v;
+          if (endEl) endEl.value = v;
+        }
+      }
+      saveState();
+      renderBookReviewDynamicParts(b);
+    }
     function updateBookSubRating(c, v) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; if (!b.subRatings) b.subRatings = {}; b.subRatings[c] = v; saveState(); renderBookReviewDynamicParts(b); }
     function handleBookCoverUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('revCoverUrl').value = r.result; updateBookField('cover', r.result); }; r.readAsDataURL(f); }
     function addBookTrope() { const inp = document.getElementById('newTropeInput'), b = state.books.find(x => x.id === activeBookId); if (!b || !inp.value.trim()) return; b.tropes = [...(b.tropes || []), inp.value.trim()]; inp.value = ''; saveState(); renderBookReviewDynamicParts(b); }
@@ -2900,6 +3509,8 @@
       applyTheme();
       renderMonthPickers();
       renderMiniCalendar();
+      renderSidebarVetCard();
+      renderVibeSelects();
       navigateTo(state.ui.page || 'blog-feed', false);
     }
 
