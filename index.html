@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yasmina. — Personal Blog & Bullet Journal</title>
+
+  <!-- Google Fonts: EB Garamond, Playfair Display, Lora, Inter, Quicksand, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================
+       THEME VARIABLES & PAPER TEXTURES
+       ========================================= */
+    :root {
+      --bg-color: #f6f3fb;
+      --card-bg: #ffffff;
+      --text-color: #2c2238;
+      --text-muted: rgba(44, 34, 56, 0.58);
+      --accent-primary: #8b68c4;
+      --accent-secondary: #e9dff7;
+      --dot-color: rgba(139, 104, 196, 0.28);
+      --border-color: rgba(44, 34, 56, 0.11);
+      --font-heading: 'EB Garamond', Georgia, serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-script: 'Caveat', cursive;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Paper Textures */
+    body.paper-dot-grid {
+      background-image: radial-gradient(var(--dot-color) 1.35px, transparent 1.35px);
+      background-size: 24px 24px;
+    }
+    body.paper-lined {
+      background-image: linear-gradient(to bottom, transparent 31px, var(--dot-color) 32px);
+      background-size: 100% 32px;
+    }
+    body.paper-graph {
+      background-image:
+        linear-gradient(to right, var(--dot-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--dot-color) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    body.paper-plain {
+      background-image: none;
+    }
+
+    /* Typography */
+    .font-heading { font-family: var(--font-heading); }
+    .font-script { font-family: var(--font-script); }
+    .font-body { font-family: var(--font-body); }
+
+    /* Surface & Utility Helpers */
+    .paper-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.2s ease;
+    }
+    .sidebar-surface {
+      background-color: var(--card-bg);
+      border-right: 1px solid var(--border-color);
+    }
+    .text-ink { color: var(--text-color); }
+    .text-muted { color: var(--text-muted); }
+    .bg-primary { background-color: var(--accent-primary); color: #ffffff; }
+    .bg-secondary { background-color: var(--accent-secondary); color: var(--text-color); }
+    .text-primary { color: var(--accent-primary); }
+    .border-ink { border-color: var(--border-color); }
+
+    /* Highlighter Brush Banner */
+    .brush-banner {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 16px;
+      border-radius: 8px 16px 10px 14px;
+      font-family: var(--font-script);
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.15;
+      color: #221d29;
+    }
+
+    /* SVG Interactive Regions */
+    .svg-day-region {
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .svg-day-region:hover {
+      filter: brightness(0.92);
+    }
+    .svg-day-label {
+      pointer-events: none;
+      user-select: none;
+      font-family: var(--font-body);
+      font-weight: 600;
+    }
+
+    /* Rich Text Editor */
+    .editor-area:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .editor-area h2 {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin: 1rem 0 0.5rem;
+    }
+    .editor-area blockquote {
+      border-left: 3px solid var(--accent-primary);
+      padding-left: 1.25rem;
+      margin: 1rem 0;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+    .editor-area ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+    .editor-area ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+    .editor-area img { max-width: 100%; border-radius: 12px; margin: 1rem 0; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+    /* Smooth Drawers */
+    #themeDrawer, #mobileSidebar {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="paper-dot-grid antialiased">
+
+  <!-- =========================================
+       MOBILE TOP BAR (visible < lg)
+       ========================================= -->
+  <header class="lg:hidden sticky top-0 z-30 h-16 px-4 flex items-center justify-between border-b border-ink backdrop-blur-md" style="background-color: color-mix(in srgb, var(--card-bg) 88%, transparent);">
+    <button onclick="toggleMobileSidebar(true)" class="p-2 rounded-xl border border-ink hover:bg-secondary transition" aria-label="Open menu">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="flex items-center gap-2">
+      <span id="mobileBrandInitial" class="w-7 h-7 rounded-full bg-primary flex items-center justify-center font-heading text-base">y</span>
+      <span id="mobileBrandTitle" class="font-heading text-xl font-semibold">yasmina.</span>
+    </div>
+    <button onclick="toggleThemeDrawer(true)" class="p-2 rounded-xl border border-ink hover:bg-secondary transition" aria-label="Customize Theme">
+      <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 005-5c0-4.42-4.03-8-9-8z" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-black/35 z-40 lg:hidden"></div>
+
+  <!-- =========================================
+       APP SHELL: LEFT NOTEBOOK SIDEBAR + MAIN PAGE
+       ========================================= -->
+  <div class="flex min-h-screen">
+
+    <!-- LEFT NOTEBOOK SIDEBAR (~260px on desktop, slide-out on mobile) -->
+    <aside id="mobileSidebar" class="sidebar-surface fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-[264px] flex-shrink-0 flex flex-col -translate-x-full lg:translate-x-0">
+      <!-- Editable Brand Header -->
+      <div class="px-6 pt-6 pb-4 flex items-start justify-between gap-2">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div id="sidebarBrandInitial" onclick="navigateTo('blog-feed')" class="w-9 h-9 rounded-full bg-primary flex-shrink-0 flex items-center justify-center font-heading text-xl shadow-sm cursor-pointer">y</div>
+          <div class="min-w-0 flex-1">
+            <input type="text" id="siteTitleInput" value="yasmina." oninput="updateSiteBrand('siteTitle', this.value)" title="Click to rename your blog" class="w-full bg-transparent font-heading text-2xl font-semibold leading-none tracking-tight focus:outline-none focus:border-b border-ink" />
+            <input type="text" id="siteSubtitleInput" value="wannabe daily · no context" oninput="updateSiteBrand('siteSubtitle', this.value)" title="Click to edit subtitle" class="w-full bg-transparent text-[10px] uppercase tracking-[0.14em] text-muted mt-1 focus:outline-none focus:border-b border-ink" />
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-secondary text-sm">✕</button>
+      </div>
+
+      <!-- Cloud Sync Status Badge -->
+      <div class="px-6 pb-3">
+        <div id="cloudSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/70 text-[10px] font-medium text-muted">
+          <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="cloudSyncText">Connecting to cloud…</span>
+        </div>
+      </div>
+
+      <!-- Navigation Sections -->
+      <nav class="flex-1 overflow-y-auto px-4 py-2 space-y-5">
+        <!-- Group 1: Journal -->
+        <div class="space-y-1">
+          <p class="px-3 text-[10px] uppercase tracking-[0.16em] text-muted font-semibold mb-2">Journal</p>
+          <button onclick="navigateTo('blog-feed')" id="nav-blog-feed" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">📖</span><span>Daily Feed</span>
+          </button>
+          <button onclick="openNewPostEditor()" id="nav-write-post" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">✍️</span><span>Longer Yap</span>
+          </button>
+        </div>
+
+        <!-- Group 2: Bullet Journal -->
+        <div class="space-y-1">
+          <p class="px-3 text-[10px] uppercase tracking-[0.16em] text-muted font-semibold mb-2">Bullet Journal</p>
+          <button onclick="navigateTo('mood')" id="nav-mood" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">✨</span><span>Mood Tracker</span>
+          </button>
+          <button onclick="navigateTo('habits')" id="nav-habits" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">🌿</span><span>Habit Tracker</span>
+          </button>
+          <button onclick="navigateTo('body-care')" id="nav-body-care" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">💧</span><span>Body & Care</span>
+          </button>
+          <button onclick="navigateTo('life-mind')" id="nav-life-mind" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">☁️</span><span>Life & Mind</span>
+          </button>
+          <button onclick="navigateTo('study')" id="nav-study" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">🎓</span><span>Study Tracker</span>
+          </button>
+        </div>
+
+        <!-- Group 3: Reading -->
+        <div class="space-y-1">
+          <p class="px-3 text-[10px] uppercase tracking-[0.16em] text-muted font-semibold mb-2">Reading</p>
+          <button onclick="navigateTo('bookshelf')" id="nav-bookshelf" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+            <span class="text-base">📚</span><span>Bookshelf & Reviews</span>
+          </button>
+        </div>
+
+        <!-- TINY EXAM & STUDY MINI-CALENDAR -->
+        <div class="pt-3 border-t border-ink space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <p class="text-[10px] uppercase tracking-[0.16em] text-muted font-semibold">Exam Calendar</p>
+            <div class="flex items-center gap-1 text-xs">
+              <button onclick="changeMiniCalMonth(-1)" class="w-5 h-5 rounded hover:bg-secondary flex items-center justify-center">‹</button>
+              <span id="miniCalLabel" class="font-heading text-xs font-semibold min-w-[68px] text-center">Jan 2027</span>
+              <button onclick="changeMiniCalMonth(1)" class="w-5 h-5 rounded hover:bg-secondary flex items-center justify-center">›</button>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-2xl border border-ink bg-secondary/20">
+            <div class="grid grid-cols-7 text-center text-[9px] text-muted font-medium mb-1">
+              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+            </div>
+            <div id="miniCalGrid" class="grid grid-cols-7 gap-0.5 text-center"></div>
+          </div>
+
+          <!-- Upcoming Exams (Next 3) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[10px] uppercase tracking-wider text-muted font-semibold">Upcoming Exams</span>
+              <button onclick="openExamModal()" class="text-[10px] text-primary hover:underline font-medium">+ Add</button>
+            </div>
+            <div id="miniUpcomingExams" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sticky Bottom Customize Theme Button -->
+      <div class="p-4 border-t border-ink">
+        <button onclick="toggleThemeDrawer(true)" class="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl bg-secondary hover:opacity-90 transition text-sm font-medium shadow-xs">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 005-5c0-4.42-4.03-8-9-8z" />
+          </svg>
+          <span>Customize Theme</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =========================================
+         MAIN FULL-PAGE SPREAD AREA (max-w-1100px)
+         ========================================= -->
+    <main class="flex-1 min-w-0 px-5 sm:px-10 lg:px-14 py-8 sm:py-12">
+      <div class="max-w-[1100px] mx-auto pb-20">
+
+        <!-- ===================================
+             PAGE 1: DAILY FEED (WANNABE DAILY · NO CONTEXT)
+             =================================== -->
+        <section id="page-blog-feed" class="page-view space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">wannabe daily (posted when i remembered)</span>
+              <h2 class="font-heading text-4xl sm:text-5xl font-semibold tracking-tight">no context.</h2>
+              <p class="text-sm text-muted mt-1.5 max-w-xl">drop a random thought, a 3am ramble, or a photo. no title needed.</p>
+            </div>
+            <button onclick="openNewPostEditor()" class="px-5 py-2.5 rounded-full border border-ink paper-card text-xs font-medium hover:bg-secondary transition self-start sm:self-auto">
+              ✍️ Longer Yap
+            </button>
+          </div>
+
+          <!-- INSTANT QUICK DROP COMPOSER -->
+          <div class="paper-card rounded-3xl p-5 sm:p-7 space-y-4 max-w-2xl mx-auto">
+            <!-- Optional Title (Hidden by default) -->
+            <div id="quickDropTitleWrap" class="hidden">
+              <input type="text" id="quickDropTitle" placeholder="optional title..." class="w-full bg-transparent font-heading text-2xl font-semibold focus:outline-none border-b border-ink pb-2" />
+            </div>
+
+            <!-- Instant ContentEditable Box -->
+            <div id="quickDropEditor" contenteditable="true" data-placeholder="say literally anything... no context needed" class="editor-area min-h-[84px] text-base leading-relaxed focus:outline-none"></div>
+
+            <!-- Optional Mini Formatting Bar (Hidden by default) -->
+            <div id="quickDropFormatBar" class="hidden flex flex-wrap items-center gap-1.5 p-2 rounded-2xl border border-ink bg-secondary/40">
+              <button type="button" onclick="execQuickCmd('bold')" class="px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs font-bold" title="Bold">B</button>
+              <button type="button" onclick="execQuickCmd('italic')" class="px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs italic font-heading" title="Italic">I</button>
+              <button type="button" onclick="execQuickCmd('underline')" class="px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs underline" title="Underline">U</button>
+              <button type="button" onclick="execQuickCmd('formatBlock', 'BLOCKQUOTE')" class="px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs" title="Quote">“Quote”</button>
+              <span class="w-px h-4 bg-gray-300 mx-1"></span>
+              <label class="flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-white/70 text-xs cursor-pointer" title="Text Color">
+                <span class="font-semibold">A</span>
+                <input type="color" value="#2c2238" onchange="execQuickCmd('foreColor', this.value)" class="w-4 h-4 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+              <label class="flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-white/70 text-xs cursor-pointer" title="Highlight">
+                <span>🖍</span>
+                <input type="color" value="#f5e6a3" onchange="execQuickCmd('hiliteColor', this.value)" class="w-4 h-4 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+            </div>
+
+            <!-- Optional Photo Attachment (Hidden by default) -->
+            <div id="quickDropPhotoWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-ink">
+              <input type="url" id="quickDropPhotoUrl" placeholder="paste photo url..." class="px-3 py-1.5 rounded-xl border border-ink bg-transparent text-xs focus:outline-none" />
+              <input type="file" accept="image/*" onchange="handleQuickDropPhotoUpload(event)" class="text-xs text-muted file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:bg-secondary file:text-ink cursor-pointer" />
+            </div>
+
+            <!-- Optional Date/Time Override (Hidden by default) -->
+            <div id="quickDropDateWrap" class="hidden flex flex-wrap items-center gap-3 pt-2 border-t border-ink text-xs">
+              <span class="text-muted">override date/time:</span>
+              <input type="date" id="quickDropDate" min="2027-01-01" class="px-2.5 py-1 rounded-xl border border-ink bg-transparent text-xs" />
+              <input type="time" id="quickDropTime" class="px-2.5 py-1 rounded-xl border border-ink bg-transparent text-xs" />
+            </div>
+
+            <!-- Action Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-ink">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="toggleQuickExtra('quickDropTitleWrap')" class="px-2.5 py-1 rounded-full text-[11px] border border-ink hover:bg-secondary transition" title="Add optional title">+ title</button>
+                <button type="button" onclick="toggleQuickExtra('quickDropFormatBar')" class="px-2.5 py-1 rounded-full text-[11px] border border-ink hover:bg-secondary transition" title="Format text">Aa</button>
+                <button type="button" onclick="toggleQuickExtra('quickDropPhotoWrap')" class="px-2.5 py-1 rounded-full text-[11px] border border-ink hover:bg-secondary transition" title="Add photo">📷</button>
+                <button type="button" onclick="toggleQuickExtra('quickDropDateWrap')" class="px-2.5 py-1 rounded-full text-[11px] border border-ink hover:bg-secondary transition" title="Change date/time">🕒</button>
+                <select id="quickDropVibe" onchange="handleQuickVibeSelect(this.value)" class="px-2.5 py-1 rounded-full text-[11px] border border-ink bg-transparent focus:outline-none cursor-pointer">
+                  <option value="no context">no context</option>
+                  <option value="daily-ish">daily-ish</option>
+                  <option value="3am">3am</option>
+                  <option value="yap">yap</option>
+                  <option value="random">random</option>
+                  <option value="__custom__">+ custom vibe...</option>
+                </select>
+                <input type="text" id="quickDropCustomVibe" placeholder="vibe..." class="hidden w-24 px-2.5 py-1 rounded-full text-[11px] border border-ink bg-transparent focus:outline-none" />
+              </div>
+              <button type="button" onclick="submitQuickDrop()" class="bg-primary px-6 py-2 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">
+                Post
+              </button>
+            </div>
+          </div>
+
+          <!-- Vibe Filter Pills & Search -->
+          <div class="max-w-2xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <div id="blogCategoryPills" class="flex flex-wrap gap-1.5"></div>
+            <div class="relative w-full sm:w-56">
+              <input type="text" id="blogSearchInput" oninput="renderBlogFeed()" placeholder="search drops..." class="w-full pl-9 pr-3.5 py-1.5 rounded-full border border-ink paper-card text-xs focus:outline-none" />
+              <svg class="w-3.5 h-3.5 text-muted absolute left-3 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </div>
+          </div>
+
+          <!-- Spacious Airy Timeline Feed -->
+          <div id="blogFeedGrid" class="max-w-2xl mx-auto space-y-6"></div>
+        </section>
+
+        <!-- ===================================
+             PAGE 1B: FULL-PAGE BLOG READER
+             =================================== -->
+        <section id="page-blog-reader" class="page-view hidden space-y-8">
+          <div class="flex items-center justify-between border-b border-ink pb-4">
+            <button onclick="navigateTo('blog-feed')" class="text-sm text-muted hover:text-ink flex items-center gap-2">← Back to Daily Feed</button>
+            <div class="flex items-center gap-2">
+              <button id="readerEditBtn" class="px-4 py-1.5 rounded-full border border-ink text-xs font-medium hover:bg-secondary transition">Edit</button>
+              <button id="readerDeleteBtn" class="px-4 py-1.5 rounded-full border border-red-300 text-red-500 text-xs font-medium hover:bg-red-50 transition">Delete</button>
+            </div>
+          </div>
+          <article class="paper-card rounded-3xl p-7 sm:p-12 space-y-6 max-w-2xl mx-auto">
+            <div id="readerMeta" class="flex flex-wrap items-center gap-3 text-xs text-muted"></div>
+            <h1 id="readerTitle" class="font-heading text-3xl sm:text-4xl font-semibold leading-tight hidden"></h1>
+            <div id="readerCoverWrap" class="hidden rounded-2xl overflow-hidden max-h-[420px]">
+              <img id="readerCoverImg" src="" alt="Cover" class="w-full h-full object-cover" />
+            </div>
+            <div id="readerBody" class="editor-area text-base sm:text-lg leading-relaxed space-y-4 pt-1"></div>
+          </article>
+        </section>
+
+        <!-- ===================================
+             PAGE 2: LONGER YAP / STUDIO (OPTIONAL EVERYTHING)
+             =================================== -->
+        <section id="page-write-post" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">everything here is optional</span>
+              <h2 id="editorPageHeading" class="font-heading text-4xl font-semibold">Longer Yap</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="navigateTo('blog-feed')" class="px-5 py-2.5 rounded-full border border-ink text-sm hover:bg-secondary transition">Cancel</button>
+              <button onclick="saveBlogPost()" class="bg-primary px-6 py-2.5 rounded-full text-sm font-medium shadow-sm hover:opacity-90 transition">Post</button>
+            </div>
+          </div>
+
+          <div class="paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <input type="hidden" id="editPostId" value="" />
+
+            <input type="text" id="postTitleInput" placeholder="optional title (leave blank if no context)..." class="w-full bg-transparent font-heading text-3xl sm:text-4xl font-semibold focus:outline-none border-b border-ink pb-4" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Date (2027+)</label>
+                <input type="date" id="postDateInput" min="2027-01-01" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Time (optional)</label>
+                <input type="time" id="postTimeInput" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Vibe Tag</label>
+                <select id="postCategoryInput" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm">
+                  <option value="no context">no context</option>
+                  <option value="daily-ish">daily-ish</option>
+                  <option value="3am">3am</option>
+                  <option value="yap">yap</option>
+                  <option value="random">random</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Tags (optional)</label>
+                <input type="text" id="postTagsInput" placeholder="late night, matcha, uni" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+              </div>
+            </div>
+
+            <!-- Cover Photo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Photo URL (optional)</label>
+                <input type="url" id="postCoverUrlInput" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Or Upload Photo</label>
+                <input type="file" accept="image/*" onchange="handleBlogCoverUpload(event)" class="w-full text-xs text-muted file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:bg-secondary file:text-ink cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Rich Text Toolbar -->
+            <div class="flex flex-wrap items-center gap-1.5 p-2.5 rounded-2xl border border-ink bg-secondary/40">
+              <button type="button" onclick="execCmd('bold')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-sm font-bold" title="Bold">B</button>
+              <button type="button" onclick="execCmd('italic')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-sm italic font-heading" title="Italic">I</button>
+              <button type="button" onclick="execCmd('underline')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-sm underline" title="Underline">U</button>
+              <span class="w-px h-5 bg-gray-300 mx-1"></span>
+              <button type="button" onclick="execCmd('formatBlock', 'H2')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-semibold" title="Heading">H2</button>
+              <button type="button" onclick="execCmd('formatBlock', 'BLOCKQUOTE')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium" title="Quote">“Quote”</button>
+              <button type="button" onclick="execCmd('insertUnorderedList')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium" title="Bullet List">• List</button>
+              <button type="button" onclick="execCmd('insertOrderedList')" class="px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium" title="Numbered List">1. List</button>
+              <span class="w-px h-5 bg-gray-300 mx-1"></span>
+              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs cursor-pointer" title="Text Color">
+                <span class="font-semibold">A</span>
+                <input type="color" value="#2c2238" onchange="execCmd('foreColor', this.value)" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/70 text-xs cursor-pointer" title="Highlight Color">
+                <span>🖍</span>
+                <input type="color" value="#f5e6a3" onchange="execCmd('hiliteColor', this.value)" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+              <span class="w-px h-5 bg-gray-300 mx-1"></span>
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-white/70 text-xs font-medium cursor-pointer" title="Insert Inline Image">
+                <span>🖼️ Image</span>
+                <input type="file" accept="image/*" onchange="insertInlineEditorImage(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- ContentEditable Body -->
+            <div id="postBodyEditor" contenteditable="true" data-placeholder="write whatever is on your mind..." class="editor-area min-h-[300px] p-5 rounded-2xl border border-ink bg-transparent text-base leading-relaxed focus:outline-none"></div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 3: MOOD TRACKER (FULL-PAGE SPREAD)
+             =================================== -->
+        <section id="page-mood" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">symbolic monthly spread</span>
+              <h2 id="moodPageTitle" class="font-heading text-4xl font-semibold">December 2026 Moods</h2>
+              <p id="moodPageSubtitle" class="text-sm text-muted mt-1">Select a mood color from the key, then click any numbered day to paint it.</p>
+            </div>
+            <div class="month-picker-slot"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Large Centerpiece SVG -->
+            <div class="lg:col-span-8 paper-card rounded-3xl p-6 sm:p-10 flex flex-col items-center">
+              <div class="w-full flex items-center justify-between mb-4">
+                <span id="moodShapeBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-medium"></span>
+                <button onclick="clearCurrentMonthMoods()" class="text-xs text-muted hover:text-ink border border-ink px-3.5 py-1.5 rounded-full transition">Reset Month</button>
+              </div>
+              <div id="moodSvgContainer" class="w-full max-w-[580px] aspect-square flex items-center justify-center"></div>
+            </div>
+
+            <!-- Spacious Mood Key + Reflection -->
+            <div class="lg:col-span-4 space-y-6">
+              <div class="paper-card rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-heading text-2xl font-semibold">Mood Key</h3>
+                  <button onclick="addNewMood()" class="text-xs px-3 py-1 rounded-full bg-secondary hover:opacity-80 font-medium">+ Add Mood</button>
+                </div>
+                <p class="text-xs text-muted">Click a mood to paint with it. Edit any label or pick any color freely.</p>
+                <div id="moodKeyList" class="space-y-2.5"></div>
+              </div>
+
+              <div class="paper-card rounded-3xl p-6 space-y-3">
+                <h3 class="font-heading text-xl font-semibold">Monthly Mood Reflection</h3>
+                <textarea id="moodReflectionInput" rows="4" oninput="saveMoodReflection(this.value)" placeholder="How did this month feel overall? Any highlights or lessons..." class="w-full p-3.5 rounded-2xl border border-ink bg-transparent text-sm leading-relaxed focus:outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 4: HABIT TRACKER (FULL-PAGE SPREAD)
+             =================================== -->
+        <section id="page-habits" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">daily consistency</span>
+              <h2 class="font-heading text-4xl font-semibold">Habit Tracker</h2>
+              <p class="text-sm text-muted mt-1">Click any numbered circle to check off a day. Give each habit its own custom highlighter color.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="month-picker-slot"></div>
+              <button onclick="addNewHabit()" class="bg-primary px-5 py-2.5 rounded-full text-sm font-medium shadow-sm hover:opacity-90 transition">+ Add Habit</button>
+            </div>
+          </div>
+
+          <div id="habitsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+        </section>
+
+        <!-- ===================================
+             PAGE 5: BODY & CARE (TABBED FULL-PAGE SPREADS)
+             =================================== -->
+        <section id="page-body-care" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">rest, hydration & cycle</span>
+              <h2 class="font-heading text-4xl font-semibold">Body & Care</h2>
+            </div>
+            <div class="month-picker-slot"></div>
+          </div>
+
+          <!-- Clean Sub-Tabs -->
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="switchBodyTab('sleep')" id="body-tab-sleep" class="body-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🌙 Sleep</button>
+            <button onclick="switchBodyTab('water-coffee')" id="body-tab-water-coffee" class="body-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">💧 Water & Coffee</button>
+            <button onclick="switchBodyTab('shower-steps')" id="body-tab-shower-steps" class="body-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🚿 Shower & Steps</button>
+            <button onclick="switchBodyTab('period')" id="body-tab-period" class="body-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🌸 Period Tracker</button>
+          </div>
+
+          <!-- 5A: SLEEP -->
+          <div id="body-panel-sleep" class="paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-3xl font-semibold">Sleep Tracker</h3>
+                <p class="text-sm text-muted">Select an hour bracket and click each day, or log a note for your sleep quality.</p>
+              </div>
+              <span id="sleepAvgBadge" class="px-4 py-1.5 rounded-full bg-secondary text-sm font-medium">Avg: — hrs</span>
+            </div>
+            <div id="sleepKey" class="flex flex-wrap gap-2"></div>
+            <div id="sleepGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
+            <div class="pt-4 border-t border-ink">
+              <p class="text-xs uppercase tracking-wider text-muted mb-3">Visual Sleep Rhythm (Target: 8h)</p>
+              <div id="sleepBarChart" class="h-36 flex items-end gap-1.5 border-b border-ink pb-1"></div>
+            </div>
+          </div>
+
+          <!-- 5B: WATER & COFFEE -->
+          <div id="body-panel-water-coffee" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-heading text-2xl font-semibold">Water Intake</h3>
+                  <p class="text-xs text-muted">Click a day to cycle 0–8 glasses (250ml each)</p>
+                </div>
+                <span id="waterTotalBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-semibold">0 glasses</span>
+              </div>
+              <div id="waterGrid" class="grid grid-cols-7 gap-2"></div>
+            </div>
+
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-heading text-2xl font-semibold">Coffees & Matcha</h3>
+                  <p class="text-xs text-muted">Click a day to cycle cups (0–5) & pick your go-to drink</p>
+                </div>
+                <span id="coffeeTotalBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-semibold">0 cups</span>
+              </div>
+              <div id="coffeeGrid" class="grid grid-cols-7 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- 5C: SHOWER & STEPS -->
+          <div id="body-panel-shower-steps" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5 flex flex-col items-center">
+              <div class="w-full">
+                <h3 class="font-heading text-2xl font-semibold">Shower Tracker Wheel</h3>
+                <p class="text-xs text-muted mt-0.5">Select a status, then click a day wedge on the botanical ring.</p>
+              </div>
+              <div id="showerKey" class="w-full flex flex-wrap gap-2"></div>
+              <div id="showerWheel" class="w-full max-w-[380px] aspect-square"></div>
+            </div>
+
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">Steps Tracker</h3>
+                <p class="text-xs text-muted mt-0.5">Select a step bracket, then click each day to paint your movement.</p>
+              </div>
+              <div id="stepsKey" class="flex flex-wrap gap-2"></div>
+              <div id="stepsGrid" class="grid grid-cols-7 gap-2 pt-2"></div>
+            </div>
+          </div>
+
+          <!-- 5D: PERIOD TRACKER -->
+          <div id="body-panel-period" class="hidden paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-3xl font-semibold">Period & Cycle Tracker</h3>
+                <p class="text-sm text-muted">Mark flow intensity and log daily symptoms.</p>
+              </div>
+            </div>
+            <div id="periodKey" class="flex flex-wrap gap-2"></div>
+            <div id="periodGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
+            <div class="pt-5 border-t border-ink space-y-3">
+              <p class="text-sm font-medium">Symptoms for Day <span id="periodSelectedDayLabel" class="text-primary font-semibold">1</span>:</p>
+              <div id="periodSymptomsRow" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 6: LIFE & MIND (TABBED FULL-PAGE SPREADS)
+             =================================== -->
+        <section id="page-life-mind" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">habits of mind & everyday life</span>
+              <h2 class="font-heading text-4xl font-semibold">Life & Mind</h2>
+            </div>
+            <div class="month-picker-slot"></div>
+          </div>
+
+          <!-- Clean Sub-Tabs -->
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="switchLifeTab('screen')" id="life-tab-screen" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">📱 Screen Time</button>
+            <button onclick="switchLifeTab('weather')" id="life-tab-weather" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🌤️ Weather</button>
+            <button onclick="switchLifeTab('spending')" id="life-tab-spending" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">💳 Spending</button>
+            <button onclick="switchLifeTab('dreams')" id="life-tab-dreams" class="life-tab-btn px-5 py-2.5 rounded-full text-sm font-medium border border-ink transition">🌙 Dreams</button>
+          </div>
+
+          <!-- 6A: SCREEN TIME WHEEL -->
+          <div id="life-panel-screen" class="paper-card rounded-3xl p-6 sm:p-10 flex flex-col items-center space-y-6">
+            <div class="w-full flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-3xl font-semibold">Screen Time Wheel</h3>
+                <p class="text-sm text-muted">Choose an hour bracket, then click a day wedge around the phone.</p>
+              </div>
+            </div>
+            <div id="screenTimeKey" class="w-full flex flex-wrap gap-2"></div>
+            <div id="screenTimeWheel" class="w-full max-w-[440px] aspect-square"></div>
+          </div>
+
+          <!-- 6B: WEATHER -->
+          <div id="life-panel-weather" class="hidden paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <div>
+              <h3 class="font-heading text-3xl font-semibold">Weather & Temperature</h3>
+              <p class="text-sm text-muted">Pick a weather icon to stamp each day, and optionally jot down the temperature.</p>
+            </div>
+            <div id="weatherKey" class="flex flex-wrap gap-2"></div>
+            <div id="weatherGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
+          </div>
+
+          <!-- 6C: SPENDING -->
+          <div id="life-panel-spending" class="hidden paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-heading text-3xl font-semibold">Spending Tracker</h3>
+                <p class="text-sm text-muted">Color-code spending days or log exact € amounts.</p>
+              </div>
+              <div class="flex gap-2">
+                <span id="spendingTotalBadge" class="px-4 py-1.5 rounded-full bg-secondary text-sm font-semibold">€0.00</span>
+                <span id="noSpendCountBadge" class="px-4 py-1.5 rounded-full border border-ink text-sm font-medium">0 No-Spend Days</span>
+              </div>
+            </div>
+            <div id="spendingKey" class="flex flex-wrap gap-2"></div>
+            <div id="spendingGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
+            <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-ink">
+              <span class="text-xs text-muted">Log exact spend:</span>
+              <input type="number" id="spendDayInput" min="1" max="31" value="1" class="w-16 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" placeholder="Day" />
+              <input type="number" id="spendAmountInput" min="0" step="0.5" placeholder="€ Amount" class="w-28 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+              <input type="text" id="spendNoteInput" placeholder="Category / Note (e.g., Coffee, Books)" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+              <button onclick="logExactSpending()" class="bg-primary px-5 py-2 rounded-full text-xs font-medium">Save €</button>
+            </div>
+          </div>
+
+          <!-- 6D: DREAMS -->
+          <div id="life-panel-dreams" class="hidden paper-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <div>
+              <h3 class="font-heading text-3xl font-semibold">Dream Tracker & Journal</h3>
+              <p class="text-sm text-muted">Tag each night's dream vibe and write down what you remember.</p>
+            </div>
+            <div id="dreamKey" class="flex flex-wrap gap-2"></div>
+            <div id="dreamGrid" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-11 gap-2.5"></div>
+            <div class="pt-4 border-t border-ink flex flex-col sm:flex-row gap-3">
+              <input type="number" id="dreamDayInput" min="1" max="31" value="1" class="w-20 px-3 py-2.5 rounded-xl border border-ink bg-transparent text-sm" />
+              <input type="text" id="dreamNoteInput" placeholder="Write your dream note for this day..." class="flex-1 px-4 py-2.5 rounded-xl border border-ink bg-transparent text-sm" />
+              <button onclick="saveDreamNote()" class="bg-primary px-6 py-2.5 rounded-full text-sm font-medium">Save Dream</button>
+            </div>
+            <div id="dreamNotesList" class="space-y-2 pt-2"></div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 7: STUDY TRACKER (FULL-PAGE SPREAD)
+             =================================== -->
+        <section id="page-study" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">focus, exams & deep work</span>
+              <h2 class="font-heading text-4xl font-semibold">Study Tracker</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="month-picker-slot"></div>
+              <button onclick="openExamModal()" class="bg-primary px-5 py-2.5 rounded-full text-sm font-medium shadow-sm hover:opacity-90 transition">+ Add Exam</button>
+            </div>
+          </div>
+
+          <!-- Synced Exam & Syllabus Manager -->
+          <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">Exams & What's Left to Study</h3>
+                <p class="text-xs text-muted">Synced automatically with your sidebar mini-calendar.</p>
+              </div>
+            </div>
+            <div id="studyExamsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-8 paper-card rounded-3xl p-6 sm:p-8 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-heading text-2xl font-semibold">Subjects & Monthly Hours</h3>
+                <span id="studyTotalHoursBadge" class="px-4 py-1.5 rounded-full bg-secondary text-xs font-semibold">0.0 hrs</span>
+              </div>
+
+              <div id="studySubjectsList" class="flex flex-wrap gap-2"></div>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-ink">
+                <input type="text" id="newSubjectName" placeholder="Add new subject..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+                <input type="color" id="newSubjectColor" value="#8b68c4" class="w-9 h-9 rounded-lg border border-ink cursor-pointer bg-transparent" />
+                <button onclick="addStudySubject()" class="px-4 py-2 rounded-full border border-ink text-xs font-medium hover:bg-secondary transition">+ Add Subject</button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-ink">
+                <select id="studyLogSubject" class="px-3 py-2.5 rounded-xl border border-ink bg-transparent text-xs"></select>
+                <input type="number" id="studyLogDay" min="1" max="31" value="1" class="px-3 py-2.5 rounded-xl border border-ink bg-transparent text-xs" placeholder="Day" />
+                <input type="number" id="studyLogHours" min="0.25" max="16" step="0.25" value="2" class="px-3 py-2.5 rounded-xl border border-ink bg-transparent text-xs" placeholder="Hours" />
+                <button onclick="logStudySession()" class="bg-primary px-4 py-2.5 rounded-full text-xs font-medium">Log Hours</button>
+              </div>
+
+              <div class="pt-3">
+                <p class="text-xs text-muted mb-3">Daily Study Hours Distribution</p>
+                <div id="studyChartBars" class="h-44 flex items-end gap-1.5 border-b border-ink pb-1"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">Study To-Do</h3>
+                <p class="text-xs text-muted">Exams, readings & assignments</p>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="studyTodoInput" placeholder="Add a study task..." onkeydown="if(event.key==='Enter') addStudyTodo()" class="flex-1 px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+                <button onclick="addStudyTodo()" class="bg-primary px-4 py-2 rounded-full text-xs font-medium">Add</button>
+              </div>
+              <div id="studyTodoList" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================
+             PAGE 8: BOOKSHELF & REVIEWS
+             =================================== -->
+        <section id="page-bookshelf" class="page-view hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6">
+            <div>
+              <span class="font-script text-2xl text-primary block mb-1">reading log & scrapbook reviews</span>
+              <h2 class="font-heading text-4xl font-semibold">My Bookshelf</h2>
+              <p class="text-sm text-muted mt-1">Click any book card to open its full-page bullet journal review sheet.</p>
+            </div>
+            <button onclick="createAndOpenBook()" class="bg-primary px-6 py-2.5 rounded-full text-sm font-medium shadow-sm hover:opacity-90 transition">+ Add Book</button>
+          </div>
+
+          <div id="bookshelfGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7"></div>
+        </section>
+
+        <!-- ===================================
+             PAGE 8B: FULL-PAGE SCRAPBOOK BOOK REVIEW SHEET
+             =================================== -->
+        <section id="page-book-review" class="page-view hidden space-y-8">
+          <div class="flex items-center justify-between border-b border-ink pb-4">
+            <button onclick="navigateTo('bookshelf')" class="text-sm text-muted hover:text-ink">← Back to Bookshelf</button>
+            <button onclick="deleteCurrentBook()" class="px-4 py-1.5 rounded-full border border-red-300 text-red-500 text-xs font-medium hover:bg-red-50">Delete Book</button>
+          </div>
+
+          <div class="paper-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8">
+            <!-- Left Column -->
+            <div class="md:col-span-4 space-y-5">
+              <div class="aspect-[2/3] rounded-2xl border border-ink bg-secondary/40 overflow-hidden flex items-center justify-center">
+                <img id="revCoverImg" src="" alt="Cover" class="w-full h-full object-cover hidden" />
+                <div id="revCoverPlaceholder" class="text-center p-6 text-muted text-xs">
+                  <span class="font-heading text-xl block mb-1">Book Cover</span>
+                  Paste URL or upload below
+                </div>
+              </div>
+              <div class="space-y-2">
+                <input type="url" id="revCoverUrl" placeholder="Cover Image URL..." oninput="updateBookField('cover', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                <input type="file" accept="image/*" onchange="handleBookCoverUpload(event)" class="w-full text-xs text-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-secondary file:text-ink cursor-pointer" />
+              </div>
+
+              <div class="p-4 rounded-2xl border border-ink space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-muted">Overall Rating</span>
+                  <div id="revOverallStars" class="flex gap-1 text-xl"></div>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-ink">
+                  <span class="text-xs font-medium text-muted">Recommend?</span>
+                  <div class="flex gap-2">
+                    <button id="revRecYes" onclick="updateBookField('recommend', true)" class="w-8 h-8 rounded-full border border-ink text-xs font-bold transition">✓</button>
+                    <button id="revRecNo" onclick="updateBookField('recommend', false)" class="w-8 h-8 rounded-full border border-ink text-xs font-bold transition">✗</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-ink space-y-2.5">
+                <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">Category Ratings</p>
+                <div id="revSubRatings" class="space-y-2 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="md:col-span-8 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Title</label>
+                  <input type="text" id="revTitle" oninput="updateBookField('title', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent font-heading text-2xl font-semibold" />
+                </div>
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Author</label>
+                  <input type="text" id="revAuthor" oninput="updateBookField('author', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+                </div>
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Genre</label>
+                  <input type="text" id="revGenre" oninput="updateBookField('genre', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+                </div>
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Format</label>
+                  <select id="revFormat" onchange="updateBookField('format', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm">
+                    <option value="Physical">📖 Physical</option>
+                    <option value="E-book">📱 E-book</option>
+                    <option value="Audiobook">🎧 Audiobook</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Start Date</label>
+                  <input type="date" id="revStartDate" onchange="updateBookField('startDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                </div>
+                <div>
+                  <label class="text-[11px] uppercase text-muted">End Date</label>
+                  <input type="date" id="revEndDate" onchange="updateBookField('endDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                </div>
+              </div>
+
+              <div>
+                <label class="text-[11px] uppercase text-muted">Favorite Character</label>
+                <input type="text" id="revFavChar" oninput="updateBookField('favCharacter', this.value)" placeholder="Who stole the show?" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Summary</label>
+                  <textarea id="revSummary" rows="5" oninput="updateBookField('summary', this.value)" class="w-full p-3.5 rounded-2xl border border-ink bg-transparent text-sm leading-relaxed"></textarea>
+                </div>
+                <div>
+                  <label class="text-[11px] uppercase text-muted">Personal Review</label>
+                  <textarea id="revReview" rows="5" oninput="updateBookField('review', this.value)" class="w-full p-3.5 rounded-2xl border border-ink bg-transparent text-sm leading-relaxed"></textarea>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-[11px] uppercase text-muted">Tropes</label>
+                <div id="revTropesList" class="flex flex-wrap gap-2"></div>
+                <div class="flex gap-2">
+                  <input type="text" id="newTropeInput" placeholder="Add trope..." onkeydown="if(event.key==='Enter') addBookTrope()" class="flex-1 px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                  <button onclick="addBookTrope()" class="px-4 py-2 rounded-full border border-ink text-xs hover:bg-secondary">+ Add</button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-[11px] uppercase text-muted">Favorite Quotes</label>
+                <div id="revQuotesList" class="space-y-2"></div>
+                <div class="flex gap-2">
+                  <input type="text" id="newQuoteInput" placeholder="Add a memorable quote..." onkeydown="if(event.key==='Enter') addBookQuote()" class="flex-1 px-3.5 py-2 rounded-xl border border-ink bg-transparent text-xs" />
+                  <button onclick="addBookQuote()" class="px-4 py-2 rounded-full border border-ink text-xs hover:bg-secondary">+ Add</button>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-ink">
+                <label class="text-[11px] uppercase text-muted">Pictures That Describe the Book (4-Slot Moodboard)</label>
+                <div id="revMoodboardGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================
+       TRUE MULTI-COLOR THEME & PAPER STUDIO DRAWER
+       ========================================= -->
+  <div id="themeDrawerBackdrop" onclick="toggleThemeDrawer(false)" class="hidden fixed inset-0 bg-black/35 backdrop-blur-[2px] z-50"></div>
+  <aside id="themeDrawer" class="fixed top-0 right-0 h-full w-full max-w-md paper-card z-[60] translate-x-full shadow-2xl flex flex-col">
+    <div class="p-6 border-b border-ink flex items-center justify-between">
+      <div>
+        <h3 class="font-heading text-2xl font-semibold">Theme & Paper Studio</h3>
+        <p class="text-xs text-muted">Mix & match completely different color palettes</p>
+      </div>
+      <button onclick="toggleThemeDrawer(false)" class="p-2 rounded-full hover:bg-secondary transition">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-7">
+      <!-- 8 Distinct Color-Family Presets -->
+      <div class="space-y-3">
+        <label class="text-[11px] uppercase tracking-wider text-muted font-semibold">8 Color-Family Presets</label>
+        <div id="presetButtonsGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- 6 Independent Color Pickers -->
+      <div class="space-y-3 pt-4 border-t border-ink">
+        <label class="text-[11px] uppercase tracking-wider text-muted font-semibold">Independent Color Pickers</label>
+        <div class="space-y-2.5 text-sm">
+          <div class="flex items-center justify-between">
+            <span>Page Background</span>
+            <div class="flex items-center gap-2">
+              <span id="hex-bg" class="text-[11px] font-mono text-muted"></span>
+              <input type="color" id="picker-bg" oninput="updateCustomColor('bg', this.value)" class="w-8 h-7 rounded cursor-pointer border border-ink bg-transparent" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Paper / Card Surface</span>
+            <div class="flex items-center gap-2">
+              <span id="hex-card" class="text-[11px] font-mono text-muted"></span>
+              <input type="color" id="picker-card" oninput="updateCustomColor('card', this.value)" class="w-8 h-7 rounded cursor-pointer border border-ink bg-transparent" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Writing / Ink Text</span>
+            <div class="flex items-center gap-2">
+              <span id="hex-text" class="text-[11px] font-mono text-muted"></span>
+              <input type="color" id="picker-text" oninput="updateCustomColor('text', this.value)" class="w-8 h-7 rounded cursor-pointer border border-ink bg-transparent" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Primary Accent</span>
+            <div class="flex items-center gap-2">
+              <span id="hex-accent" class="text-[11px] font-mono text-muted"></span>
+              <input type="color" id="picker-accent" oninput="updateCustomColor('accent', this.value)" class="w-8 h-7 rounded cursor-pointer border border-ink bg-transparent" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Secondary Accent</span>
+            <div class="flex items-center gap-2">
+              <span id="hex-secondary" class="text-[11px] font-mono text-muted"></span>
+              <input type="color" id="picker-secondary" oninput="updateCustomColor('secondary', this.value)" class="w-8 h-7 rounded cursor-pointer border border-ink bg-transparent" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Grid / Dot Color</span>
+            <div class="flex items-center gap-2">
+              <span id="hex-dot" class="text-[11px] font-mono text-muted"></span>
+              <input type="color" id="picker-dot" oninput="updateCustomColor('dot', this.value)" class="w-8 h-7 rounded cursor-pointer border border-ink bg-transparent" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper Texture -->
+      <div class="space-y-2.5 pt-4 border-t border-ink">
+        <label class="text-[11px] uppercase tracking-wider text-muted font-semibold">Paper Texture</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setPaperStyle('dot-grid')" id="paper-btn-dot-grid" class="paper-btn py-2 rounded-xl border border-ink text-xs font-medium">Dot Grid</button>
+          <button onclick="setPaperStyle('lined')" id="paper-btn-lined" class="paper-btn py-2 rounded-xl border border-ink text-xs font-medium">Lined</button>
+          <button onclick="setPaperStyle('graph')" id="paper-btn-graph" class="paper-btn py-2 rounded-xl border border-ink text-xs font-medium">Graph Grid</button>
+          <button onclick="setPaperStyle('plain')" id="paper-btn-plain" class="paper-btn py-2 rounded-xl border border-ink text-xs font-medium">Plain Smooth</button>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="space-y-2.5 pt-4 border-t border-ink">
+        <label class="text-[11px] uppercase tracking-wider text-muted font-semibold">Heading Typography</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setFontStyle('EB Garamond')" id="font-btn-EB Garamond" class="font-btn py-2 rounded-xl border border-ink text-xs font-medium">Garamond</button>
+          <button onclick="setFontStyle('Playfair Display')" id="font-btn-Playfair Display" class="font-btn py-2 rounded-xl border border-ink text-xs font-medium">Playfair</button>
+          <button onclick="setFontStyle('Lora')" id="font-btn-Lora" class="font-btn py-2 rounded-xl border border-ink text-xs font-medium">Lora</button>
+          <button onclick="setFontStyle('Inter')" id="font-btn-Inter" class="font-btn py-2 rounded-xl border border-ink text-xs font-medium">Inter</button>
+          <button onclick="setFontStyle('Quicksand')" id="font-btn-Quicksand" class="font-btn py-2 rounded-xl border border-ink text-xs font-medium">Quicksand</button>
+        </div>
+      </div>
+
+      <!-- Backup & Reset -->
+      <div class="space-y-2.5 pt-4 border-t border-ink">
+        <label class="text-[11px] uppercase tracking-wider text-muted font-semibold">Backup & Reset</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportAllData()" class="py-2.5 px-3 rounded-xl border border-ink hover:bg-secondary text-xs font-medium transition">Export (.json)</button>
+          <label class="py-2.5 px-3 rounded-xl border border-ink hover:bg-secondary text-xs font-medium text-center cursor-pointer transition">
+            Import (.json)
+            <input type="file" accept=".json" onchange="importAllData(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="resetThemeToDefault()" class="w-full py-2 rounded-xl border border-ink text-xs text-muted hover:text-ink transition">Reset Theme to Lilac Mist</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Custom Confirm Modal & Toast -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-4">
+    <div class="paper-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h4 id="confirmTitle" class="font-heading text-2xl font-semibold">Are you sure?</h4>
+      <p id="confirmMessage" class="text-sm text-muted"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal(false)" class="px-4 py-1.5 rounded-full border border-ink text-xs">Cancel</button>
+        <button onclick="closeConfirmModal(true)" class="bg-primary px-4 py-1.5 rounded-full text-xs font-medium">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Exam & Study Topics Modal -->
+  <div id="examModal" class="hidden fixed inset-0 z-[70] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="paper-card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-ink pb-3">
+        <h4 id="examModalHeading" class="font-heading text-2xl font-semibold">Exam / Deadline</h4>
+        <button onclick="closeExamModal()" class="p-1.5 rounded-full hover:bg-secondary text-sm">✕</button>
+      </div>
+      <input type="hidden" id="examEditId" value="" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Exam Name</label>
+          <input type="text" id="examNameInput" placeholder="e.g., Linear Algebra Midterm" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Subject</label>
+            <input type="text" id="examSubjectInput" placeholder="Mathematics" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Date (2027+)</label>
+            <input type="date" id="examDateInput" min="2027-01-01" class="w-full px-3.5 py-2 rounded-xl border border-ink bg-transparent" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-muted mb-1">Topics Left to Study (one per line)</label>
+          <textarea id="examTopicsInput" rows="4" placeholder="Chapter 1: Vectors&#10;Chapter 2: Matrices&#10;Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent text-xs leading-relaxed"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-ink">
+        <button id="examDeleteBtn" onclick="deleteExamFromModal()" class="hidden px-3.5 py-1.5 rounded-full border border-red-300 text-red-500 text-xs hover:bg-red-50">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeExamModal()" class="px-4 py-1.5 rounded-full border border-ink text-xs">Cancel</button>
+          <button onclick="saveExamFromModal()" class="bg-primary px-5 py-1.5 rounded-full text-xs font-medium">Save Exam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-primary text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <!-- =========================================
+       FIREBASE CLOUD PERSISTENCE MODULE
+       ========================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const clientId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('c-' + Math.random().toString(36).slice(2));
+    let db = null, auth = null, currentUser = null, saveTimer = null, hasHydratedOnce = false;
+
+    function setSyncUI(status, text) {
+      const dot = document.getElementById('cloudSyncDot');
+      const label = document.getElementById('cloudSyncText');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (status === 'saved' ? 'bg-emerald-500' : status === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400');
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setSyncUI('saved', 'Session active');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+        const userId = currentUser.uid;
+        const docRef = doc(db, 'artifacts', appId, 'users', userId, 'journal', 'state');
+
+        onSnapshot(docRef, (snap) => {
+          if (snap.exists() && snap.data().payload) {
+            const data = snap.data();
+            // Skip echo updates triggered by this same tab after initial load
+            if (snap.metadata.hasPendingWrites || (hasHydratedOnce && data.updatedBy === clientId)) {
+              setSyncUI('saved', 'Saved to cloud ✓');
+              return;
+            }
+            try {
+              const remote = JSON.parse(data.payload);
+              hasHydratedOnce = true;
+              if (window.hydrateFromCloud) window.hydrateFromCloud(remote);
+            } catch (e) { console.error('Cloud parse error:', e); }
+          } else {
+            hasHydratedOnce = true;
+          }
+          setSyncUI('saved', 'Saved to cloud ✓');
+        }, (err) => {
+          console.error('Firestore listener error:', err);
+          setSyncUI('error', 'Sync paused');
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncUI('error', 'Offline mode');
+      }
+    }
+
+    window.saveToCloud = function(stateObj) {
+      if (!db || !currentUser) return;
+      setSyncUI('syncing', 'Syncing…');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'journal', 'state');
+          await setDoc(docRef, { payload: JSON.stringify(stateObj), updatedAt: Date.now(), updatedBy: clientId });
+          setSyncUI('saved', 'Saved to cloud ✓');
+        } catch (err) {
+          console.error('Cloud save error:', err);
+          setSyncUI('error', 'Save failed');
+        }
+      }, 450);
+    };
+
+    initCloud();
+  </script>
+
+  <!-- =========================================
+       APPLICATION JAVASCRIPT
+       ========================================= -->
+  <script>
+    // 8 COMPLETELY DISTINCT COLOR-FAMILY PRESETS
+    const THEME_PRESETS = [
+      { id: 'lilac', name: 'Lilac Mist', bg: '#f6f3fb', card: '#ffffff', text: '#2c2238', accent: '#8b68c4', secondary: '#e9dff7', dot: '#c5b3e6' },
+      { id: 'cherry', name: 'Deep Cherry', bg: '#faf5f0', card: '#fffdf9', text: '#2b181b', accent: '#991b2e', secondary: '#f4d9dd', dot: '#d9a7b0' },
+      { id: 'matcha', name: 'Matcha Garden', bg: '#f5f4ec', card: '#fdfcf7', text: '#222e22', accent: '#648554', secondary: '#dde8d5', dot: '#b3c7a7' },
+      { id: 'coastal', name: 'Coastal Sky', bg: '#f0f6fa', card: '#ffffff', text: '#16293d', accent: '#2b7bb9', secondary: '#d6eaf8', dot: '#9ec5e3' },
+      { id: 'terracotta', name: 'Terracotta Sun', bg: '#f9f1e9', card: '#fffaf4', text: '#382218', accent: '#c85a32', secondary: '#f7dfd4', dot: '#e0b29e' },
+      { id: 'buttercream', name: 'Buttercream', bg: '#fcf9ec', card: '#fffef8', text: '#332d21', accent: '#c9931d', secondary: '#faefc8', dot: '#e0cb89' },
+      { id: 'rosewater', name: 'Rosewater', bg: '#fcf3f5', card: '#ffffff', text: '#3d1c27', accent: '#c95f7a', secondary: '#f7dce3', dot: '#e3aebc' },
+      { id: 'midnight', name: 'Midnight Ink', bg: '#161b26', card: '#1f2636', text: '#eef2f6', accent: '#b695f8', secondary: '#2a3247', dot: '#394563' }
+    ];
+
+    const DEFAULT_STATE = {
+      siteTitle: 'yasmina.',
+      siteSubtitle: 'wannabe daily · no context',
+      theme: { ...THEME_PRESETS[0], paper: 'dot-grid', font: 'EB Garamond' },
+      ui: {
+        page: 'blog-feed',
+        bodyTab: 'sleep',
+        lifeTab: 'screen',
+        year: 2027,
+        month: 0,
+        calYear: 2027,
+        calMonth: 0,
+        activeMoodId: 'happy',
+        activeScreenKey: '<2h',
+        activeShowerKey: 'shower',
+        activeSleepKey: '8h',
+        activeStepsKey: '6k-8k',
+        activeWeatherKey: 'sunny',
+        activeSpendingKey: 'no-spend',
+        activePeriodKey: 'light',
+        selectedPeriodDay: 1,
+        activeDreamKey: 'good',
+        blogCategoryFilter: 'All'
+      },
+      moodKey: [
+        { id: 'happy', label: 'Happy', color: '#f9d57e' },
+        { id: 'calm', label: 'Calm', color: '#a8d5ba' },
+        { id: 'excited', label: 'Excited', color: '#f4a6b8' },
+        { id: 'tired', label: 'Tired', color: '#c3b1e1' },
+        { id: 'stressed', label: 'Stressed', color: '#f3a683' },
+        { id: 'sad', label: 'Sad', color: '#9ec1e6' }
+      ],
+      habits: [
+        { id: 'h1', name: 'Morning Walk', color: '#d4e9d7' },
+        { id: 'h2', name: 'Drink 2L Water', color: '#d7eaf7' },
+        { id: 'h3', name: 'Read 20 Mins', color: '#f7dce4' },
+        { id: 'h4', name: 'Creative Journaling', color: '#ebe0f7' }
+      ],
+      studySubjects: [
+        { id: 's1', name: 'Computer Science', color: '#8b68c4' },
+        { id: 's2', name: 'Mathematics', color: '#2b7bb9' },
+        { id: 's3', name: 'Literature', color: '#c95f7a' }
+      ],
+      studyTodos: [
+        { id: 't1', text: 'Summarize chapter 4 notes', done: false },
+        { id: 't2', text: 'Complete weekly practice sheet', done: true }
+      ],
+      exams: [
+        {
+          id: 'ex-1',
+          name: 'Algorithms Midterm',
+          subject: 'Computer Science',
+          date: '2027-01-18',
+          topics: [
+            { text: 'Sorting & Divide-and-Conquer', done: true },
+            { text: 'Graph Traversal (BFS/DFS)', done: false },
+            { text: 'Dynamic Programming Practice', done: false }
+          ]
+        },
+        {
+          id: 'ex-2',
+          name: 'Linear Algebra Quiz',
+          subject: 'Mathematics',
+          date: '2027-01-25',
+          topics: [
+            { text: 'Eigenvalues & Eigenvectors', done: false },
+            { text: 'Orthogonality Exercises', done: false }
+          ]
+        }
+      ],
+      bujoData: {
+        '2027-01': {
+          moods: { 1: 'happy', 2: 'calm', 3: 'excited', 4: 'calm', 5: 'happy', 6: 'tired' },
+          moodReflection: 'A fresh start to 2027 with slow mornings and lots of reading.',
+          habits: { h1: { 1: true, 2: true, 4: true }, h2: { 1: true, 2: true, 3: true }, h3: { 1: true, 3: true, 5: true } },
+          screenTime: { 1: '<2h', 2: '2-4h', 3: '2-4h' },
+          shower: { 1: 'shower', 2: 'hair', 3: 'shower' },
+          sleep: { 1: '8h', 2: '7h', 3: '8h', 4: '9h+' },
+          water: { 1: 6, 2: 8, 3: 7 },
+          coffee: { 1: 1, 2: 2, 3: 1 },
+          steps: { 1: '8k-10k', 2: '6k-8k', 3: '10k+' },
+          weather: { 1: 'sunny', 2: 'cloudy', 3: 'rainy' },
+          spending: { 1: 'no-spend', 2: '<15', 3: 'no-spend' },
+          spendingAmounts: { 2: 12.5 },
+          period: {},
+          periodSymptoms: {},
+          dreams: { 1: 'peaceful', 2: 'vivid' },
+          dreamNotes: { 2: 'Dreamt of a sunlit library overlooking the ocean.' },
+          studySessions: [{ subjectId: 's1', day: 1, hours: 2.5 }, { subjectId: 's2', day: 2, hours: 1.5 }, { subjectId: 's3', day: 3, hours: 2 }]
+        }
+      },
+      posts: [
+        {
+          id: 'post-drop-1',
+          title: '',
+          date: '2027-01-12',
+          time: '02:47',
+          category: '3am',
+          tags: [],
+          cover: '',
+          body: '<p>why does iced matcha taste 10x better when you are supposed to be studying</p>'
+        },
+        {
+          id: 'post-drop-2',
+          title: '',
+          date: '2027-01-09',
+          time: '18:15',
+          category: 'no context',
+          tags: [],
+          cover: '',
+          body: '<p>three completely unrelated things from today:</p><ul><li>saw a cat sitting in a bakery window like it owned the place</li><li>finally understood one slide of linear algebra</li><li>forgot my umbrella and somehow didn’t even mind</li></ul>'
+        },
+        {
+          id: 'post-drop-3',
+          title: '',
+          date: '2027-01-06',
+          time: '11:20',
+          category: 'daily-ish',
+          tags: [],
+          cover: '',
+          body: '<p>promising myself i will post here every day (this is already day 6 and post 2, we move).</p>'
+        },
+        {
+          id: 'post-drop-4',
+          title: '',
+          date: '2027-01-02',
+          time: '23:04',
+          category: 'random',
+          tags: [],
+          cover: '',
+          body: '<p>the streetlights look extra cinematic after it rains and nobody is outside.</p>'
+        }
+      ],
+      books: [
+        {
+          id: 'book-1',
+          title: 'The Secret History',
+          author: 'Donna Tartt',
+          genre: 'Dark Academia',
+          format: 'Physical',
+          startDate: '2027-01-01',
+          endDate: '2027-01-12',
+          cover: '',
+          rating: 5,
+          recommend: true,
+          subRatings: { tension: 5, content: 4, sadness: 4, romance: 2, funny: 2, ending: 5 },
+          favCharacter: 'Henry Winter',
+          summary: 'A group of eccentric classics students at a small Vermont college discover a way of thinking and living that is worlds away from their peers.',
+          review: 'Hypnotic, atmospheric, and impossible to put down. Every chapter feels like crisp autumn air and old library books.',
+          tropes: ['Dark Academia', 'Unreliable Narrator', 'Secret Society'],
+          quotes: ['Beauty is terror. Whatever we call beautiful, we quiver before it.'],
+          moodboard: ['', '', '', '']
+        },
+        {
+          id: 'book-2',
+          title: 'Before the Coffee Gets Cold',
+          author: 'Toshikazu Kawaguchi',
+          genre: 'Magical Realism',
+          format: 'Physical',
+          startDate: '2027-01-14',
+          endDate: '',
+          cover: '',
+          rating: 4,
+          recommend: true,
+          subRatings: { tension: 2, content: 5, sadness: 4, romance: 3, funny: 2, ending: 4 },
+          favCharacter: 'Kazu',
+          summary: 'In a small back alley in Tokyo, there is a café which has been serving carefully brewed coffee for more than one hundred years—and offering customers the chance to travel back in time.',
+          review: 'Gentle, tender, and deeply comforting. A lovely winter afternoon read.',
+          tropes: ['Time Travel', 'Cozy Café', 'Found Family'],
+          quotes: ['At the end of the day, whether one returns to the past or travels to the future, the present does not change.'],
+          moodboard: ['', '', '', '']
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'yasmina_bujo_v1';
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          theme: { ...DEFAULT_STATE.theme, ...(parsed.theme || {}) },
+          ui: { ...DEFAULT_STATE.ui, ...(parsed.ui || {}) }
+        };
+        if (merged.ui.year < 2027) merged.ui.year = 2027;
+        if ((merged.ui.calYear || 2027) < 2027) merged.ui.calYear = 2027;
+        return merged;
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadLocalState();
+    let activeBookId = null;
+    let confirmCallback = null;
+
+    window.hydrateFromCloud = function(remote) {
+      state = {
+        ...structuredClone(DEFAULT_STATE),
+        ...remote,
+        theme: { ...DEFAULT_STATE.theme, ...(remote.theme || {}) },
+        ui: { ...DEFAULT_STATE.ui, ...(remote.ui || {}) }
+      };
+      if (state.ui.year < 2027) state.ui.year = 2027;
+      if ((state.ui.calYear || 2027) < 2027) state.ui.calYear = 2027;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      initUI();
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('Storage limit reached — export a JSON backup.'); }
+      if (window.saveToCloud) window.saveToCloud(state);
+    }
+
+    function updateSiteBrand(field, value) {
+      state[field] = value;
+      applyBrandUI();
+      saveState();
+    }
+
+    function applyBrandUI() {
+      const title = state.siteTitle || 'yasmina.';
+      const sub = state.siteSubtitle || 'journal & bujo';
+      const initial = (title.trim()[0] || 'y');
+      document.title = `${title} — Personal Blog & Bullet Journal`;
+      const ti = document.getElementById('siteTitleInput');
+      const si = document.getElementById('siteSubtitleInput');
+      if (ti && ti.value !== title) ti.value = title;
+      if (si && si.value !== sub) si.value = sub;
+      const sbInit = document.getElementById('sidebarBrandInitial');
+      const mbInit = document.getElementById('mobileBrandInitial');
+      const mbTitle = document.getElementById('mobileBrandTitle');
+      if (sbInit) sbInit.textContent = initial;
+      if (mbInit) mbInit.textContent = initial;
+      if (mbTitle) mbTitle.textContent = title;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      t.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'pointer-events-none');
+        t.classList.remove('opacity-100');
+      }, 2400);
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal(confirmed) {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (confirmed && confirmCallback) confirmCallback();
+      confirmCallback = null;
+    }
+
+    function getDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+    function getMonthKey() { return `${state.ui.year}-${String(state.ui.month + 1).padStart(2, '0')}`; }
+    function getMonthData() {
+      const k = getMonthKey();
+      if (!state.bujoData[k]) {
+        state.bujoData[k] = {
+          moods: {}, moodReflection: '', habits: {}, screenTime: {}, shower: {}, sleep: {},
+          water: {}, coffee: {}, steps: {}, weather: {}, spending: {}, spendingAmounts: {},
+          period: {}, periodSymptoms: {}, dreams: {}, dreamNotes: {}, studySessions: []
+        };
+      }
+      return state.bujoData[k];
+    }
+
+    // =========================================
+    // NAVIGATION, MONTH PICKERS & SIDEBAR
+    // =========================================
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('mobileSidebar');
+      const bd = document.getElementById('mobileSidebarBackdrop');
+      if (!sb || !bd) return;
+      sb.classList.toggle('-translate-x-full', !open);
+      bd.classList.toggle('hidden', !open);
+    }
+    function navigateTo(pageId, isUserAction = true) {
+      const target = document.getElementById(`page-${pageId}`);
+      const resolvedPage = target ? pageId : 'blog-feed';
+
+      document.querySelectorAll('.page-view').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `page-${resolvedPage}`);
+      });
+
+      // Highlight matching sidebar nav button
+      const navMatch = resolvedPage === 'blog-reader' ? 'blog-feed' : resolvedPage === 'book-review' ? 'bookshelf' : resolvedPage;
+      document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+        const active = btn.id === `nav-${navMatch}`;
+        btn.classList.toggle('bg-primary', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('hover:bg-secondary', !active);
+      });
+
+      if (isUserAction) {
+        if (resolvedPage !== 'blog-reader' && resolvedPage !== 'book-review') {
+          state.ui.page = resolvedPage;
+          saveState();
+        }
+        toggleMobileSidebar(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      if (resolvedPage === 'blog-feed') renderBlogFeed();
+      else if (resolvedPage === 'mood') renderMoodTracker();
+      else if (resolvedPage === 'habits') renderHabitsTracker();
+      else if (resolvedPage === 'body-care') switchBodyTab(state.ui.bodyTab || 'sleep', false);
+      else if (resolvedPage === 'life-mind') switchLifeTab(state.ui.lifeTab || 'screen', false);
+      else if (resolvedPage === 'study') renderStudyTracker();
+      else if (resolvedPage === 'bookshelf') renderBookshelf();
+    }
+
+    function renderMonthPickers() {
+      const m = state.ui.month;
+      const y = Math.max(2027, state.ui.year || 2027);
+      const years = [2027, 2028, 2029, 2030, 2031, 2032];
+      const html = `
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-ink paper-card text-xs">
+          <button type="button" onclick="changeMonth(-1)" class="w-7 h-7 rounded-full hover:bg-secondary flex items-center justify-center font-bold transition" title="Previous month">‹</button>
+          <select onchange="setMonthYear(parseInt(this.value, 10), state.ui.year)" class="bg-transparent font-medium focus:outline-none cursor-pointer">
+            ${MONTHS.map((name, idx) => `<option value="${idx}" ${idx === m ? 'selected' : ''}>${name}</option>`).join('')}
+          </select>
+          <select onchange="setMonthYear(state.ui.month, parseInt(this.value, 10))" class="bg-transparent font-medium focus:outline-none cursor-pointer">
+            ${years.map(yr => `<option value="${yr}" ${yr === y ? 'selected' : ''}>${yr}</option>`).join('')}
+          </select>
+          <button type="button" onclick="changeMonth(1)" class="w-7 h-7 rounded-full hover:bg-secondary flex items-center justify-center font-bold transition" title="Next month">›</button>
+        </div>
+      `;
+      document.querySelectorAll('.month-picker-slot').forEach(el => { el.innerHTML = html; });
+    }
+
+    function setMonthYear(month, year) {
+      if (year < 2027) { year = 2027; month = 0; }
+      state.ui.month = month;
+      state.ui.year = year;
+      saveState();
+      renderMonthPickers();
+      rerenderActiveMonthPage();
+    }
+
+    function changeMonth(delta) {
+      let m = state.ui.month + delta;
+      let y = state.ui.year;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      if (y < 2027) { y = 2027; m = 0; showToast('Journal starts in 2027+'); }
+      setMonthYear(m, y);
+    }
+
+    function rerenderActiveMonthPage() {
+      const p = state.ui.page;
+      if (p === 'mood') renderMoodTracker();
+      else if (p === 'habits') renderHabitsTracker();
+      else if (p === 'body-care') renderBodyTrackers();
+      else if (p === 'life-mind') renderLifeTrackers();
+      else if (p === 'study') renderStudyTracker();
+    }
+
+    // =========================================
+    // THEME & PAPER STUDIO
+    // =========================================
+    function toggleThemeDrawer(open) {
+      const dr = document.getElementById('themeDrawer');
+      const bd = document.getElementById('themeDrawerBackdrop');
+      if (!dr || !bd) return;
+      dr.classList.toggle('translate-x-full', !open);
+      bd.classList.toggle('hidden', !open);
+    }
+
+    function renderPresetButtons() {
+      const grid = document.getElementById('presetButtonsGrid');
+      if (!grid) return;
+      grid.innerHTML = THEME_PRESETS.map(p => {
+        const active = state.theme.id === p.id;
+        return `
+          <button type="button" onclick="applyThemePreset('${p.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border text-left transition ${active ? 'border-2 bg-secondary/60 shadow-xs' : 'border-ink hover:bg-secondary/30'}" style="${active ? 'border-color: var(--accent-primary)' : ''}">
+            <span class="text-xs font-medium truncate">${p.name}</span>
+            <span class="flex items-center -space-x-1 flex-shrink-0">
+              <span class="w-4 h-4 rounded-full border border-black/15" style="background:${p.bg}"></span>
+              <span class="w-4 h-4 rounded-full border border-black/15" style="background:${p.accent}"></span>
+              <span class="w-4 h-4 rounded-full border border-black/15" style="background:${p.secondary}"></span>
+            </span>
+          </button>`;
+      }).join('');
+    }
+
+    function applyThemePreset(id) {
+      const preset = THEME_PRESETS.find(p => p.id === id);
+      if (!preset) return;
+      state.theme = { ...state.theme, ...preset };
+      applyTheme();
+      renderPresetButtons();
+      saveState();
+      showToast(`Theme: ${preset.name}`);
+    }
+
+    function applyTheme() {
+      const t = state.theme;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-color', t.bg);
+      root.setProperty('--card-bg', t.card);
+      root.setProperty('--text-color', t.text);
+      root.setProperty('--text-muted', `color-mix(in srgb, ${t.text} 58%, transparent)`);
+      root.setProperty('--accent-primary', t.accent);
+      root.setProperty('--accent-secondary', t.secondary);
+      root.setProperty('--dot-color', t.dot);
+      root.setProperty('--border-color', `color-mix(in srgb, ${t.text} 13%, transparent)`);
+      root.setProperty('--font-heading', `'${t.font || 'EB Garamond'}', Georgia, serif`);
+
+      document.body.classList.remove('paper-dot-grid', 'paper-lined', 'paper-graph', 'paper-plain');
+      document.body.classList.add(`paper-${t.paper || 'dot-grid'}`);
+
+      // Sync pickers & hex readouts
+      ['bg', 'card', 'text', 'accent', 'secondary', 'dot'].forEach(k => {
+        const picker = document.getElementById(`picker-${k}`);
+        const hex = document.getElementById(`hex-${k}`);
+        if (picker && t[k]) picker.value = t[k];
+        if (hex && t[k]) hex.textContent = t[k].toUpperCase();
+      });
+
+      document.querySelectorAll('.paper-btn').forEach(btn => {
+        const active = btn.id === `paper-btn-${t.paper || 'dot-grid'}`;
+        btn.classList.toggle('bg-primary', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-transparent', active);
+      });
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        const active = btn.id === `font-btn-${t.font || 'EB Garamond'}`;
+        btn.classList.toggle('bg-primary', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-transparent', active);
+      });
+    }
+
+    function updateCustomColor(key, val) {
+      state.theme[key] = val;
+      state.theme.id = 'custom';
+      applyTheme();
+      renderPresetButtons();
+      saveState();
+    }
+
+    function setPaperStyle(paper) {
+      state.theme.paper = paper;
+      applyTheme();
+      saveState();
+    }
+
+    function setFontStyle(font) {
+      state.theme.font = font;
+      applyTheme();
+      saveState();
+    }
+
+    function resetThemeToDefault() {
+      state.theme = { ...THEME_PRESETS[0], paper: 'dot-grid', font: 'EB Garamond' };
+      applyTheme();
+      renderPresetButtons();
+      saveState();
+      showToast('Theme reset to Lilac Mist');
+    }
+
+    function exportAllData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yasmina-journal-backup-${getDefault2027Date()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!');
+    }
+
+    function importAllData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            theme: { ...DEFAULT_STATE.theme, ...(parsed.theme || {}) },
+            ui: { ...DEFAULT_STATE.ui, ...(parsed.ui || {}) }
+          };
+          if (state.ui.year < 2027) state.ui.year = 2027;
+          if ((state.ui.calYear || 2027) < 2027) state.ui.calYear = 2027;
+          saveState();
+          initUI();
+          showToast('Backup imported!');
+        } catch (err) {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================
+    // TINY EXAM & STUDY MINI-CALENDAR
+    // =========================================
+    function changeMiniCalMonth(delta) {
+      let m = (state.ui.calMonth ?? 0) + delta;
+      let y = Math.max(2027, state.ui.calYear || 2027);
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      if (y < 2027) { y = 2027; m = 0; }
+      state.ui.calMonth = m;
+      state.ui.calYear = y;
+      saveState();
+      renderMiniCalendar();
+    }
+
+    function renderMiniCalendar() {
+      const m = state.ui.calMonth ?? 0;
+      const y = Math.max(2027, state.ui.calYear || 2027);
+      const label = document.getElementById('miniCalLabel');
+      const grid = document.getElementById('miniCalGrid');
+      const upcomingEl = document.getElementById('miniUpcomingExams');
+      if (!label || !grid || !upcomingEl) return;
+
+      label.textContent = `${MONTHS_SHORT[m]} ${y}`;
+
+      const firstDay = new Date(y, m, 1).getDay(); // 0=Sun..6=Sat
+      const startOffset = (firstDay + 6) % 7; // Monday-first offset
+      const daysInMonth = getDaysInMonth(y, m);
+      const exams = state.exams || [];
+
+      const examsByDate = {};
+      exams.forEach(ex => {
+        if (ex.date) {
+          if (!examsByDate[ex.date]) examsByDate[ex.date] = [];
+          examsByDate[ex.date].push(ex);
+        }
+      });
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += '<span></span>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayExams = examsByDate[dateStr];
+        const hasExam = dayExams && dayExams.length > 0;
+        const clickArg = hasExam ? dayExams[0].id : dateStr;
+        const tip = hasExam ? dayExams.map(e => e.name).join(', ') : `Add exam on ${dateStr}`;
+        cells += `
+          <button type="button" onclick="openExamModal('${clickArg}')" title="${tip}"
+            class="h-6 w-6 mx-auto rounded-full text-[10px] flex items-center justify-center transition ${hasExam ? 'bg-primary text-white font-semibold shadow-xs' : 'hover:bg-secondary text-ink'}">
+            ${d}
+          </button>`;
+      }
+      grid.innerHTML = cells;
+
+      // Render Upcoming Exams (next 3)
+      const sorted = [...exams].sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 3);
+      upcomingEl.innerHTML = sorted.length ? sorted.map(ex => {
+        const left = (ex.topics || []).filter(t => !t.done).length;
+        return `
+          <div onclick="openExamModal('${ex.id}')" class="p-2 rounded-xl border border-ink hover:bg-secondary/40 cursor-pointer transition">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-medium truncate">${ex.name}</span>
+              <span class="text-[9px] font-mono text-primary flex-shrink-0">${(ex.date || '').slice(5)}</span>
+            </div>
+            <p class="text-[10px] text-muted mt-0.5">${left > 0 ? `${left} topic${left > 1 ? 's' : ''} left` : 'All topics done ✓'}</p>
+          </div>`;
+      }).join('') : `<p class="text-[10px] text-muted px-1 italic">No exams yet — click a date to add.</p>`;
+    }
+
+    function openExamModal(idOrDate = '') {
+      const existing = (state.exams || []).find(ex => ex.id === idOrDate);
+      const modal = document.getElementById('examModal');
+      const delBtn = document.getElementById('examDeleteBtn');
+
+      if (existing) {
+        document.getElementById('examModalHeading').textContent = 'Edit Exam';
+        document.getElementById('examEditId').value = existing.id;
+        document.getElementById('examNameInput').value = existing.name || '';
+        document.getElementById('examSubjectInput').value = existing.subject || '';
+        document.getElementById('examDateInput').value = existing.date || getDefault2027Date();
+        document.getElementById('examTopicsInput').value = (existing.topics || []).map(t => t.text).join('\n');
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('examModalHeading').textContent = 'Add Exam / Deadline';
+        document.getElementById('examEditId').value = '';
+        document.getElementById('examNameInput').value = '';
+        document.getElementById('examSubjectInput').value = '';
+        document.getElementById('examDateInput').value = /^\d{4}-\d{2}-\d{2}$/.test(idOrDate) ? idOrDate : getDefault2027Date();
+        document.getElementById('examTopicsInput').value = '';
+        delBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeExamModal() {
+      document.getElementById('examModal').classList.add('hidden');
+    }
+
+    function saveExamFromModal() {
+      const id = document.getElementById('examEditId').value;
+      const name = document.getElementById('examNameInput').value.trim();
+      const subject = document.getElementById('examSubjectInput').value.trim();
+      const date = document.getElementById('examDateInput').value || getDefault2027Date();
+      const rawLines = document.getElementById('examTopicsInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      if (!name) { showToast('Please enter an exam name.'); return; }
+      if (!state.exams) state.exams = [];
+
+      if (id) {
+        const ex = state.exams.find(x => x.id === id);
+        if (ex) {
+          const prevDone = {};
+          (ex.topics || []).forEach(t => { prevDone[t.text] = t.done; });
+          ex.name = name;
+          ex.subject = subject;
+          ex.date = date;
+          ex.topics = rawLines.map(text => ({ text, done: !!prevDone[text] }));
+        }
+      } else {
+        state.exams.push({
+          id: 'ex-' + Date.now(),
+          name,
+          subject,
+          date,
+          topics: rawLines.map(text => ({ text, done: false }))
+        });
+      }
+
+      saveState();
+      closeExamModal();
+      renderMiniCalendar();
+      if (state.ui.page === 'study') renderStudyTracker();
+      showToast('Exam saved!');
+    }
+
+    function deleteExamFromModal() {
+      const id = document.getElementById('examEditId').value;
+      if (!id) return;
+      state.exams = (state.exams || []).filter(x => x.id !== id);
+      saveState();
+      closeExamModal();
+      renderMiniCalendar();
+      if (state.ui.page === 'study') renderStudyTracker();
+      showToast('Exam removed.');
+    }
+
+    function toggleExamTopic(examId, topicIdx) {
+      const ex = (state.exams || []).find(x => x.id === examId);
+      if (!ex || !ex.topics || !ex.topics[topicIdx]) return;
+      ex.topics[topicIdx].done = !ex.topics[topicIdx].done;
+      saveState();
+      renderStudyTracker();
+      renderMiniCalendar();
+    }
+
+    // =========================================
+    // PAGE 1 & 2: DAILY FEED, QUICK DROP & LONGER YAP
+    // =========================================
+    function getDefault2027Date() {
+      const now = new Date();
+      const y = Math.max(2027, now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function execCmd(cmd, val = null) {
+      document.execCommand(cmd, false, val);
+      document.getElementById('postBodyEditor').focus();
+    }
+
+    function execQuickCmd(cmd, val = null) {
+      document.execCommand(cmd, false, val);
+      document.getElementById('quickDropEditor').focus();
+    }
+
+    function toggleQuickExtra(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function handleQuickVibeSelect(val) {
+      const customInp = document.getElementById('quickDropCustomVibe');
+      if (val === '__custom__') {
+        customInp.classList.remove('hidden');
+        customInp.focus();
+      } else {
+        customInp.classList.add('hidden');
+      }
+    }
+
+    function handleQuickDropPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('quickDropPhotoUrl').value = reader.result;
+        showToast('Photo attached!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitQuickDrop() {
+      const editor = document.getElementById('quickDropEditor');
+      const body = editor.innerHTML.trim();
+      const plain = (editor.textContent || '').trim();
+      const title = (document.getElementById('quickDropTitle').value || '').trim();
+      const cover = (document.getElementById('quickDropPhotoUrl').value || '').trim();
+
+      if (!plain && !cover && !title) {
+        showToast('Drop a thought or a photo first!');
+        return;
+      }
+
+      const vibeSelect = document.getElementById('quickDropVibe').value;
+      const customVibe = (document.getElementById('quickDropCustomVibe').value || '').trim();
+      const category = vibeSelect === '__custom__' ? (customVibe || 'no context') : vibeSelect;
+      const date = document.getElementById('quickDropDate').value || getDefault2027Date();
+      const time = document.getElementById('quickDropTime').value || getCurrentTimeStr();
+
+      state.posts.unshift({
+        id: 'post-' + Date.now(),
+        title,
+        date,
+        time,
+        category,
+        tags: [],
+        cover,
+        body: body || ''
+      });
+
+      // Reset Quick Drop
+      editor.innerHTML = '';
+      document.getElementById('quickDropTitle').value = '';
+      document.getElementById('quickDropPhotoUrl').value = '';
+      document.getElementById('quickDropDate').value = '';
+      document.getElementById('quickDropTime').value = '';
+      document.getElementById('quickDropCustomVibe').value = '';
+      document.getElementById('quickDropCustomVibe').classList.add('hidden');
+      document.getElementById('quickDropVibe').value = 'no context';
+      ['quickDropTitleWrap', 'quickDropPhotoWrap', 'quickDropDateWrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+      saveState();
+      renderBlogFeed();
+      showToast('Posted!');
+    }
+
+    function openNewPostEditor(postId = null) {
+      navigateTo('write-post');
+      if (postId) {
+        const post = state.posts.find(p => p.id === postId);
+        if (!post) return;
+        document.getElementById('editorPageHeading').textContent = 'Edit Drop';
+        document.getElementById('editPostId').value = post.id;
+        document.getElementById('postTitleInput').value = post.title || '';
+        document.getElementById('postDateInput').value = post.date || getDefault2027Date();
+        document.getElementById('postTimeInput').value = post.time || '';
+        document.getElementById('postCategoryInput').value = post.category || 'no context';
+        document.getElementById('postTagsInput').value = (post.tags || []).join(', ');
+        document.getElementById('postCoverUrlInput').value = post.cover || '';
+        document.getElementById('postBodyEditor').innerHTML = post.body || '';
+      } else {
+        document.getElementById('editorPageHeading').textContent = 'Longer Yap';
+        document.getElementById('editPostId').value = '';
+        document.getElementById('postTitleInput').value = '';
+        document.getElementById('postDateInput').value = getDefault2027Date();
+        document.getElementById('postTimeInput').value = getCurrentTimeStr();
+        document.getElementById('postCategoryInput').value = 'no context';
+        document.getElementById('postTagsInput').value = '';
+        document.getElementById('postCoverUrlInput').value = '';
+        document.getElementById('postBodyEditor').innerHTML = '';
+      }
+    }
+
+    function handleBlogCoverUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('postCoverUrlInput').value = reader.result;
+        showToast('Photo attached!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function insertInlineEditorImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('postBodyEditor').focus();
+        document.execCommand('insertImage', false, reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveBlogPost() {
+      const id = document.getElementById('editPostId').value;
+      const title = document.getElementById('postTitleInput').value.trim();
+      const date = document.getElementById('postDateInput').value || getDefault2027Date();
+      const time = document.getElementById('postTimeInput').value || getCurrentTimeStr();
+      const category = document.getElementById('postCategoryInput').value || 'no context';
+      const tags = document.getElementById('postTagsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      const cover = document.getElementById('postCoverUrlInput').value.trim();
+      const body = document.getElementById('postBodyEditor').innerHTML.trim();
+      const plain = (document.getElementById('postBodyEditor').textContent || '').trim();
+
+      if (!plain && !title && !cover) { showToast('Write something or add a photo first.'); return; }
+
+      if (id) {
+        const idx = state.posts.findIndex(p => p.id === id);
+        if (idx > -1) state.posts[idx] = { id, title, date, time, category, tags, cover, body };
+      } else {
+        state.posts.unshift({ id: 'post-' + Date.now(), title, date, time, category, tags, cover, body });
+      }
+      saveState();
+      navigateTo('blog-feed');
+      showToast('Posted!');
+    }
+
+    function deleteBlogPostInline(id) {
+      askConfirm('Delete Drop?', 'This entry will be permanently removed.', () => {
+        state.posts = state.posts.filter(x => x.id !== id);
+        saveState();
+        renderBlogFeed();
+        showToast('Deleted.');
+      });
+    }
+
+    function renderBlogFeed() {
+      const baseVibes = ['All', 'no context', 'daily-ish', '3am', 'yap', 'random'];
+      const extraVibes = [...new Set(state.posts.map(p => p.category).filter(c => c && !baseVibes.includes(c)))];
+      const cats = [...baseVibes, ...extraVibes];
+
+      document.getElementById('blogCategoryPills').innerHTML = cats.map(c => {
+        const active = state.ui.blogCategoryFilter === c;
+        return `<button onclick="setBlogCategory('${c.replace(/'/g, "\\'")}')" class="px-3.5 py-1 rounded-full text-[11px] font-medium border border-ink transition ${active ? 'bg-primary text-white border-transparent' : 'paper-card hover:bg-secondary'}">${c}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('blogSearchInput').value || '').toLowerCase();
+      const filtered = state.posts.filter(p => {
+        const matchCat = state.ui.blogCategoryFilter === 'All' || p.category === state.ui.blogCategoryFilter;
+        const matchQ = !q || (p.title || '').toLowerCase().includes(q) || (p.body || '').toLowerCase().includes(q) || (p.tags || []).join(' ').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('blogFeedGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="text-center py-14 paper-card rounded-3xl text-muted text-sm">nothing here yet. drop a random thought above.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="paper-card rounded-3xl p-6 sm:p-8 space-y-4 transition-all">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono">${p.date}${p.time ? ' · ' + p.time : ''}</span>
+              ${p.category ? `<span class="px-2.5 py-0.5 rounded-full bg-secondary font-medium text-ink">${p.category}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openNewPostEditor('${p.id}')" class="hover:text-ink transition">edit</button>
+              <span>·</span>
+              <button onclick="deleteBlogPostInline('${p.id}')" class="hover:text-red-500 transition">delete</button>
+            </div>
+          </div>
+
+          ${p.title ? `<h3 onclick="openBlogReader('${p.id}')" class="font-heading text-2xl sm:text-3xl font-semibold leading-snug cursor-pointer hover:text-primary transition">${p.title}</h3>` : ''}
+
+          ${p.cover ? `<div class="rounded-2xl overflow-hidden max-h-[380px]"><img src="${p.cover}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'"/></div>` : ''}
+
+          ${p.body ? `<div class="editor-area text-[15px] sm:text-base leading-relaxed">${p.body}</div>` : ''}
+
+          ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5 pt-2 text-[11px] text-muted">${p.tags.map(t => `<span>#${t}</span>`).join('')}</div>` : ''}
+        </article>
+      `).join('');
+    }
+
+    function setBlogCategory(c) { state.ui.blogCategoryFilter = c; renderBlogFeed(); }
+
+    function openBlogReader(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      navigateTo('blog-reader');
+      document.getElementById('readerMeta').innerHTML = `
+        <span class="font-mono">${p.date}${p.time ? ' · ' + p.time : ''}</span>
+        ${p.category ? `<span class="px-3 py-0.5 rounded-full bg-secondary font-medium text-ink">${p.category}</span>` : ''}
+        ${(p.tags || []).map(t => `<span>#${t}</span>`).join('')}
+      `;
+      const rt = document.getElementById('readerTitle');
+      if (p.title) { rt.textContent = p.title; rt.classList.remove('hidden'); }
+      else { rt.textContent = ''; rt.classList.add('hidden'); }
+
+      const cw = document.getElementById('readerCoverWrap');
+      if (p.cover) { document.getElementById('readerCoverImg').src = p.cover; cw.classList.remove('hidden'); }
+      else { cw.classList.add('hidden'); }
+      document.getElementById('readerBody').innerHTML = p.body || '';
+      document.getElementById('readerEditBtn').onclick = () => openNewPostEditor(p.id);
+      document.getElementById('readerDeleteBtn').onclick = () => {
+        askConfirm('Delete Drop?', 'This entry will be permanently removed.', () => {
+          state.posts = state.posts.filter(x => x.id !== p.id);
+          saveState();
+          navigateTo('blog-feed');
+          showToast('Deleted.');
+        });
+      };
+    }
+
+    // =========================================
+    // PAGE 3: SYMBOLIC MONTHLY SVG MOOD TRACKER
+    // =========================================
+    const MONTH_SHAPES = [
+      'Fireworks & Stars', 'Puzzle-Piece Heart', 'Botanical Spring Wreath', 'Carrots & Tulips Garden',
+      'Hanging Potted Plant', 'Flowing Ocean Waves', 'Sunburst Rays', 'Scallop Seashell & Pearls',
+      'Mason Jar of Hearts', 'Cute Ghosts & Pumpkins', 'Autumn Maple Leaf', 'Festive Christmas Tree'
+    ];
+
+    function renderMoodTracker() {
+      const m = state.ui.month, y = state.ui.year;
+      const days = getDaysInMonth(y, m);
+      const data = getMonthData();
+
+      document.getElementById('moodPageTitle').textContent = `${MONTHS[m]} ${y} Moods`;
+      document.getElementById('moodShapeBadge').textContent = MONTH_SHAPES[m];
+      document.getElementById('moodReflectionInput').value = data.moodReflection || '';
+
+      document.getElementById('moodKeyList').innerHTML = state.moodKey.map(item => {
+        const active = state.ui.activeMoodId === item.id;
+        return `
+          <div onclick="selectActiveMood('${item.id}')" class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer transition ${active ? 'border-2 bg-secondary/70 shadow-xs' : 'border-ink hover:bg-secondary/30'}" style="${active ? 'border-color: var(--accent-primary)' : ''}">
+            <div class="flex items-center gap-2.5 flex-1">
+              <input type="color" value="${item.color}" onclick="event.stopPropagation()" oninput="updateMoodKeyColor('${item.id}', this.value)" class="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent" />
+              <input type="text" value="${item.label}" onclick="event.stopPropagation()" onchange="updateMoodKeyLabel('${item.id}', this.value)" class="bg-transparent text-sm font-medium focus:outline-none w-full" />
+            </div>
+            ${state.moodKey.length > 2 ? `<button onclick="event.stopPropagation(); deleteMoodKey('${item.id}')" class="text-xs text-muted hover:text-red-500 px-1.5">✕</button>` : ''}
+          </div>`;
+      }).join('');
+
+      document.getElementById('moodSvgContainer').innerHTML = buildMonthlyMoodSVG(m, days, data.moods);
+    }
+
+    function selectActiveMood(id) { state.ui.activeMoodId = id; renderMoodTracker(); }
+    function updateMoodKeyColor(id, color) { const x = state.moodKey.find(m => m.id === id); if (x) { x.color = color; saveState(); renderMoodTracker(); } }
+    function updateMoodKeyLabel(id, label) { const x = state.moodKey.find(m => m.id === id); if (x && label.trim()) { x.label = label.trim(); saveState(); } }
+    function addNewMood() {
+      const id = 'm-' + Date.now();
+      state.moodKey.push({ id, label: 'New Mood', color: '#e2c2f0' });
+      state.ui.activeMoodId = id;
+      saveState();
+      renderMoodTracker();
+    }
+    function deleteMoodKey(id) {
+      state.moodKey = state.moodKey.filter(m => m.id !== id);
+      if (state.ui.activeMoodId === id && state.moodKey[0]) state.ui.activeMoodId = state.moodKey[0].id;
+      saveState();
+      renderMoodTracker();
+    }
+    function toggleMoodDay(day) {
+      const data = getMonthData();
+      if (data.moods[day] === state.ui.activeMoodId) delete data.moods[day];
+      else data.moods[day] = state.ui.activeMoodId;
+      saveState();
+      renderMoodTracker();
+    }
+    function saveMoodReflection(val) { getMonthData().moodReflection = val; saveState(); }
+    function clearCurrentMonthMoods() {
+      askConfirm('Reset Month Moods?', 'Clear all painted days for this month?', () => {
+        getMonthData().moods = {};
+        saveState();
+        renderMoodTracker();
+      });
+    }
+
+    function getMoodFill(moodsObj, day) {
+      const id = moodsObj[day];
+      if (!id) return 'var(--card-bg)';
+      const found = state.moodKey.find(m => m.id === id);
+      return found ? found.color : 'var(--card-bg)';
+    }
+
+    function starPoints(cx, cy, rOuter, rInner, pts = 5) {
+      let res = [];
+      for (let i = 0; i < pts * 2; i++) {
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const a = (Math.PI / pts) * i - Math.PI / 2;
+        res.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+      }
+      return res.join(' ');
+    }
+
+    function buildMonthlyMoodSVG(month, days, moods) {
+      const stroke = 'var(--text-color)';
+      let shapes = '', decor = '';
+
+      if (month === 0) {
+        decor = `<g stroke="${stroke}" stroke-width="1" stroke-dasharray="3 3" opacity="0.3">
+          <line x1="200" y1="135" x2="200" y2="40"/><line x1="200" y1="135" x2="295" y2="105"/><line x1="200" y1="135" x2="105" y2="105"/>
+        </g>`;
+        const coords = [];
+        const rings = [
+          { cx: 200, cy: 135, r: 0, n: 1 }, { cx: 200, cy: 135, r: 52, n: 6 }, { cx: 200, cy: 135, r: 96, n: 8 },
+          { cx: 112, cy: 295, r: 0, n: 1 }, { cx: 112, cy: 295, r: 54, n: 7 },
+          { cx: 288, cy: 295, r: 0, n: 1 }, { cx: 288, cy: 295, r: 54, n: 7 }
+        ];
+        rings.forEach(rg => {
+          for (let i = 0; i < rg.n; i++) {
+            const a = (2 * Math.PI * i) / rg.n - Math.PI / 2;
+            coords.push([rg.cx + rg.r * Math.cos(a), rg.cy + rg.r * Math.sin(a)]);
+          }
+        });
+        for (let d = 1; d <= days; d++) {
+          const [x, y] = coords[d - 1];
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <polygon points="${starPoints(x, y, 20, 9, 5)}" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.3"/>
+            <text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+        }
+      } else if (month === 1) {
+        decor = `<path d="M200 365 C100 300 35 225 35 145 C35 80 85 45 138 45 C170 45 190 65 200 85 C210 65 230 45 262 45 C315 45 365 80 365 145 C365 225 300 300 200 365 Z" fill="none" stroke="${stroke}" stroke-width="2.5"/>`;
+        const rows = [
+          { y: 100, xs: [105, 148, 252, 295] },
+          { y: 145, xs: [75, 118, 161, 204, 247, 290, 325] },
+          { y: 190, xs: [85, 130, 175, 220, 265, 310] },
+          { y: 235, xs: [110, 155, 200, 245, 290] },
+          { y: 280, xs: [140, 180, 220, 260] },
+          { y: 322, xs: [176, 224, 200] }
+        ];
+        let d = 1;
+        rows.forEach(r => r.xs.forEach(x => {
+          if (d > days) return;
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <rect x="${x - 19}" y="${r.y - 19}" width="38" height="38" rx="9" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.4"/>
+            <text x="${x}" y="${r.y + 4}" text-anchor="middle" font-size="11" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+          d++;
+        }));
+      } else if (month === 2) {
+        decor = `<circle cx="200" cy="200" r="145" fill="none" stroke="${stroke}" stroke-width="1" stroke-dasharray="4 4" opacity="0.3"/>`;
+        for (let d = 1; d <= days; d++) {
+          let cx, cy, rot;
+          if (d <= 19) {
+            const a = ((d - 1) / 19) * Math.PI * 2 - Math.PI / 2;
+            cx = 200 + 132 * Math.cos(a); cy = 200 + 132 * Math.sin(a); rot = (a * 180) / Math.PI + 90;
+          } else {
+            const a = ((d - 20) / (days - 19)) * Math.PI * 2 - Math.PI / 2;
+            cx = 200 + 72 * Math.cos(a); cy = 200 + 72 * Math.sin(a); rot = (a * 180) / Math.PI + 90;
+          }
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <ellipse cx="${cx}" cy="${cy}" rx="17" ry="26" transform="rotate(${rot.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.3"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10.5" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+        }
+        decor += `<circle cx="200" cy="200" r="32" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.5"/>
+                  <text x="200" y="206" text-anchor="middle" font-size="16" class="font-script" fill="${stroke}">Spring</text>`;
+      } else if (month === 3) {
+        for (let d = 1; d <= days; d++) {
+          const idx = d - 1, col = idx % 6, row = Math.floor(idx / 6);
+          const x = 55 + col * 58, y = 65 + row * 68, fill = getMoodFill(moods, d);
+          if (d % 2 === 1) {
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <path d="M${x} ${y - 18} L${x - 6} ${y - 28} M${x} ${y - 18} L${x} ${y - 30} M${x} ${y - 18} L${x + 6} ${y - 28}" stroke="${stroke}" stroke-width="1.3"/>
+              <path d="M${x - 14} ${y - 16} Q${x} ${y - 22} ${x + 14} ${y - 16} L${x} ${y + 24} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+              <text x="${x}" y="${y + 1}" text-anchor="middle" font-size="10" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+          } else {
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <line x1="${x}" y1="${y + 12}" x2="${x}" y2="${y + 26}" stroke="${stroke}" stroke-width="1.4"/>
+              <path d="M${x - 15} ${y - 14} Q${x - 15} ${y + 16} ${x} ${y + 16} Q${x + 15} ${y + 16} ${x + 15} ${y - 14} L${x + 6} ${y - 4} L${x} ${y - 16} L${x - 6} ${y - 4} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+              <text x="${x}" y="${y + 7}" text-anchor="middle" font-size="10" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+          }
+        }
+      } else if (month === 4) {
+        decor = `<line x1="200" y1="15" x2="145" y2="85" stroke="${stroke}" stroke-width="1.5"/>
+          <line x1="200" y1="15" x2="255" y2="85" stroke="${stroke}" stroke-width="1.5"/>
+          <path d="M135 85 L265 85 L248 145 L152 145 Z" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.8"/>
+          <text x="200" y="122" text-anchor="middle" font-size="18" class="font-script" fill="${stroke}">May</text>`;
+        const vineXs = [95, 145, 200, 255, 305];
+        for (let d = 1; d <= days; d++) {
+          const idx = d - 1, col = idx % 5, row = Math.floor(idx / 5);
+          const x = vineXs[col] + (row % 2 === 0 ? -6 : 6), y = 172 + row * 34;
+          const rot = col < 2 ? -25 : col > 2 ? 25 : 0;
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <path d="M${x} ${y - 14} Q${x + 17} ${y} ${x} ${y + 14} Q${x - 17} ${y} ${x} ${y - 14} Z" transform="rotate(${rot} ${x} ${y})" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.3"/>
+            <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+        }
+      } else if (month === 5) {
+        for (let d = 1; d <= days; d++) {
+          const idx = d - 1, col = idx % 5, row = Math.floor(idx / 5);
+          const x = 48 + col * 66 + (row % 2 === 1 ? 14 : 0), y = 65 + row * 52;
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <path d="M${x - 28} ${y + 10} Q${x - 10} ${y - 18} ${x + 12} ${y - 6} Q${x + 24} ${y} ${x + 30} ${y + 12} Q${x} ${y + 24} ${x - 28} ${y + 10} Z" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.3"/>
+            <text x="${x + 2}" y="${y + 9}" text-anchor="middle" font-size="10.5" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+        }
+      } else if (month === 6) {
+        for (let d = 1; d <= days; d++) {
+          const a = ((d - 1) / days) * Math.PI * 2 - Math.PI / 2;
+          const rIn = 70, rOut = d % 2 === 0 ? 175 : 145;
+          const a1 = a - (Math.PI / days) * 0.85, a2 = a + (Math.PI / days) * 0.85;
+          const x1 = 200 + rIn * Math.cos(a1), y1 = 200 + rIn * Math.sin(a1);
+          const x2 = 200 + rIn * Math.cos(a2), y2 = 200 + rIn * Math.sin(a2);
+          const xt = 200 + rOut * Math.cos(a), yt = 200 + rOut * Math.sin(a);
+          const lx = 200 + (rIn + (rOut - rIn) * 0.45) * Math.cos(a), ly = 200 + (rIn + (rOut - rIn) * 0.45) * Math.sin(a);
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${xt.toFixed(1)},${yt.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.2"/>
+            <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+        }
+        decor = `<circle cx="200" cy="200" r="64" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.8"/>
+                 <text x="200" y="207" text-anchor="middle" font-size="22" class="font-script" fill="${stroke}">July Sun</text>`;
+      } else if (month === 7) {
+        decor = `<path d="M165 340 L235 340 L220 368 L180 368 Z" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.6"/>`;
+        for (let d = 1; d <= days; d++) {
+          if (d <= 15) {
+            const a = Math.PI + ((d - 0.5) / 15) * Math.PI, r1 = 155, r2 = 250, da = (Math.PI / 15) * 0.46;
+            const p1x = 200 + r1 * Math.cos(a - da), p1y = 335 + r1 * Math.sin(a - da);
+            const p2x = 200 + r2 * Math.cos(a - da), p2y = 335 + r2 * Math.sin(a - da);
+            const p3x = 200 + r2 * Math.cos(a + da), p3y = 335 + r2 * Math.sin(a + da);
+            const p4x = 200 + r1 * Math.cos(a + da), p4y = 335 + r1 * Math.sin(a + da);
+            const lx = 200 + 205 * Math.cos(a), ly = 335 + 205 * Math.sin(a);
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <polygon points="${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)} ${p3x.toFixed(1)},${p3y.toFixed(1)} ${p4x.toFixed(1)},${p4y.toFixed(1)}" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.2"/>
+              <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+          } else {
+            const idx = d - 16, row = idx < 9 ? 0 : 1, count = row === 0 ? 9 : (days - 24), pos = row === 0 ? idx : idx - 9;
+            const a = Math.PI + ((pos + 0.5) / count) * Math.PI, r = row === 0 ? 118 : 68;
+            const cx = 200 + r * Math.cos(a), cy = 335 + r * Math.sin(a);
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.3"/>
+              <text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+          }
+        }
+      } else if (month === 8) {
+        decor = `<rect x="135" y="32" width="130" height="22" rx="6" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.8"/>
+          <rect x="148" y="54" width="104" height="14" fill="none" stroke="${stroke}" stroke-width="1.6"/>
+          <path d="M148 68 Q100 80 95 120 L95 340 Q95 368 125 368 L275 368 Q305 368 305 340 L305 120 Q300 80 252 68 Z" fill="none" stroke="${stroke}" stroke-width="2"/>`;
+        for (let d = 1; d <= days; d++) {
+          const idx = d - 1, col = idx % 5, row = Math.floor(idx / 5);
+          const x = 124 + col * 38, y = 108 + row * 43;
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <path d="M${x} ${y + 13} C${x - 18} ${y + 2} ${x - 16} ${y - 14} ${x - 6} ${y - 14} C${x - 2} ${y - 14} ${x} ${y - 9} ${x} ${y - 9} C${x} ${y - 9} ${x + 2} ${y - 14} ${x + 6} ${y - 14} C${x + 16} ${y - 14} ${x + 18} ${y + 2} ${x} ${y + 13} Z" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.2"/>
+            <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="9" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+        }
+      } else if (month === 9) {
+        for (let d = 1; d <= days; d++) {
+          const idx = d - 1, col = idx % 6, row = Math.floor(idx / 6);
+          const x = 55 + col * 58, y = 60 + row * 58, fill = getMoodFill(moods, d);
+          if (d % 2 === 1) {
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <path d="M${x - 16} ${y + 16} L${x - 16} ${y - 4} A16 16 0 0 1 ${x + 16} ${y - 4} L${x + 16} ${y + 16} L${x + 8} ${y + 11} L${x} ${y + 16} L${x - 8} ${y + 11} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+              <circle cx="${x - 5}" cy="${y - 6}" r="1.5" fill="${stroke}"/><circle cx="${x + 5}" cy="${y - 6}" r="1.5" fill="${stroke}"/>
+              <text x="${x}" y="${y + 7}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+          } else {
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <path d="M${x} ${y - 14} Q${x + 4} ${y - 22} ${x + 7} ${y - 20}" fill="none" stroke="${stroke}" stroke-width="1.6"/>
+              <ellipse cx="${x}" cy="${y}" rx="19" ry="14" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+              <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+          }
+        }
+      } else if (month === 10) {
+        decor = `<line x1="200" y1="320" x2="200" y2="380" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M200 35 L235 120 L310 95 L285 165 L355 205 L285 245 L305 295 L215 280 L200 325 L185 280 L95 295 L115 245 L45 205 L115 165 L90 95 L165 120 Z" fill="none" stroke="${stroke}" stroke-width="2"/>`;
+        const rows = [
+          { y: 95, xs: [200] }, { y: 132, xs: [165, 200, 235] }, { y: 168, xs: [120, 158, 200, 242, 280] },
+          { y: 204, xs: [88, 125, 162, 200, 238, 275, 312] }, { y: 240, xs: [118, 152, 184, 216, 248, 282] },
+          { y: 274, xs: [115, 150, 183, 217, 250, 285] }, { y: 304, xs: [182, 218] }
+        ];
+        let d = 1;
+        rows.forEach(r => r.xs.forEach(x => {
+          if (d > days) return;
+          shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+            <circle cx="${x}" cy="${r.y}" r="15" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.2"/>
+            <text x="${x}" y="${r.y + 4}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+          </g>`;
+          d++;
+        }));
+      } else {
+        decor = `<polygon points="${starPoints(200, 38, 18, 8, 5)}" fill="#f9d57e" stroke="${stroke}" stroke-width="1.4"/>
+          <path d="M200 58 L335 320 L65 320 Z" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="178" y="320" width="44" height="44" rx="4" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.8"/>`;
+        const treeRows = [
+          { y: 96, count: 1 }, { y: 132, count: 3 }, { y: 168, count: 4 }, { y: 204, count: 5 },
+          { y: 240, count: 6 }, { y: 276, count: 6 }, { y: 306, count: 6 }
+        ];
+        let d = 1;
+        treeRows.forEach(r => {
+          const span = (r.count - 1) * 38;
+          for (let i = 0; i < r.count; i++) {
+            if (d > days) break;
+            const x = 200 - span / 2 + i * 38;
+            shapes += `<g class="svg-day-region" onclick="toggleMoodDay(${d})">
+              <circle cx="${x}" cy="${r.y}" r="14.5" fill="${getMoodFill(moods, d)}" stroke="${stroke}" stroke-width="1.3"/>
+              <text x="${x}" y="${r.y + 4}" text-anchor="middle" font-size="9.5" fill="${stroke}" class="svg-day-label">${d}</text>
+            </g>`;
+            d++;
+          }
+        });
+      }
+
+      return `<svg viewBox="0 0 400 400" class="w-full h-full overflow-visible">${decor}${shapes}</svg>`;
+    }
+
+    // =========================================
+    // PAGE 4: HABIT TRACKER
+    // =========================================
+    function renderHabitsTracker() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const data = getMonthData();
+      document.getElementById('habitsGrid').innerHTML = state.habits.map(h => {
+        const hDays = data.habits[h.id] || {};
+        const doneCount = Object.values(hDays).filter(Boolean).length;
+        let circles = '';
+        for (let d = 1; d <= days; d++) {
+          const checked = !!hDays[d];
+          circles += `
+            <button onclick="toggleHabitDay('${h.id}', ${d})"
+              style="${checked ? `background-color:${h.color}; border-color:${h.color}; color:#221d29;` : ''}"
+              class="w-8 h-8 rounded-full border border-ink text-[11px] font-medium flex items-center justify-center transition hover:scale-105 ${checked ? 'font-bold shadow-xs' : 'text-muted'}">
+              ${d}
+            </button>`;
+        }
+        return `
+          <div class="paper-card rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="brush-banner flex-1" style="background-color:${h.color};">
+                <input type="text" value="${h.name}" onchange="renameHabit('${h.id}', this.value)" class="bg-transparent focus:outline-none w-full text-[#221d29]" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="color" value="${h.color}" oninput="recolorHabit('${h.id}', this.value)" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" title="Habit highlighter color" />
+                <button onclick="deleteHabit('${h.id}')" class="text-xs text-muted hover:text-red-500 px-1">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-2 justify-items-center pt-1">${circles}</div>
+            <div class="text-xs text-muted text-right pt-2 border-t border-ink">${doneCount} / ${days} days completed</div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleHabitDay(id, d) {
+      const data = getMonthData();
+      if (!data.habits[id]) data.habits[id] = {};
+      data.habits[id][d] = !data.habits[id][d];
+      saveState(); renderHabitsTracker();
+    }
+    function addNewHabit() {
+      const pastels = ['#f7dce4', '#d4e9d7', '#d7eaf7', '#ebe0f7', '#fce8cc', '#e2ecd5'];
+      state.habits.push({ id: 'h-' + Date.now(), name: 'New Habit', color: pastels[state.habits.length % pastels.length] });
+      saveState(); renderHabitsTracker(); showToast('Habit added!');
+    }
+    function renameHabit(id, name) { const h = state.habits.find(x => x.id === id); if (h && name.trim()) { h.name = name.trim(); saveState(); } }
+    function recolorHabit(id, color) { const h = state.habits.find(x => x.id === id); if (h) { h.color = color; saveState(); renderHabitsTracker(); } }
+    function deleteHabit(id) {
+      askConfirm('Delete Habit?', 'Remove this habit card?', () => {
+        state.habits = state.habits.filter(x => x.id !== id);
+        saveState(); renderHabitsTracker();
+      });
+    }
+
+    // =========================================
+    // PAGE 5 & 6: BODY & CARE + LIFE & MIND
+    // =========================================
+    const SCREEN_KEYS = [
+      { id: '<2h', label: '<2h', color: '#b8e0c2' }, { id: '2-4h', label: '2–4h', color: '#d8e8b5' },
+      { id: '4-6h', label: '4–6h', color: '#f9df9b' }, { id: '6-8h', label: '6–8h', color: '#f4b69c' },
+      { id: '8h+', label: '8h+', color: '#e898a8' }
+    ];
+    const SHOWER_KEYS = [
+      { id: 'shower', label: 'Shower', color: '#b5d8eb' }, { id: 'hair', label: 'Hair Wash', color: '#c8b6e2' },
+      { id: 'none', label: 'No Shower', color: '#e6e1eb' }
+    ];
+    const SLEEP_KEYS = [
+      { id: '<5h', label: '<5h', hours: 4.5, color: '#e898a8' }, { id: '6h', label: '6h', hours: 6, color: '#f4c095' },
+      { id: '7h', label: '7h', hours: 7, color: '#f9e09b' }, { id: '8h', label: '8h', hours: 8, color: '#b8e0c2' },
+      { id: '9h+', label: '9h+', hours: 9.5, color: '#b5d8eb' }
+    ];
+    const STEPS_KEYS = [
+      { id: '<3k', label: '<3k', color: '#e6e1eb' }, { id: '3k-6k', label: '3–6k', color: '#f9e09b' },
+      { id: '6k-8k', label: '6–8k', color: '#d8e8b5' }, { id: '8k-10k', label: '8–10k', color: '#b8e0c2' },
+      { id: '10k+', label: '10k+', color: '#9bc9a8' }
+    ];
+    const WEATHER_KEYS = [
+      { id: 'sunny', label: '☀️ Sunny' }, { id: 'partly', label: '⛅ Partly' }, { id: 'cloudy', label: '☁️ Cloudy' },
+      { id: 'rainy', label: '🌧️ Rainy' }, { id: 'stormy', label: '⛈️ Stormy' }, { id: 'windy', label: '🌬️ Windy' },
+      { id: 'snowy', label: '❄️ Snowy' }
+    ];
+    const SPENDING_KEYS = [
+      { id: 'no-spend', label: 'No Spend', color: '#b8e0c2' }, { id: '<15', label: '<€15', color: '#d8e8b5' },
+      { id: '15-30', label: '€15–30', color: '#f9e09b' }, { id: '30-50', label: '€30–50', color: '#f4b69c' },
+      { id: '50+', label: '€50+', color: '#e898a8' }
+    ];
+    const PERIOD_KEYS = [
+      { id: 'spotting', label: 'Spotting', color: '#f7dce4' }, { id: 'light', label: 'Light', color: '#f2b5c4' },
+      { id: 'medium', label: 'Medium', color: '#e07a92' }, { id: 'heavy', label: 'Heavy', color: '#b8425e' }
+    ];
+    const PERIOD_SYMPTOMS = ['Cramps', 'Headache', 'Low Energy', 'Bloating', 'Fine'];
+    const DREAM_KEYS = [
+      { id: 'good', label: 'Sweet', color: '#b8e0c2' }, { id: 'vivid', label: 'Vivid', color: '#c8b6e2' },
+      { id: 'weird', label: 'Weird', color: '#f9e09b' }, { id: 'peaceful', label: 'Lucid', color: '#b5d8eb' },
+      { id: 'nightmare', label: 'Nightmare', color: '#e898a8' }, { id: 'none', label: 'None', color: '#e6e1eb' }
+    ];
+
+    function switchBodyTab(tab, shouldSave = true) {
+      state.ui.bodyTab = tab;
+      ['sleep', 'water-coffee', 'shower-steps', 'period'].forEach(t => {
+        document.getElementById(`body-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`body-tab-${t}`);
+        btn.classList.toggle('bg-primary', t === tab);
+        btn.classList.toggle('text-white', t === tab);
+        btn.classList.toggle('paper-card', t !== tab);
+      });
+      if (shouldSave) saveState();
+      renderBodyTrackers();
+    }
+
+    function switchLifeTab(tab, shouldSave = true) {
+      state.ui.lifeTab = tab;
+      ['screen', 'weather', 'spending', 'dreams'].forEach(t => {
+        document.getElementById(`life-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`life-tab-${t}`);
+        btn.classList.toggle('bg-primary', t === tab);
+        btn.classList.toggle('text-white', t === tab);
+        btn.classList.toggle('paper-card', t !== tab);
+      });
+      if (shouldSave) saveState();
+      renderLifeTrackers();
+    }
+
+    function renderKeyButtons(containerId, keys, activeId, stateProp, rerenderFn) {
+      document.getElementById(containerId).innerHTML = keys.map(k => `
+        <button onclick="state.ui['${stateProp}']='${k.id}'; ${rerenderFn}();" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs border transition ${activeId === k.id ? 'bg-secondary font-semibold border-transparent shadow-xs' : 'border-ink hover:bg-secondary/40'}">
+          <span class="w-3 h-3 rounded-full" style="background-color:${k.color}"></span>
+          <span>${k.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderColorDayGrid(containerId, days, dataObj, keys, fnName) {
+      let html = '';
+      for (let d = 1; d <= days; d++) {
+        const keyObj = keys.find(k => k.id === dataObj[d]);
+        const bg = keyObj ? keyObj.color : '';
+        html += `<button onclick="${fnName}(${d})" style="${bg ? `background-color:${bg}; color:#221d29; border-color:${bg};` : ''}" class="h-11 rounded-xl border border-ink text-xs font-medium transition hover:scale-105 ${bg ? 'font-semibold' : 'text-muted'}">${d}</button>`;
+      }
+      document.getElementById(containerId).innerHTML = html;
+    }
+
+    function buildRadialWheelSVG(days, dataObj, keys, fnName, iconType) {
+      const stroke = 'var(--text-color)';
+      let wedges = '';
+      const rIn = 62, rOut = 148;
+      for (let d = 1; d <= days; d++) {
+        const a1 = ((d - 1) / days) * Math.PI * 2 - Math.PI / 2;
+        const a2 = (d / days) * Math.PI * 2 - Math.PI / 2;
+        const x1 = 160 + rIn * Math.cos(a1), y1 = 160 + rIn * Math.sin(a1);
+        const x2 = 160 + rOut * Math.cos(a1), y2 = 160 + rOut * Math.sin(a1);
+        const x3 = 160 + rOut * Math.cos(a2), y3 = 160 + rOut * Math.sin(a2);
+        const x4 = 160 + rIn * Math.cos(a2), y4 = 160 + rIn * Math.sin(a2);
+        const aMid = (a1 + a2) / 2;
+        const lx = 160 + ((rIn + rOut) / 2) * Math.cos(aMid), ly = 160 + ((rIn + rOut) / 2) * Math.sin(aMid);
+        const keyObj = keys.find(k => k.id === dataObj[d]);
+        wedges += `<g class="svg-day-region" onclick="${fnName}(${d})">
+          <path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${rOut} ${rOut} 0 0 1 ${x3.toFixed(1)} ${y3.toFixed(1)} L${x4.toFixed(1)} ${y4.toFixed(1)} A${rIn} ${rIn} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${keyObj ? keyObj.color : 'var(--card-bg)'}" stroke="${stroke}" stroke-width="1"/>
+          <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="${stroke}" class="svg-day-label">${d}</text>
+        </g>`;
+      }
+      const center = iconType === 'phone'
+        ? `<rect x="142" y="130" width="36" height="60" rx="6" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.6"/><line x1="154" y1="183" x2="166" y2="183" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round"/>`
+        : `<path d="M142 152 Q160 132 178 152 Z" fill="var(--accent-secondary)" stroke="${stroke}" stroke-width="1.6"/><line x1="160" y1="128" x2="160" y2="142" stroke="${stroke}" stroke-width="1.6"/><line x1="148" y1="162" x2="144" y2="178" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="160" y1="162" x2="160" y2="182" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="172" y1="162" x2="176" y2="178" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+      return `<svg viewBox="0 0 320 320" class="w-full h-full">${wedges}<circle cx="160" cy="160" r="${rIn}" fill="var(--card-bg)" stroke="${stroke}" stroke-width="1.2"/>${center}</svg>`;
+    }
+
+    function renderBodyTrackers() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const data = getMonthData();
+
+      // Sleep
+      renderKeyButtons('sleepKey', SLEEP_KEYS, state.ui.activeSleepKey, 'activeSleepKey', 'renderBodyTrackers');
+      renderColorDayGrid('sleepGrid', days, data.sleep, SLEEP_KEYS, 'toggleSleepDay');
+      const sleepVals = Object.values(data.sleep).map(id => (SLEEP_KEYS.find(k => k.id === id) || {}).hours).filter(Boolean);
+      document.getElementById('sleepAvgBadge').textContent = `Avg: ${sleepVals.length ? (sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length).toFixed(1) : '—'} hrs`;
+      let sBars = '';
+      for (let d = 1; d <= days; d++) {
+        const k = SLEEP_KEYS.find(x => x.id === data.sleep[d]);
+        const pct = k ? Math.min(100, Math.round((k.hours / 10) * 100)) : 8;
+        sBars += `<div class="flex-1 flex flex-col items-center justify-end h-full"><div class="w-full rounded-t-md transition-all" style="height:${pct}%; background-color:${k ? k.color : 'var(--border-color)'};"></div><span class="text-[8px] text-muted mt-1">${d % 2 === 1 ? d : ''}</span></div>`;
+      }
+      document.getElementById('sleepBarChart').innerHTML = sBars;
+
+      // Water & Coffee
+      let wTotal = 0, wHtml = '';
+      for (let d = 1; d <= days; d++) {
+        const g = data.water[d] || 0; wTotal += g;
+        wHtml += `<button onclick="cycleWaterDay(${d})" class="relative h-12 rounded-xl border border-ink overflow-hidden flex flex-col items-center justify-center text-xs font-medium hover:scale-105 transition"><div class="absolute bottom-0 left-0 right-0" style="height:${Math.round((g / 8) * 100)}%; background:#b5d8eb; opacity:0.65;"></div><span class="relative z-10">${d}</span><span class="relative z-10 text-[9px] text-muted">${g > 0 ? g + '💧' : ''}</span></button>`;
+      }
+      document.getElementById('waterGrid').innerHTML = wHtml;
+      document.getElementById('waterTotalBadge').textContent = `${wTotal} glasses`;
+
+      let cTotal = 0, cHtml = '';
+      for (let d = 1; d <= days; d++) {
+        const c = data.coffee[d] || 0; cTotal += c;
+        cHtml += `<button onclick="cycleCoffeeDay(${d})" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs font-medium hover:scale-105 transition ${c > 0 ? 'bg-secondary' : ''}"><span>${d}</span><span class="text-[9px]">${c > 0 ? '☕'.repeat(Math.min(c, 3)) + (c > 3 ? '+' : '') : ''}</span></button>`;
+      }
+      document.getElementById('coffeeGrid').innerHTML = cHtml;
+      document.getElementById('coffeeTotalBadge').textContent = `${cTotal} cups`;
+
+      // Shower & Steps
+      renderKeyButtons('showerKey', SHOWER_KEYS, state.ui.activeShowerKey, 'activeShowerKey', 'renderBodyTrackers');
+      document.getElementById('showerWheel').innerHTML = buildRadialWheelSVG(days, data.shower, SHOWER_KEYS, 'toggleShowerDay', 'shower');
+      renderKeyButtons('stepsKey', STEPS_KEYS, state.ui.activeStepsKey, 'activeStepsKey', 'renderBodyTrackers');
+      renderColorDayGrid('stepsGrid', days, data.steps, STEPS_KEYS, 'toggleStepsDay');
+
+      // Period
+      renderKeyButtons('periodKey', PERIOD_KEYS, state.ui.activePeriodKey, 'activePeriodKey', 'renderBodyTrackers');
+      renderColorDayGrid('periodGrid', days, data.period, PERIOD_KEYS, 'togglePeriodDay');
+      document.getElementById('periodSelectedDayLabel').textContent = state.ui.selectedPeriodDay;
+      const syms = (data.periodSymptoms && data.periodSymptoms[state.ui.selectedPeriodDay]) || [];
+      document.getElementById('periodSymptomsRow').innerHTML = PERIOD_SYMPTOMS.map(s => `<button onclick="togglePeriodSymptom('${s}')" class="px-3.5 py-1.5 rounded-full text-xs border border-ink transition ${syms.includes(s) ? 'bg-primary text-white border-transparent' : 'hover:bg-secondary'}">${s}</button>`).join('');
+    }
+
+    function renderLifeTrackers() {
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const data = getMonthData();
+
+      // Screen Time
+      renderKeyButtons('screenTimeKey', SCREEN_KEYS, state.ui.activeScreenKey, 'activeScreenKey', 'renderLifeTrackers');
+      document.getElementById('screenTimeWheel').innerHTML = buildRadialWheelSVG(days, data.screenTime, SCREEN_KEYS, 'toggleScreenDay', 'phone');
+
+      // Weather
+      document.getElementById('weatherKey').innerHTML = WEATHER_KEYS.map(k => `<button onclick="state.ui.activeWeatherKey='${k.id}'; renderLifeTrackers();" class="px-3.5 py-1.5 rounded-full text-xs border border-ink transition ${state.ui.activeWeatherKey === k.id ? 'bg-primary text-white border-transparent' : 'hover:bg-secondary'}">${k.label}</button>`).join('');
+      let weHtml = '';
+      for (let d = 1; d <= days; d++) {
+        const icon = data.weather[d] ? (WEATHER_KEYS.find(k => k.id === data.weather[d])?.label.split(' ')[0] || '') : '';
+        weHtml += `<button onclick="toggleWeatherDay(${d})" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center hover:bg-secondary/50 transition"><span class="text-[9px] text-muted">${d}</span><span class="text-base leading-none">${icon}</span></button>`;
+      }
+      document.getElementById('weatherGrid').innerHTML = weHtml;
+
+      // Spending
+      renderKeyButtons('spendingKey', SPENDING_KEYS, state.ui.activeSpendingKey, 'activeSpendingKey', 'renderLifeTrackers');
+      renderColorDayGrid('spendingGrid', days, data.spending, SPENDING_KEYS, 'toggleSpendingDay');
+      const total = Object.values(data.spendingAmounts || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
+      const noSpend = Object.values(data.spending || {}).filter(v => v === 'no-spend').length;
+      document.getElementById('spendingTotalBadge').textContent = `€${total.toFixed(2)}`;
+      document.getElementById('noSpendCountBadge').textContent = `${noSpend} No-Spend Days`;
+
+      // Dreams
+      renderKeyButtons('dreamKey', DREAM_KEYS, state.ui.activeDreamKey, 'activeDreamKey', 'renderLifeTrackers');
+      renderColorDayGrid('dreamGrid', days, data.dreams, DREAM_KEYS, 'toggleDreamDay');
+      const notes = data.dreamNotes || {};
+      const keys = Object.keys(notes).sort((a, b) => Number(a) - Number(b));
+      document.getElementById('dreamNotesList').innerHTML = keys.length
+        ? keys.map(d => `<div class="p-3 rounded-xl bg-secondary/50 text-sm flex justify-between gap-3"><span><strong>Day ${d}:</strong> ${notes[d]}</span><button onclick="deleteDreamNote(${d})" class="text-muted hover:text-red-500">✕</button></div>`).join('')
+        : '<p class="text-xs text-muted italic">No dream journal entries yet this month.</p>';
+    }
+
+    function toggleSleepDay(d) { const o = getMonthData().sleep; o[d] = o[d] === state.ui.activeSleepKey ? null : state.ui.activeSleepKey; saveState(); renderBodyTrackers(); }
+    function cycleWaterDay(d) { const o = getMonthData().water; o[d] = ((o[d] || 0) + 1) % 9; saveState(); renderBodyTrackers(); }
+    function cycleCoffeeDay(d) { const o = getMonthData().coffee; o[d] = ((o[d] || 0) + 1) % 6; saveState(); renderBodyTrackers(); }
+    function toggleShowerDay(d) { const o = getMonthData().shower; o[d] = o[d] === state.ui.activeShowerKey ? null : state.ui.activeShowerKey; saveState(); renderBodyTrackers(); }
+    function toggleStepsDay(d) { const o = getMonthData().steps; o[d] = o[d] === state.ui.activeStepsKey ? null : state.ui.activeStepsKey; saveState(); renderBodyTrackers(); }
+    function togglePeriodDay(d) { state.ui.selectedPeriodDay = d; const o = getMonthData().period; o[d] = o[d] === state.ui.activePeriodKey ? null : state.ui.activePeriodKey; saveState(); renderBodyTrackers(); }
+    function togglePeriodSymptom(s) { const data = getMonthData(); if (!data.periodSymptoms) data.periodSymptoms = {}; const d = state.ui.selectedPeriodDay; const arr = data.periodSymptoms[d] || []; data.periodSymptoms[d] = arr.includes(s) ? arr.filter(x => x !== s) : [...arr, s]; saveState(); renderBodyTrackers(); }
+    function toggleScreenDay(d) { const o = getMonthData().screenTime; o[d] = o[d] === state.ui.activeScreenKey ? null : state.ui.activeScreenKey; saveState(); renderLifeTrackers(); }
+    function toggleWeatherDay(d) { const o = getMonthData().weather; o[d] = o[d] === state.ui.activeWeatherKey ? null : state.ui.activeWeatherKey; saveState(); renderLifeTrackers(); }
+    function toggleSpendingDay(d) { const o = getMonthData().spending; o[d] = o[d] === state.ui.activeSpendingKey ? null : state.ui.activeSpendingKey; saveState(); renderLifeTrackers(); }
+    function logExactSpending() {
+      const d = parseInt(document.getElementById('spendDayInput').value, 10);
+      const amt = parseFloat(document.getElementById('spendAmountInput').value);
+      if (isNaN(d) || isNaN(amt)) return;
+      const data = getMonthData();
+      if (!data.spendingAmounts) data.spendingAmounts = {};
+      data.spendingAmounts[d] = amt;
+      data.spending[d] = amt === 0 ? 'no-spend' : amt < 15 ? '<15' : amt <= 30 ? '15-30' : amt <= 50 ? '30-50' : '50+';
+      document.getElementById('spendAmountInput').value = '';
+      document.getElementById('spendNoteInput').value = '';
+      saveState(); renderLifeTrackers(); showToast(`Logged €${amt.toFixed(2)} for Day ${d}`);
+    }
+    function toggleDreamDay(d) { document.getElementById('dreamDayInput').value = d; const o = getMonthData().dreams; o[d] = o[d] === state.ui.activeDreamKey ? null : state.ui.activeDreamKey; saveState(); renderLifeTrackers(); }
+    function saveDreamNote() {
+      const d = parseInt(document.getElementById('dreamDayInput').value, 10);
+      const note = document.getElementById('dreamNoteInput').value.trim();
+      if (!note || isNaN(d)) return;
+      const data = getMonthData();
+      if (!data.dreamNotes) data.dreamNotes = {};
+      data.dreamNotes[d] = note;
+      document.getElementById('dreamNoteInput').value = '';
+      saveState(); renderLifeTrackers(); showToast('Dream note saved!');
+    }
+    function deleteDreamNote(d) { delete getMonthData().dreamNotes[d]; saveState(); renderLifeTrackers(); }
+
+    // =========================================
+    // PAGE 7: STUDY TRACKER
+    // =========================================
+    function renderStudyTracker() {
+      // Render Synced Exams & Syllabus Manager
+      const examsEl = document.getElementById('studyExamsList');
+      if (examsEl) {
+        const exams = [...(state.exams || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        examsEl.innerHTML = exams.length ? exams.map(ex => {
+          const topics = ex.topics || [];
+          const done = topics.filter(t => t.done).length;
+          const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
+          const diffDays = ex.date ? Math.ceil((new Date(ex.date + 'T00:00:00') - today) / 86400000) : null;
+          const badge = diffDays === null ? '' : diffDays > 0 ? `in ${diffDays} days` : diffDays === 0 ? 'Today!' : 'Completed';
+          return `
+            <div class="p-5 rounded-2xl border border-ink space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary font-medium">${ex.subject || 'Exam'}</span>
+                  <h4 class="font-heading text-xl font-semibold mt-1">${ex.name}</h4>
+                  <p class="text-xs text-muted">${ex.date} · <strong class="text-primary">${badge}</strong></p>
+                </div>
+                <button onclick="openExamModal('${ex.id}')" class="text-xs text-muted hover:text-ink border border-ink px-2.5 py-1 rounded-full">Edit</button>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-muted">
+                  <span>Progress</span>
+                  <span>${done}/${topics.length} topics (${pct}%)</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+                  <div class="h-full bg-primary transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                ${topics.map((t, i) => `
+                  <label class="flex items-center gap-2 text-xs cursor-pointer">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleExamTopic('${ex.id}', ${i})" class="rounded" />
+                    <span class="${t.done ? 'line-through text-muted' : ''}">${t.text}</span>
+                  </label>
+                `).join('') || '<p class="text-xs text-muted italic">No topics listed yet.</p>'}
+              </div>
+            </div>`;
+        }).join('') : `<p class="text-sm text-muted italic col-span-full">No exams scheduled yet. Click "+ Add Exam" or pick a date in your sidebar mini-calendar.</p>`;
+      }
+
+      const days = getDaysInMonth(state.ui.year, state.ui.month);
+      const sessions = getMonthData().studySessions || [];
+      document.getElementById('studySubjectsList').innerHTML = state.studySubjects.map(s => {
+        const hrs = sessions.filter(x => x.subjectId === s.id).reduce((a, b) => a + b.hours, 0);
+        return `<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-ink text-xs"><span class="w-3 h-3 rounded-full" style="background:${s.color}"></span><span class="font-medium">${s.name}</span><span class="text-muted">(${hrs.toFixed(1)}h)</span><button onclick="deleteStudySubject('${s.id}')" class="text-muted hover:text-red-500 ml-1">✕</button></div>`;
+      }).join('');
+      document.getElementById('studyLogSubject').innerHTML = state.studySubjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('studyTotalHoursBadge').textContent = `${sessions.reduce((a, b) => a + b.hours, 0).toFixed(1)} hrs this month`;
+
+      const dayTotals = {};
+      sessions.forEach(s => { dayTotals[s.day] = (dayTotals[s.day] || 0) + s.hours; });
+      const maxH = Math.max(4, ...Object.values(dayTotals));
+      let bars = '';
+      for (let d = 1; d <= days; d++) {
+        const h = dayTotals[d] || 0;
+        bars += `<div class="flex-1 flex flex-col items-center justify-end h-full"><div class="w-full rounded-t-md transition-all" style="height:${Math.round((h / maxH) * 100)}%; background:var(--accent-primary); opacity:${h > 0 ? 0.85 : 0.14};" title="Day ${d}: ${h}h"></div><span class="text-[8px] text-muted mt-1">${d % 2 === 1 ? d : ''}</span></div>`;
+      }
+      document.getElementById('studyChartBars').innerHTML = bars;
+
+      document.getElementById('studyTodoList').innerHTML = state.studyTodos.map(t => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-ink text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleStudyTodo('${t.id}')" class="rounded" /><span class="${t.done ? 'line-through text-muted' : ''}">${t.text}</span></label>
+          <button onclick="deleteStudyTodo('${t.id}')" class="text-muted hover:text-red-500">✕</button>
+        </div>`).join('');
+    }
+    function addStudySubject() { const name = document.getElementById('newSubjectName').value.trim(); if (!name) return; state.studySubjects.push({ id: 's-' + Date.now(), name, color: document.getElementById('newSubjectColor').value }); document.getElementById('newSubjectName').value = ''; saveState(); renderStudyTracker(); }
+    function deleteStudySubject(id) { state.studySubjects = state.studySubjects.filter(s => s.id !== id); saveState(); renderStudyTracker(); }
+    function logStudySession() { const subjectId = document.getElementById('studyLogSubject').value, day = parseInt(document.getElementById('studyLogDay').value, 10), hours = parseFloat(document.getElementById('studyLogHours').value); if (!subjectId || isNaN(day) || isNaN(hours)) return; const data = getMonthData(); if (!data.studySessions) data.studySessions = []; data.studySessions.push({ subjectId, day, hours }); saveState(); renderStudyTracker(); showToast(`Logged ${hours}h!`); }
+    function addStudyTodo() { const inp = document.getElementById('studyTodoInput'); if (!inp.value.trim()) return; state.studyTodos.unshift({ id: 't-' + Date.now(), text: inp.value.trim(), done: false }); inp.value = ''; saveState(); renderStudyTracker(); }
+    function toggleStudyTodo(id) { const t = state.studyTodos.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); renderStudyTracker(); } }
+    function deleteStudyTodo(id) { state.studyTodos = state.studyTodos.filter(x => x.id !== id); saveState(); renderStudyTracker(); }
+
+    // =========================================
+    // PAGE 8: BOOKSHELF & FULL-PAGE REVIEW SHEET
+    // =========================================
+    function renderBookshelf() {
+      const grid = document.getElementById('bookshelfGrid');
+      if (!state.books.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 paper-card rounded-3xl text-muted">Your bookshelf is empty. Click "+ Add Book" to start!</div>`;
+        return;
+      }
+      grid.innerHTML = state.books.map(b => {
+        const stars = [1,2,3,4,5].map(i => `<span class="${i <= b.rating ? 'text-amber-400' : 'text-gray-300'}">★</span>`).join('');
+        return `
+          <div onclick="openBookReviewPage('${b.id}')" class="paper-card rounded-3xl p-6 flex gap-5 cursor-pointer hover:-translate-y-1 transition-all">
+            <div class="w-28 h-40 rounded-2xl border border-ink bg-secondary/50 overflow-hidden flex-shrink-0 flex items-center justify-center text-center p-2">
+              ${b.cover ? `<img src="${b.cover}" class="w-full h-full object-cover" onerror="this.style.display='none'"/>` : `<span class="font-heading text-sm text-muted">${b.title}</span>`}
+            </div>
+            <div class="flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-secondary font-medium">${b.format || 'Physical'}</span>
+                  <div class="text-base">${stars}</div>
+                </div>
+                <h3 class="font-heading text-2xl font-semibold mt-2 leading-tight">${b.title || 'Untitled Book'}</h3>
+                <p class="text-xs text-muted mt-0.5">${b.author || 'Unknown Author'} · ${b.genre || 'Fiction'}</p>
+              </div>
+              <div class="text-xs text-muted flex items-center justify-between pt-3 border-t border-ink">
+                <span>${b.startDate || '—'} → ${b.endDate || 'Reading'}</span>
+                <span class="text-primary font-medium">Review Sheet →</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function createAndOpenBook() {
+      const b = { id: 'book-' + Date.now(), title: 'New Book', author: '', genre: '', format: 'Physical', startDate: new Date().toISOString().slice(0, 10), endDate: '', cover: '', rating: 0, recommend: true, subRatings: { tension: 0, content: 0, sadness: 0, romance: 0, funny: 0, ending: 0 }, favCharacter: '', summary: '', review: '', tropes: [], quotes: [], moodboard: ['', '', '', ''] };
+      state.books.unshift(b);
+      saveState();
+      openBookReviewPage(b.id);
+    }
+
+    function openBookReviewPage(id) {
+      activeBookId = id;
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      navigateTo('book-review');
+      document.getElementById('revTitle').value = b.title || '';
+      document.getElementById('revAuthor').value = b.author || '';
+      document.getElementById('revGenre').value = b.genre || '';
+      document.getElementById('revFormat').value = b.format || 'Physical';
+      document.getElementById('revStartDate').value = b.startDate || '';
+      document.getElementById('revEndDate').value = b.endDate || '';
+      document.getElementById('revFavChar').value = b.favCharacter || '';
+      document.getElementById('revSummary').value = b.summary || '';
+      document.getElementById('revReview').value = b.review || '';
+      document.getElementById('revCoverUrl').value = b.cover || '';
+      renderBookReviewDynamicParts(b);
+    }
+
+    function renderBookReviewDynamicParts(b) {
+      const img = document.getElementById('revCoverImg'), ph = document.getElementById('revCoverPlaceholder');
+      if (b.cover) { img.src = b.cover; img.classList.remove('hidden'); ph.classList.add('hidden'); }
+      else { img.classList.add('hidden'); ph.classList.remove('hidden'); }
+
+      document.getElementById('revOverallStars').innerHTML = [1,2,3,4,5].map(i => `<button onclick="updateBookField('rating', ${i})" class="${i <= b.rating ? 'text-amber-400' : 'text-gray-300'}">★</button>`).join('');
+      document.getElementById('revRecYes').className = `w-8 h-8 rounded-full border text-xs font-bold transition ${b.recommend === true ? 'bg-primary text-white border-transparent' : 'border-ink'}`;
+      document.getElementById('revRecNo').className = `w-8 h-8 rounded-full border text-xs font-bold transition ${b.recommend === false ? 'bg-red-400 text-white border-transparent' : 'border-ink'}`;
+
+      const cats = ['tension', 'content', 'sadness', 'romance', 'funny', 'ending'];
+      document.getElementById('revSubRatings').innerHTML = cats.map(c => {
+        const val = (b.subRatings && b.subRatings[c]) || 0;
+        return `<div class="flex items-center justify-between"><span class="capitalize text-muted">${c}</span><div class="flex gap-0.5 text-base">${[1,2,3,4,5].map(i => `<button onclick="updateBookSubRating('${c}', ${i})" class="${i <= val ? 'text-amber-400' : 'text-gray-300'}">★</button>`).join('')}</div></div>`;
+      }).join('');
+
+      document.getElementById('revTropesList').innerHTML = (b.tropes || []).map((t, i) => `<span class="px-3 py-1 rounded-full bg-secondary text-xs flex items-center gap-1.5">${t} <button onclick="removeBookTrope(${i})" class="text-muted hover:text-red-500">✕</button></span>`).join('');
+      document.getElementById('revQuotesList').innerHTML = (b.quotes || []).map((q, i) => `<div class="p-3 rounded-xl bg-secondary/50 text-xs italic flex justify-between gap-2"><span>“${q}”</span><button onclick="removeBookQuote(${i})" class="text-muted hover:text-red-500 not-italic">✕</button></div>`).join('');
+      document.getElementById('revMoodboardGrid').innerHTML = (b.moodboard || ['','','','']).map((url, i) => `
+        <div class="space-y-1.5">
+          <div class="aspect-square rounded-2xl border border-ink bg-secondary/30 overflow-hidden flex items-center justify-center">
+            ${url ? `<img src="${url}" class="w-full h-full object-cover" />` : `<span class="text-[11px] text-muted">Slot ${i + 1}</span>`}
+          </div>
+          <input type="text" value="${url}" placeholder="Image URL..." onchange="updateBookMoodboard(${i}, this.value)" class="w-full px-2.5 py-1 rounded-lg border border-ink bg-transparent text-[10px]" />
+        </div>`).join('');
+    }
+
+    function updateBookField(f, v) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; b[f] = v; saveState(); renderBookReviewDynamicParts(b); }
+    function updateBookSubRating(c, v) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; if (!b.subRatings) b.subRatings = {}; b.subRatings[c] = v; saveState(); renderBookReviewDynamicParts(b); }
+    function handleBookCoverUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('revCoverUrl').value = r.result; updateBookField('cover', r.result); }; r.readAsDataURL(f); }
+    function addBookTrope() { const inp = document.getElementById('newTropeInput'), b = state.books.find(x => x.id === activeBookId); if (!b || !inp.value.trim()) return; b.tropes = [...(b.tropes || []), inp.value.trim()]; inp.value = ''; saveState(); renderBookReviewDynamicParts(b); }
+    function removeBookTrope(i) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; b.tropes.splice(i, 1); saveState(); renderBookReviewDynamicParts(b); }
+    function addBookQuote() { const inp = document.getElementById('newQuoteInput'), b = state.books.find(x => x.id === activeBookId); if (!b || !inp.value.trim()) return; b.quotes = [...(b.quotes || []), inp.value.trim()]; inp.value = ''; saveState(); renderBookReviewDynamicParts(b); }
+    function removeBookQuote(i) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; b.quotes.splice(i, 1); saveState(); renderBookReviewDynamicParts(b); }
+    function updateBookMoodboard(i, v) { const b = state.books.find(x => x.id === activeBookId); if (!b) return; if (!b.moodboard) b.moodboard = ['','','','']; b.moodboard[i] = v.trim(); saveState(); renderBookReviewDynamicParts(b); }
+    function deleteCurrentBook() { askConfirm('Delete Book?', 'Remove this book from your bookshelf?', () => { state.books = state.books.filter(x => x.id !== activeBookId); saveState(); navigateTo('bookshelf'); showToast('Book deleted.'); }); }
+
+    // =========================================
+    // INIT
+    // =========================================
+    function initUI() {
+      applyBrandUI();
+      renderPresetButtons();
+      applyTheme();
+      renderMonthPickers();
+      renderMiniCalendar();
+      navigateTo(state.ui.page || 'blog-feed', false);
+    }
+
+    window.addEventListener('DOMContentLoaded', initUI);
+  </script>
+</body>
+</html>
