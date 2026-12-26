@@ -1528,6 +1528,13 @@
       return arr.map(v => typeof v === 'string' ? { name: v, color: '#e9dff7' } : v).filter(v => v && v.name);
     }
 
+    function migrateLegacyHabits(habits) {
+      if (!Array.isArray(habits) || !habits.length) return structuredClone(DEFAULT_STATE.habits);
+      const oldDefaults = ['Morning Walk', 'Drink 2L Water', 'Read 20 Mins', 'Creative Journaling'];
+      const isOldDefaults = habits.length === oldDefaults.length && habits.every((h, i) => h && h.name === oldDefaults[i]);
+      return isOldDefaults ? structuredClone(DEFAULT_STATE.habits) : habits;
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yasmina_bujo_v1');
@@ -1545,6 +1552,7 @@
           monthThemes: parsed.monthThemes || {}
         };
         merged.customVibes = normalizeCustomVibes(merged.customVibes);
+        merged.habits = migrateLegacyHabits(merged.habits);
         if (merged.ui.year < 2027) merged.ui.year = 2027;
         if ((merged.ui.calYear || 2027) < 2027) merged.ui.calYear = 2027;
         return merged;
@@ -1558,6 +1566,8 @@
     let confirmCallback = null;
 
     window.hydrateFromCloud = function(remote) {
+      const oldDefaults = ['Morning Walk', 'Drink 2L Water', 'Read 20 Mins', 'Creative Journaling'];
+      const hadLegacyHabits = Array.isArray(remote.habits) && remote.habits.length === oldDefaults.length && remote.habits.every((h, i) => h && h.name === oldDefaults[i]);
       state = {
         ...structuredClone(DEFAULT_STATE),
         ...remote,
@@ -1570,9 +1580,11 @@
         monthThemes: remote.monthThemes || {}
       };
       state.customVibes = normalizeCustomVibes(state.customVibes);
+      state.habits = migrateLegacyHabits(state.habits);
       if (state.ui.year < 2027) state.ui.year = 2027;
       if ((state.ui.calYear || 2027) < 2027) state.ui.calYear = 2027;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (hadLegacyHabits && window.saveToCloud) window.saveToCloud(state);
       initUI();
     };
 
