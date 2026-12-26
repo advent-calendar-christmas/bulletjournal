@@ -1459,36 +1459,13 @@
         vetAppts: []
       },
       studySubjects: [
-        { id: 's1', name: 'Computer Science', color: '#8b68c4' },
-        { id: 's2', name: 'Mathematics', color: '#2b7bb9' },
-        { id: 's3', name: 'Literature', color: '#c95f7a' }
+        { id: 's1', name: 'MC1', color: '#8b68c4' },
+        { id: 's2', name: 'AlgoProg1', color: '#2b7bb9' },
+        { id: 's3', name: 'CBI', color: '#c95f7a' }
       ],
       studyTodos: [
-        { id: 't1', text: 'Summarize chapter 4 notes', done: false },
-        { id: 't2', text: 'Complete weekly practice sheet', done: true }
       ],
       exams: [
-        {
-          id: 'ex-1',
-          name: 'Algorithms Midterm',
-          subject: 'Computer Science',
-          date: '2027-01-18',
-          topics: [
-            { text: 'Sorting & Divide-and-Conquer', done: true },
-            { text: 'Graph Traversal (BFS/DFS)', done: false },
-            { text: 'Dynamic Programming Practice', done: false }
-          ]
-        },
-        {
-          id: 'ex-2',
-          name: 'Linear Algebra Quiz',
-          subject: 'Mathematics',
-          date: '2027-01-25',
-          topics: [
-            { text: 'Eigenvalues & Eigenvectors', done: false },
-            { text: 'Orthogonality Exercises', done: false }
-          ]
-        }
       ],
       bujoData: {
         '2027-01': {
@@ -1512,8 +1489,8 @@
           pumpkyDaily: {},
           period: {},
           periodSymptoms: {},
-          dreams: { 1: 'peaceful', 2: 'vivid' },
-          dreamNotes: { 2: 'Dreamt of a sunlit library overlooking the ocean.' },
+          dreams: {},
+          dreamNotes: {},
           studySessions: [{ subjectId: 's1', day: 1, hours: 2.5 }, { subjectId: 's2', day: 2, hours: 1.5 }, { subjectId: 's3', day: 3, hours: 2 }]
         }
       },
@@ -2776,11 +2753,12 @@
       { id: 'snowy', label: '❄️ Snowy' }
     ];
     const GO_TO_DRINKS = [
-      { id: '☕ Iced Coffee', icon: '☕' },
+      { id: '☕ Nescafe', icon: '☕' },
       { id: '🍵 Matcha', icon: '🍵' },
-      { id: '🥛 Latte', icon: '🥛' },
-      { id: '🫖 Tea', icon: '🫖' },
-      { id: '⚡ Espresso', icon: '⚡' }
+      { id: '🥛 Iced Caramel Coffee', icon: '🥛' },
+      { id: '🫖 Hot Chocolate', icon: '🫖' },
+      { id: '⚡ Cappuccino', icon: '⚡' },
+      { id: '🧋 Ordered', icon: '🧋' }
     ];
     const PERIOD_KEYS = [
       { id: 'spotting', label: 'Spotting', color: '#f7dce4' }, { id: 'light', label: 'Light', color: '#f2b5c4' },
