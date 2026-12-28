@@ -923,7 +923,6 @@
             <div class="lg:col-span-8 paper-card rounded-3xl p-6 sm:p-10 flex flex-col items-center">
               <div class="w-full flex items-center justify-between mb-4">
                 <span id="moodShapeBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-medium"></span>
-                <button onclick="clearCurrentMonthMoods()" class="text-xs text-muted hover:text-ink border border-ink px-3.5 py-1.5 rounded-full transition">Reset Month</button>
               </div>
               <div id="moodSvgContainer" class="w-full max-w-[580px] aspect-square flex items-center justify-center"></div>
             </div>
@@ -1662,6 +1661,10 @@
               <div class="pt-3">
                 <p class="text-xs text-muted mb-3">Daily Study Hours Distribution</p>
                 <div id="studyChartBars" class="h-44 flex items-end gap-1.5 border-b border-ink pb-1"></div>
+              </div>
+              <div class="pt-3 border-t border-ink space-y-2">
+                <p class="text-xs text-muted">Logged Sessions</p>
+                <div id="studySessionsList" class="space-y-1.5 max-h-[200px] overflow-y-auto"></div>
               </div>
             </div>
 
@@ -2411,7 +2414,7 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
           periodSymptoms: {},
           dreams: { 1: 'peaceful', 2: 'vivid' },
           dreamNotes: { 2: 'Dreamt of a sunlit library overlooking the ocean.' },
-          studySessions: [{ subjectId: 's1', day: 1, hours: 2.5 }, { subjectId: 's2', day: 2, hours: 1.5 }, { subjectId: 's3', day: 3, hours: 2 }]
+          studySessions: []
         }
       },
       visionBoard: {
@@ -3781,8 +3784,7 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
     }
     function toggleMoodDay(day) {
       const data = getMonthData();
-      if (data.moods[day] === state.ui.activeMoodId) delete data.moods[day];
-      else data.moods[day] = state.ui.activeMoodId;
+      data.moods[day] = state.ui.activeMoodId;
       saveState();
       renderMoodTracker();
     }
@@ -4070,7 +4072,7 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
     function toggleHabitDay(id, d) {
       const data = getMonthData();
       if (!data.habits[id]) data.habits[id] = {};
-      data.habits[id][d] = !data.habits[id][d];
+      data.habits[id][d] = true;
       saveState(); renderHabitsTracker();
     }
     function addNewHabit() {
@@ -4285,19 +4287,16 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
         : '<p class="text-xs text-muted italic">No dream journal entries yet this month.</p>';
     }
 
-    function toggleSleepDay(d) { const o = getMonthData().sleep; o[d] = o[d] === state.ui.activeSleepKey ? null : state.ui.activeSleepKey; saveState(); renderBodyTrackers(); }
-    function cycleWaterDay(d) { const o = getMonthData().water; o[d] = ((o[d] || 0) + 1) % 9; saveState(); renderBodyTrackers(); }
-    function cycleCoffeeDay(d) { const o = getMonthData().coffee; o[d] = ((o[d] || 0) + 1) % 6; saveState(); renderBodyTrackers(); }
-    function toggleShowerDay(d) { const o = getMonthData().shower; o[d] = o[d] === state.ui.activeShowerKey ? null : state.ui.activeShowerKey; saveState(); renderBodyTrackers(); }
-    function toggleStepsDay(d) { const o = getMonthData().steps; o[d] = o[d] === state.ui.activeStepsKey ? null : state.ui.activeStepsKey; saveState(); renderBodyTrackers(); }
-    function togglePeriodDay(d) { state.ui.selectedPeriodDay = d; const o = getMonthData().period; o[d] = o[d] === state.ui.activePeriodKey ? null : state.ui.activePeriodKey; saveState(); renderBodyTrackers(); }
-    function togglePeriodSymptom(s) { const data = getMonthData(); if (!data.periodSymptoms) data.periodSymptoms = {}; const d = state.ui.selectedPeriodDay; const arr = data.periodSymptoms[d] || []; data.periodSymptoms[d] = arr.includes(s) ? arr.filter(x => x !== s) : [...arr, s]; saveState(); renderBodyTrackers(); }
-    function toggleScreenDay(d) { const o = getMonthData().screenTime; o[d] = o[d] === state.ui.activeScreenKey ? null : state.ui.activeScreenKey; saveState(); renderLifeTrackers(); }
-    function toggleWeatherDay(d) { const o = getMonthData().weather; o[d] = o[d] === state.ui.activeWeatherKey ? null : state.ui.activeWeatherKey; saveState(); renderLifeTrackers(); }
+    function toggleSleepDay(d) { const o = getMonthData().sleep; o[d] = state.ui.activeSleepKey; saveState(); renderBodyTrackers(); }
+    function toggleShowerDay(d) { const o = getMonthData().shower; o[d] = state.ui.activeShowerKey; saveState(); renderBodyTrackers(); }
+    function toggleStepsDay(d) { const o = getMonthData().steps; o[d] = state.ui.activeStepsKey; saveState(); renderBodyTrackers(); }
+    function togglePeriodDay(d) { state.ui.selectedPeriodDay = d; const o = getMonthData().period; o[d] = state.ui.activePeriodKey; saveState(); renderBodyTrackers(); }
+    function toggleScreenDay(d) { const o = getMonthData().screenTime; o[d] = state.ui.activeScreenKey; saveState(); renderLifeTrackers(); }
+    function toggleWeatherDay(d) { const o = getMonthData().weather; o[d] = state.ui.activeWeatherKey; saveState(); renderLifeTrackers(); }
     function toggleDreamDay(d) {
       const data = getMonthData();
       state.ui.selectedDreamDay = d;
-      data.dreams[d] = data.dreams[d] === state.ui.activeDreamKey ? null : state.ui.activeDreamKey;
+      data.dreams[d] = state.ui.activeDreamKey;
       saveState();
       renderLifeTrackers();
     }
@@ -4744,7 +4743,7 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
     function toggleBoyfriendDay(d) {
       const data = getMonthData();
       const activeKey = state.ui.activeBfKey || 'saw';
-      data.boyfriend[d] = data.boyfriend[d] === activeKey ? null : activeKey;
+      data.boyfriend[d] = activeKey;
       state.ui.selectedBfDay = d;
       saveState();
       renderBoyfriendPage();
@@ -5215,6 +5214,26 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
         bars += `<div class="flex-1 flex flex-col items-center justify-end h-full"><div class="w-full rounded-t-md transition-all" style="height:${Math.round((h / maxH) * 100)}%; background:var(--accent-primary); opacity:${h > 0 ? 0.85 : 0.14};" title="Day ${d}: ${h}h"></div><span class="text-[8px] text-muted mt-1">${d % 2 === 1 ? d : ''}</span></div>`;
       }
       document.getElementById('studyChartBars').innerHTML = bars;
+      const sessionsListEl = document.getElementById('studySessionsList');
+      if (sessionsListEl) {
+        sessionsListEl.innerHTML = sessions.length
+          ? sessions
+              .map((s, idx) => ({ s, idx }))
+              .sort((a, b) => a.s.day - b.s.day)
+              .map(({ s, idx }) => {
+                const subj = state.studySubjects.find(x => x.id === s.subjectId);
+                return `
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-secondary/40 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${subj ? subj.color : '#9ca3af'}"></span>
+                      <span><strong>Day ${s.day}</strong> · ${subj ? subj.name : 'Old / Deleted subject'}</span>
+                      <span class="text-muted">(${s.hours}h)</span>
+                    </div>
+                    <button onclick="deleteStudySession(${idx})" class="text-muted hover:text-red-500 px-1" title="Remove session">✕</button>
+                  </div>`;
+              }).join('')
+          : '<p class="text-xs text-muted italic">No study hours logged yet this month.</p>';
+      }
 
       document.getElementById('studyTodoList').innerHTML = state.studyTodos.map(t => `
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-ink text-xs">
@@ -5235,6 +5254,14 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
       data.studySessions.push({ subjectId, day, hours });
       state.ui.selectedStudyDay = getNextUnloggedDay(days, d => data.studySessions.some(s => s.day === d));
       saveState(); renderStudyTracker(); showToast(`Logged ${hours}h for Day ${day}!`);
+    }
+    function deleteStudySession(idx) {
+      const data = getMonthData();
+      if (!Array.isArray(data.studySessions)) return;
+      data.studySessions.splice(idx, 1);
+      saveState();
+      renderStudyTracker();
+      showToast('Study session removed.');
     }
     function addStudyTodo() { const inp = document.getElementById('studyTodoInput'); if (!inp.value.trim()) return; state.studyTodos.unshift({ id: 't-' + Date.now(), text: inp.value.trim(), done: false }); inp.value = ''; saveState(); renderStudyTracker(); }
     function toggleStudyTodo(id) { const t = state.studyTodos.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); renderStudyTracker(); } }
