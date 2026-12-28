@@ -1459,51 +1459,51 @@
                 <div class="icad-pill-bar">DÉTENTEUR</div>
 
                 <!-- Détenteur Fields (can be blurred with the Hide button) -->
-                <div id="pumpkyOwnerFields" class="space-y-2.5 text-xs transition-all">
+                <div id="pumpkyOwnerFields" class="space-y-2.5 text-xs transition-all select-none">
                   <div class="grid grid-cols-12 gap-2">
                     <div class="col-span-4">
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Civilité</label>
-                      <input type="text" id="pumpkyOwnerTitle" placeholder="Madame" oninput="updatePumpkyIdCard('ownerTitle', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Civilité</span>
+                      <p class="border-b border-ink py-0.5 font-semibold">Madame</p>
                     </div>
                     <div class="col-span-8">
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Prénom</label>
-                      <input type="text" id="pumpkyOwnerFirst" placeholder="Prénom" oninput="updatePumpkyIdCard('ownerFirst', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Prénom</span>
+                      <p class="border-b border-ink py-0.5 font-semibold">Yasmina</p>
                     </div>
                   </div>
-
+                
                   <div>
-                    <label class="block text-[9px] uppercase tracking-wider text-muted">Nom</label>
-                    <input type="text" id="pumpkyOwnerLast" placeholder="Nom de famille" oninput="updatePumpkyIdCard('ownerLast', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    <span class="block text-[9px] uppercase tracking-wider text-muted">Nom</span>
+                    <p class="border-b border-ink py-0.5 font-semibold">Your Last Name</p>
                   </div>
-
+                
                   <div>
-                    <label class="block text-[9px] uppercase tracking-wider text-muted">Adresse</label>
-                    <input type="text" id="pumpkyOwnerAddress" placeholder="Rue, numéro..." oninput="updatePumpkyIdCard('ownerAddress', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    <span class="block text-[9px] uppercase tracking-wider text-muted">Adresse</span>
+                    <p class="border-b border-ink py-0.5 font-semibold">Your Address</p>
                   </div>
-
+                
                   <div class="grid grid-cols-12 gap-2">
                     <div class="col-span-5">
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Ville</label>
-                      <input type="text" id="pumpkyOwnerCity" placeholder="Ville" oninput="updatePumpkyIdCard('ownerCity', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Ville</span>
+                      <p class="border-b border-ink py-0.5 font-semibold">Your City</p>
                     </div>
                     <div class="col-span-3">
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Code Postal</label>
-                      <input type="text" id="pumpkyOwnerZip" placeholder="00000" oninput="updatePumpkyIdCard('ownerZip', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-mono font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Code Postal</span>
+                      <p class="border-b border-ink py-0.5 font-mono font-semibold">00000</p>
                     </div>
                     <div class="col-span-4">
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Pays</label>
-                      <input type="text" id="pumpkyOwnerCountry" placeholder="France" oninput="updatePumpkyIdCard('ownerCountry', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Pays</span>
+                      <p class="border-b border-ink py-0.5 font-semibold">France</p>
                     </div>
                   </div>
-
+                
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Téléphone</label>
-                      <input type="tel" id="pumpkyOwnerPhone" placeholder="+33 6 ..." oninput="updatePumpkyIdCard('ownerPhone', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-mono font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Téléphone</span>
+                      <p class="border-b border-ink py-0.5 font-mono font-semibold">+33 ...</p>
                     </div>
                     <div>
-                      <label class="block text-[9px] uppercase tracking-wider text-muted">Courriel</label>
-                      <input type="email" id="pumpkyOwnerEmail" placeholder="email@exemple.com" oninput="updatePumpkyIdCard('ownerEmail', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                      <span class="block text-[9px] uppercase tracking-wider text-muted">Courriel</span>
+                      <p class="border-b border-ink py-0.5 font-semibold">your@email.com</p>
                     </div>
                   </div>
                 </div>
@@ -1656,6 +1656,7 @@
               </div>
             </div>
           </div>
+
 
           <!-- Daily Pumpky Tracker -->
           <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-6">
