@@ -135,6 +135,76 @@
     .editor-area ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
     .editor-area img { max-width: 100%; border-radius: 12px; margin: 1rem 0; }
 
+    /* Open-Passport / Foldable I-CAD Booklet */
+    .icad-passport {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-bg);
+      border: 2.5px solid color-mix(in srgb, var(--accent-primary) 45%, #8ec3cf);
+      border-radius: 26px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.07);
+      overflow: hidden;
+    }
+    @media (max-width: 820px) {
+      .icad-passport {
+        grid-template-columns: 1fr;
+      }
+      .icad-fold-spine, .icad-notch-top, .icad-notch-bottom {
+        display: none;
+      }
+    }
+    .icad-fold-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.04) 44%,
+        rgba(0, 0, 0, 0.11) 50%,
+        rgba(0, 0, 0, 0.03) 56%,
+        transparent 100%
+      );
+      z-index: 5;
+    }
+    .icad-notch-top, .icad-notch-bottom {
+      position: absolute;
+      left: 50%;
+      width: 22px;
+      height: 14px;
+      transform: translateX(-50%);
+      background: var(--bg-color);
+      border: 2.5px solid color-mix(in srgb, var(--accent-primary) 45%, #8ec3cf);
+      z-index: 6;
+      pointer-events: none;
+    }
+    .icad-notch-top {
+      top: -3px;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+    }
+    .icad-notch-bottom {
+      bottom: -3px;
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+    }
+    .icad-pill-bar {
+      background: color-mix(in srgb, var(--accent-secondary) 75%, #9ecbd6);
+      color: var(--text-color);
+      border-radius: 10px;
+      padding: 5px 14px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -1250,6 +1320,56 @@
             </div>
           </div>
 
+          <!-- Two-Column: Monthly Subscriptions + Pumpky Budget -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Monthly Subscriptions -->
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-heading text-2xl font-semibold">🔄 Monthly Subscriptions</h3>
+                  <p class="text-xs text-muted">Recurring every month (Spotify, iCloud, gym, phone...).</p>
+                </div>
+                <span id="finSubsTotalBadge" class="px-3.5 py-1 rounded-full bg-secondary text-xs font-semibold flex-shrink-0">€0.00 / mo</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                <input type="text" id="finSubNameInput" placeholder="Name (e.g., Spotify)" class="col-span-2 sm:col-span-5 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                <input type="number" id="finSubAmtInput" min="0" step="0.01" placeholder="€/mo" class="sm:col-span-3 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                <input type="text" id="finSubDayInput" placeholder="Day (e.g., 5th)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                <button onclick="addSubscriptionItem()" class="col-span-2 sm:col-span-2 bg-primary px-3 py-2 rounded-full text-xs font-medium">Add</button>
+              </div>
+              <div id="finSubsList" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
+            </div>
+
+            <!-- Pumpky Budget -->
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-heading text-2xl font-semibold">🐾 Pumpky Spending</h3>
+                  <p class="text-xs text-muted">Vaccines, castration, food, litter &amp; pâté.</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <span id="finPumpkyMonthBadge" class="px-3 py-1 rounded-full bg-secondary text-xs font-semibold block">€0.00 this mo</span>
+                  <span id="finPumpkyAllBadge" class="text-[10px] text-muted block mt-1">All-time: €0.00</span>
+                </div>
+              </div>
+              <div id="finPumpkyCatTotals" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                <select id="finPumpkyCatInput" class="col-span-2 sm:col-span-4 px-2.5 py-2 rounded-xl border border-ink bg-transparent text-xs cursor-pointer">
+                  <option value="Vaccines">💉 Vaccines</option>
+                  <option value="Castration">✂️ Castration</option>
+                  <option value="Food">🥣 Food (Kibble)</option>
+                  <option value="Litter">🧹 Litter</option>
+                  <option value="Pâté">🥫 Pâté</option>
+                  <option value="Other">🐾 Other</option>
+                </select>
+                <input type="number" id="finPumpkyAmtInput" min="0" step="0.5" placeholder="€" class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                <input type="text" id="finPumpkyNoteInput" placeholder="Note (optional)" onkeydown="if(event.key==='Enter') addPumpkyExpense()" class="sm:col-span-4 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                <button onclick="addPumpkyExpense()" class="col-span-2 sm:col-span-2 bg-primary px-3 py-2 rounded-full text-xs font-medium">Add</button>
+              </div>
+              <div id="finPumpkyList" class="space-y-2 max-h-[240px] overflow-y-auto"></div>
+            </div>
+          </div>
+          
           <!-- Clear Daily Spending Calendar & Expense Log -->
           <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1308,53 +1428,230 @@
       </div>
           </div>
 
-          <!-- Top Grid: Vet Appointments + Health Milestones -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <!-- Vet Appointments -->
-            <div class="lg:col-span-7 paper-card rounded-3xl p-6 sm:p-8 space-y-5">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="font-heading text-2xl font-semibold">🩺 Veterinary Appointments</h3>
-                  <p class="text-xs text-muted">Upcoming visits automatically show in your sidebar notification square.</p>
+          <!-- OPEN-PASSPORT / FOLDABLE I-CAD CARTE D'IDENTIFICATION -->
+          <div class="space-y-2.5">
+            <!-- Top Label + Downward Arrow (like the real card) -->
+            <div class="flex flex-col items-center justify-center select-none">
+              <span class="text-[11px] font-bold tracking-[0.2em] uppercase text-primary">DESTINÉE AU DÉTENTEUR</span>
+              <span class="text-xs leading-none text-primary mt-0.5">▼</span>
+            </div>
+
+            <!-- Two-Page Passport Card -->
+            <div class="icad-passport">
+              <div class="icad-notch-top"></div>
+              <div class="icad-fold-spine"></div>
+              <div class="icad-notch-bottom"></div>
+
+              <!-- LEFT PAGE: DÉTENTEUR -->
+              <div class="p-6 sm:p-7 space-y-4 border-b lg:border-b-0 border-ink relative">
+                <!-- Header -->
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-full bg-primary text-white text-[11px] font-bold tracking-wider">i-cad</span>
+                    <div>
+                      <h3 class="font-heading text-lg sm:text-xl font-bold leading-tight text-primary tracking-tight">CARTE D'IDENTIFICATION</h3>
+                      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">De votre animal</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="togglePumpkyOwnerPrivacy()" id="pumpkyPrivacyBtn" class="px-2.5 py-1 rounded-full border border-ink text-[10px] text-muted hover:bg-secondary transition" title="Hide or show personal details">👁️ Hide</button>
                 </div>
+
+                <div class="icad-pill-bar">DÉTENTEUR</div>
+
+                <!-- Détenteur Fields (can be blurred with the Hide button) -->
+                <div id="pumpkyOwnerFields" class="space-y-2.5 text-xs transition-all">
+                  <div class="grid grid-cols-12 gap-2">
+                    <div class="col-span-4">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Civilité</label>
+                      <input type="text" id="pumpkyOwnerTitle" placeholder="Madame" oninput="updatePumpkyIdCard('ownerTitle', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                    <div class="col-span-8">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Prénom</label>
+                      <input type="text" id="pumpkyOwnerFirst" placeholder="Prénom" oninput="updatePumpkyIdCard('ownerFirst', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[9px] uppercase tracking-wider text-muted">Nom</label>
+                    <input type="text" id="pumpkyOwnerLast" placeholder="Nom de famille" oninput="updatePumpkyIdCard('ownerLast', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-[9px] uppercase tracking-wider text-muted">Adresse</label>
+                    <input type="text" id="pumpkyOwnerAddress" placeholder="Rue, numéro..." oninput="updatePumpkyIdCard('ownerAddress', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                  </div>
+
+                  <div class="grid grid-cols-12 gap-2">
+                    <div class="col-span-5">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Ville</label>
+                      <input type="text" id="pumpkyOwnerCity" placeholder="Ville" oninput="updatePumpkyIdCard('ownerCity', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                    <div class="col-span-3">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Code Postal</label>
+                      <input type="text" id="pumpkyOwnerZip" placeholder="00000" oninput="updatePumpkyIdCard('ownerZip', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-mono font-semibold focus:outline-none">
+                    </div>
+                    <div class="col-span-4">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Pays</label>
+                      <input type="text" id="pumpkyOwnerCountry" placeholder="France" oninput="updatePumpkyIdCard('ownerCountry', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Téléphone</label>
+                      <input type="tel" id="pumpkyOwnerPhone" placeholder="+33 6 ..." oninput="updatePumpkyIdCard('ownerPhone', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-mono font-semibold focus:outline-none">
+                    </div>
+                    <div>
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Courriel</label>
+                      <input type="email" id="pumpkyOwnerEmail" placeholder="email@exemple.com" oninput="updatePumpkyIdCard('ownerEmail', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT PAGE: CHAT (PUMPKIN) -->
+              <div class="p-6 sm:p-7 space-y-4">
+                <!-- Top: Photo Box + CHAT Bar & Microchip -->
+                <div class="grid grid-cols-12 gap-4 items-start">
+                  <!-- Passport Photo Frame -->
+                  <label class="col-span-4 aspect-[4/5] rounded-2xl border-2 border-ink bg-secondary/35 overflow-hidden flex flex-col items-center justify-center cursor-pointer hover:opacity-90 transition shadow-xs" title="Click to add Pumpkin's passport photo">
+                    <img id="pumpkyIdPhoto" src="" alt="Pumpkin" class="hidden w-full h-full object-cover">
+                    <div id="pumpkyIdPhotoPlaceholder" class="text-center px-1.5">
+                      <span class="text-3xl block leading-none">🐱</span>
+                      <span class="text-[9px] text-muted block mt-1">+ photo</span>
+                    </div>
+                    <input type="file" accept="image/*" onchange="handlePumpkyPhotoUpload(event)" class="hidden">
+                  </label>
+
+                  <!-- CHAT Banner + Insert Info -->
+                  <div class="col-span-8 space-y-2.5 text-xs">
+                    <div class="icad-pill-bar">🐾 CHAT</div>
+                    <div class="grid grid-cols-12 gap-2">
+                      <div class="col-span-7">
+                        <label class="block text-[9px] uppercase tracking-wider text-muted">Insert (Puce)</label>
+                        <input type="text" id="pumpkyIdChip" placeholder="250268..." oninput="updatePumpkyIdCard('chip', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-mono text-[11px] font-bold text-primary focus:outline-none">
+                      </div>
+                      <div class="col-span-5">
+                        <label class="block text-[9px] uppercase tracking-wider text-muted">Date</label>
+                        <input type="date" id="pumpkyIdInsertDate" onchange="updatePumpkyIdCard('insertDate', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 text-[11px] font-semibold focus:outline-none">
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Emplacement</label>
+                      <input type="text" id="pumpkyIdLocation" placeholder="Gouttière jugulaire gauche" oninput="updatePumpkyIdCard('location', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cat Official Details -->
+                <div class="space-y-2.5 text-xs pt-1">
+                  <div class="grid grid-cols-12 gap-2">
+                    <div class="col-span-5">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Nom d'usage</label>
+                      <input type="text" id="pumpkyIdName" placeholder="Pumpkin" oninput="updatePumpkyIdCard('name', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-heading text-lg font-bold leading-none focus:outline-none">
+                    </div>
+                    <div class="col-span-4">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Date de naissance</label>
+                      <input type="date" id="pumpkyIdDob" onchange="updatePumpkyIdCard('dob', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 text-[11px] font-semibold focus:outline-none">
+                    </div>
+                    <div class="col-span-3">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Pays</label>
+                      <input type="text" id="pumpkyIdCountry" placeholder="France" oninput="updatePumpkyIdCard('country', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Sexe</label>
+                      <select id="pumpkyIdSex" onchange="updatePumpkyIdCard('sex', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none cursor-pointer">
+                        <option value="Mâle">Mâle</option>
+                        <option value="Femelle">Femelle</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Stérilisé</label>
+                      <select id="pumpkyIdSterilized" onchange="updatePumpkyIdCard('sterilized', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none cursor-pointer">
+                        <option value="Non">Non</option>
+                        <option value="Oui">Oui ✓</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Livre Origines</label>
+                      <select id="pumpkyIdLof" onchange="updatePumpkyIdCard('lof', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none cursor-pointer">
+                        <option value="Non">Non</option>
+                        <option value="Oui">Oui</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-12 gap-2">
+                    <div class="col-span-5">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Race / Apparence</label>
+                      <input type="text" id="pumpkyIdBreed" placeholder="European Shorthair" oninput="updatePumpkyIdCard('breed', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                    <div class="col-span-3">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Poil</label>
+                      <input type="text" id="pumpkyIdFur" placeholder="Court" oninput="updatePumpkyIdCard('fur', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                    <div class="col-span-4">
+                      <label class="block text-[9px] uppercase tracking-wider text-muted">Robe</label>
+                      <input type="text" id="pumpkyIdCoat" placeholder="Blanc et roux" oninput="updatePumpkyIdCard('coat', this.value)" class="w-full bg-transparent border-b border-ink py-0.5 font-semibold focus:outline-none">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Second Row: Veterinary Appointments + Coordonnées du Vétérinaire -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Vet Appointments -->
+            <div class="lg:col-span-6 paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <div>
+                <h3 class="font-heading text-2xl font-semibold">🩺 Veterinary Appointments</h3>
+                <p class="text-xs text-muted">Upcoming visits automatically show in your sidebar notification square.</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                 <input type="date" id="vetDateInput" min="2027-01-01" class="sm:col-span-4 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
-                <input type="text" id="vetReasonInput" placeholder="Reason (e.g., Booster shots, checkup)" class="sm:col-span-5 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                <input type="text" id="vetReasonInput" placeholder="Reason (e.g., 2nd shot primovaccine)" class="sm:col-span-5 px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
                 <button onclick="addPumpkyVetAppt()" class="sm:col-span-3 bg-primary px-4 py-2 rounded-full text-xs font-medium">+ Add Visit</button>
               </div>
               <div id="pumpkyVetList" class="space-y-2.5"></div>
             </div>
 
-            <!-- Cat Health Milestones -->
-            <div class="lg:col-span-5 paper-card rounded-3xl p-6 sm:p-8 space-y-4">
-              <h3 class="font-heading text-2xl font-semibold">🩺 Health &amp; Milestones</h3>
-              <div class="space-y-3 text-xs">
-                <label class="flex items-center justify-between p-3 rounded-2xl border border-ink cursor-pointer">
-                  <span class="font-medium">✂️ Spayed / Neutered</span>
-                  <input type="checkbox" id="pumpkySpayedCheck" onchange="updatePumpkyHealth('spayed', this.checked)" class="w-4 h-4 rounded">
-                </label>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[10px] uppercase text-muted mb-1">Spayed Date</label>
-                    <input type="date" id="pumpkySpayedDate" onchange="updatePumpkyHealth('spayedDate', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[10px] uppercase text-muted mb-1">Weight (kg)</label>
-                    <input type="number" step="0.1" id="pumpkyWeight" placeholder="4.2" oninput="updatePumpkyHealth('weight', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[10px] uppercase text-muted mb-1">Last Deworming</label>
-                    <input type="date" id="pumpkyDewormDate" onchange="updatePumpkyHealth('dewormDate', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[10px] uppercase text-muted mb-1">Last Flea Treatment</label>
-                    <input type="date" id="pumpkyFleaDate" onchange="updatePumpkyHealth('fleaDate', this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-ink bg-transparent text-xs">
-                  </div>
+            <!-- Coordonnées du Vétérinaire -->
+            <div class="lg:col-span-6 paper-card rounded-3xl p-6 sm:p-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-heading text-2xl font-semibold">📍 Coordonnées du Vétérinaire</h3>
+                  <p class="text-xs text-muted">Clinic details, phone &amp; address always within reach.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <a id="vetCallLink" href="#" class="hidden px-3 py-1.5 rounded-full bg-secondary hover:opacity-90 text-[11px] font-medium transition">📞 Appeler</a>
+                  <a id="vetMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-full border border-ink hover:bg-secondary text-[11px] font-medium transition">🗺️ Maps</a>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Clinique / Vétérinaire</label>
+                  <input type="text" id="vetClinicInput" placeholder="Clinique Vétérinaire..." oninput="updatePumpkyVetContact('clinic', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
                 </div>
                 <div>
-                  <label class="block text-[10px] uppercase text-muted mb-1">Vaccines / Microchip / Notes</label>
-                  <input type="text" id="pumpkyHealthNotes" placeholder="Microchip #, allergies, favorite food..." oninput="updatePumpkyHealth('notes', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent text-xs">
+                  <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Téléphone</label>
+                  <input type="tel" id="vetPhoneInput" placeholder="01 23 45 67 89" oninput="updatePumpkyVetContact('phone', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent font-mono focus:outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Adresse</label>
+                  <input type="text" id="vetAddressInput" placeholder="Adresse de la clinique..." oninput="updatePumpkyVetContact('address', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Email / Site</label>
+                  <input type="text" id="vetEmailInput" placeholder="contact@clinique.fr" oninput="updatePumpkyVetContact('email', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Urgences / Horaires</label>
+                  <input type="text" id="vetHoursInput" placeholder="Lun–Sam 9h–19h · Urgences..." oninput="updatePumpkyVetContact('hours', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
                 </div>
               </div>
             </div>
@@ -2355,8 +2652,40 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
         { id: 'h6', name: 'Made Bed', color: '#e2ecd5' }
       ],
       pumpky: {
-        health: { spayed: false, spayedDate: '', weight: '', dewormDate: '', fleaDate: '', notes: '' },
-        vetAppts: []
+        idCard: {
+          photo: '',
+          name: 'Pumpkin',
+          chip: '',
+          insertDate: '2026-12-26',
+          location: 'Gouttière jugulaire gauche',
+          dob: '2026-08-25',
+          country: 'France',
+          sex: 'Mâle',
+          sterilized: 'Non',
+          lof: 'Non',
+          breed: 'European Shorthair',
+          fur: 'Court',
+          coat: 'Blanc et roux',
+          ownerTitle: 'Madame',
+          ownerFirst: '',
+          ownerLast: '',
+          ownerAddress: '',
+          ownerCity: '',
+          ownerZip: '',
+          ownerCountry: 'France',
+          ownerPhone: '',
+          ownerEmail: '',
+          hideOwner: false
+        },
+        vetContact: {
+          clinic: '',
+          phone: '',
+          address: '',
+          email: '',
+          hours: ''
+        },
+        vetAppts: [],
+        expenses: []
       },
       studySubjects: [
         { id: 's1', name: 'Computer Science', color: '#8b68c4' },
@@ -2485,8 +2814,10 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
           items: Array.isArray(parsed.visionBoard?.items) ? parsed.visionBoard.items : structuredClone(DEFAULT_STATE.visionBoard.items)
         },
         pumpky: {
-          health: { ...DEFAULT_STATE.pumpky.health, ...(parsed.pumpky?.health || {}) },
-          vetAppts: Array.isArray(parsed.pumpky?.vetAppts) ? parsed.pumpky.vetAppts : []
+          idCard: { ...DEFAULT_STATE.pumpky.idCard, ...(parsed.pumpky?.idCard || {}) },
+          vetContact: { ...DEFAULT_STATE.pumpky.vetContact, ...(parsed.pumpky?.vetContact || {}) },
+          vetAppts: Array.isArray(parsed.pumpky?.vetAppts) ? parsed.pumpky.vetAppts : [],
+          expenses: Array.isArray(parsed.pumpky?.expenses) ? parsed.pumpky.expenses : []
         },
         bookshelfStyle: {
           ...structuredClone(DEFAULT_STATE.bookshelfStyle),
@@ -4506,14 +4837,57 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
           </div>`).join('')
         : '<p class="text-xs text-muted italic">No vet appointments scheduled yet.</p>';
 
-      // Health milestones
-      const h = state.pumpky?.health || {};
-      document.getElementById('pumpkySpayedCheck').checked = !!h.spayed;
-      document.getElementById('pumpkySpayedDate').value = h.spayedDate || '';
-      document.getElementById('pumpkyWeight').value = h.weight || '';
-      document.getElementById('pumpkyDewormDate').value = h.dewormDate || '';
-      document.getElementById('pumpkyFleaDate').value = h.fleaDate || '';
-      document.getElementById('pumpkyHealthNotes').value = h.notes || '';
+      // Open-Passport I-CAD Carte d'Identification
+      const idc = { ...DEFAULT_STATE.pumpky.idCard, ...(state.pumpky?.idCard || {}) };
+      const idPhoto = document.getElementById('pumpkyIdPhoto');
+      const idPh = document.getElementById('pumpkyIdPhotoPlaceholder');
+      if (idPhoto && idPh) {
+        if (idc.photo) {
+          idPhoto.src = idc.photo;
+          idPhoto.classList.remove('hidden');
+          idPh.classList.add('hidden');
+        } else {
+          idPhoto.classList.add('hidden');
+          idPh.classList.remove('hidden');
+        }
+      }
+      const fieldMap = {
+        pumpkyIdName: idc.name || 'Pumpkin',
+        pumpkyIdChip: idc.chip || '',
+        pumpkyIdInsertDate: idc.insertDate || '',
+        pumpkyIdLocation: idc.location || '',
+        pumpkyIdDob: idc.dob || '',
+        pumpkyIdCountry: idc.country || '',
+        pumpkyIdSex: idc.sex || 'Mâle',
+        pumpkyIdSterilized: idc.sterilized || 'Non',
+        pumpkyIdLof: idc.lof || 'Non',
+        pumpkyIdBreed: idc.breed || '',
+        pumpkyIdFur: idc.fur || '',
+        pumpkyIdCoat: idc.coat || '',
+        pumpkyOwnerTitle: idc.ownerTitle || '',
+        pumpkyOwnerFirst: idc.ownerFirst || '',
+        pumpkyOwnerLast: idc.ownerLast || '',
+        pumpkyOwnerAddress: idc.ownerAddress || '',
+        pumpkyOwnerCity: idc.ownerCity || '',
+        pumpkyOwnerZip: idc.ownerZip || '',
+        pumpkyOwnerCountry: idc.ownerCountry || '',
+        pumpkyOwnerPhone: idc.ownerPhone || '',
+        pumpkyOwnerEmail: idc.ownerEmail || ''
+      };
+      Object.entries(fieldMap).forEach(([elId, val]) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = val;
+      });
+      applyPumpkyOwnerPrivacyUI(!!idc.hideOwner);
+
+      // Coordonnées du Vétérinaire
+      const vc = state.pumpky?.vetContact || {};
+      document.getElementById('vetClinicInput').value = vc.clinic || '';
+      document.getElementById('vetPhoneInput').value = vc.phone || '';
+      document.getElementById('vetAddressInput').value = vc.address || '';
+      document.getElementById('vetEmailInput').value = vc.email || '';
+      document.getElementById('vetHoursInput').value = vc.hours || '';
+      updateVetActionLinks();
 
       // Selected Day Controls
       const pDay = getPumpkyDay(selDay);
@@ -4559,7 +4933,69 @@ Past exam paper" class="w-full p-3 rounded-xl border border-ink bg-transparent t
       saveState(); renderPumpkyPage(); renderSidebarVetCard(); showToast('Vet appointment saved 🐾');
     }
     function deletePumpkyVetAppt(id) { state.pumpky.vetAppts = (state.pumpky.vetAppts || []).filter(x => x.id !== id); saveState(); renderPumpkyPage(); renderSidebarVetCard(); }
-    function updatePumpkyHealth(field, val) { if (!state.pumpky) state.pumpky = { health: {}, vetAppts: [] }; state.pumpky.health[field] = val; saveState(); }
+    function applyPumpkyOwnerPrivacyUI(hidden) {
+      const wrap = document.getElementById('pumpkyOwnerFields');
+      const btn = document.getElementById('pumpkyPrivacyBtn');
+      if (wrap) wrap.style.filter = hidden ? 'blur(6px)' : 'none';
+      if (btn) btn.textContent = hidden ? '👁️ Show' : '👁️ Hide';
+    }
+
+    function togglePumpkyOwnerPrivacy() {
+      if (!state.pumpky) state.pumpky = structuredClone(DEFAULT_STATE.pumpky);
+      if (!state.pumpky.idCard) state.pumpky.idCard = structuredClone(DEFAULT_STATE.pumpky.idCard);
+      state.pumpky.idCard.hideOwner = !state.pumpky.idCard.hideOwner;
+      applyPumpkyOwnerPrivacyUI(state.pumpky.idCard.hideOwner);
+      saveState();
+    }
+
+    function updatePumpkyIdCard(field, val) {
+      if (!state.pumpky) state.pumpky = structuredClone(DEFAULT_STATE.pumpky);
+      if (!state.pumpky.idCard) state.pumpky.idCard = structuredClone(DEFAULT_STATE.pumpky.idCard);
+      state.pumpky.idCard[field] = val;
+      saveState();
+    }
+
+    async function handlePumpkyPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const dataUrl = typeof compressVisionFile === 'function'
+        ? await compressVisionFile(file, 420, 0.82)
+        : await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+      updatePumpkyIdCard('photo', dataUrl);
+      renderPumpkyPage();
+      showToast("Pumpkin's passport photo updated 🐾");
+    }
+
+    function updatePumpkyVetContact(field, val) {
+      if (!state.pumpky) state.pumpky = structuredClone(DEFAULT_STATE.pumpky);
+      if (!state.pumpky.vetContact) state.pumpky.vetContact = structuredClone(DEFAULT_STATE.pumpky.vetContact);
+      state.pumpky.vetContact[field] = val;
+      updateVetActionLinks();
+      saveState();
+    }
+
+    function updateVetActionLinks() {
+      const vc = state.pumpky?.vetContact || {};
+      const callBtn = document.getElementById('vetCallLink');
+      const mapsBtn = document.getElementById('vetMapsLink');
+      if (callBtn) {
+        if (vc.phone && vc.phone.trim()) {
+          callBtn.href = `tel:${vc.phone.replace(/\s+/g, '')}`;
+          callBtn.classList.remove('hidden');
+        } else {
+          callBtn.classList.add('hidden');
+        }
+      }
+      if (mapsBtn) {
+        const query = [vc.clinic, vc.address].filter(Boolean).join(' ').trim();
+        if (query) {
+          mapsBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+          mapsBtn.classList.remove('hidden');
+        } else {
+          mapsBtn.classList.add('hidden');
+        }
+      }
+    }
     function togglePumpkyRoutine(key) { const p = getPumpkyDay(state.ui.selectedPumpkyDay || 1); p.routines[key] = !p.routines[key]; saveState(); renderPumpkyPage(); }
     function setPumpkyBehavior(slot, val) { const p = getPumpkyDay(state.ui.selectedPumpkyDay || 1); p[slot] = p[slot] === val ? '' : val; saveState(); renderPumpkyPage(); }
     function savePumpkyDailyNote() {
