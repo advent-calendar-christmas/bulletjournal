@@ -8703,5 +8703,145 @@
         };
       })();
     </script>
+    <script>
+      /* =========================================================
+         AUTO-ADJUST OVERLAPPING PLANS + HORIZONTAL RULER FIX
+         ========================================================= */
+      (function enableAutoConflictReflow() {
+        const BUFFER_MIN = 10; // 10-min breathing room between shifted blocks
+      
+        function intervalsOverlap(aStart, aEnd, bStart, bEnd) {
+          return aStart < bEnd && bStart < aEnd;
+        }
+      
+        function findFreeSlot(occupied, duration, preferredStart, wakeMin, buffer) {
+          const sorted = [...occupied].sort((a, b) => a[0] - b[0]);
+          const gaps = [];
+          let cursor = wakeMin;
+      
+          for (const [s, e] of sorted) {
+            if (s - buffer > cursor) gaps.push([cursor, s - buffer]);
+            else if (s > cursor && buffer === 0) gaps.push([cursor, s]);
+            cursor = Math.max(cursor, e + buffer);
+          }
+          if (cursor < DAY_END_MIN) gaps.push([cursor, DAY_END_MIN]);
+      
+          // 1. Prefer the first slot at or after the requested time
+          for (const [gStart, gEnd] of gaps) {
+            const candidate = Math.max(gStart, preferredStart);
+            if (gEnd - candidate >= duration) return candidate;
+          }
+          // 2. Otherwise, check earlier open gaps after wake-up time
+          for (const [gStart, gEnd] of gaps) {
+            if (gEnd - gStart >= duration) return gStart;
+          }
+          return null;
+        }
+      
+        window.autoResolvePlannerConflicts = function(newestId = null) {
+          if (!osState || !Array.isArray(osState.tasks)) return;
+      
+          const wakeMin = Math.max(DAY_START_MIN, timeStrToMin(osState.wakeTime || '08:30'));
+          const fixedTasks = osState.tasks.filter(t => t.fixed && !t.deferred);
+          const flexTasks = osState.tasks
+            .filter(t => !t.fixed && !t.deferred)
+            // Keep existing tasks in place first; adjust newly added colliding tasks around them
+            .sort((a, b) => {
+              if (a.id === newestId && b.id !== newestId) return 1;
+              if (b.id === newestId && a.id !== newestId) return -1;
+              return a.startMin - b.startMin;
+            });
+      
+          const occupied = fixedTasks.map(f => [f.startMin, f.startMin + f.duration]);
+          const movedDetails = [];
+          const movedIds = [];
+      
+          for (const t of flexTasks) {
+            const tEnd = t.startMin + t.duration;
+            const collides = occupied.some(([s, e]) => intervalsOverlap(t.startMin, tEnd, s, e));
+      
+            if (!collides) {
+              occupied.push([t.startMin, tEnd]);
+              continue;
+            }
+      
+            // Try placing with a 10m buffer first, then 0m buffer if the day is tight
+            let newStart = findFreeSlot(occupied, t.duration, t.startMin, wakeMin, BUFFER_MIN);
+            if (newStart === null) {
+              newStart = findFreeSlot(occupied, t.duration, t.startMin, wakeMin, 0);
+            }
+      
+            if (newStart !== null) {
+              t.startMin = newStart;
+              t.deferred = false;
+              occupied.push([newStart, newStart + t.duration]);
+              movedIds.push(t.id);
+              movedDetails.push(`${t.title.replace(/^[^\w]+/, '').trim()} → ${minToTimeStr(newStart)}–${minToTimeStr(newStart + t.duration)}`);
+            } else {
+              t.deferred = true;
+              movedIds.push(t.id);
+              movedDetails.push(`${t.title.replace(/^[^\w]+/, '').trim()} → Can Wait 🌙`);
+            }
+          }
+      
+          osState.movedIds = movedIds;
+          saveOsState();
+      
+          if (movedDetails.length) {
+            const banner = document.getElementById('osStatusBanner');
+            const text = document.getElementById('osStatusText');
+            if (banner && text) {
+              text.textContent = `✨ Auto-adjusted overlap: ${movedDetails.join(' · ')}`;
+              banner.classList.remove('hidden');
+            }
+          }
+        };
+      
+        // Wrap addOversleptTask to auto-adjust immediately after adding
+        const origAdd = window.addOversleptTask;
+        window.addOversleptTask = function() {
+          const beforeIds = new Set((osState.tasks || []).map(t => t.id));
+          if (typeof origAdd === 'function') origAdd();
+          const added = (osState.tasks || []).find(t => !beforeIds.has(t.id));
+          if (added) {
+            window.autoResolvePlannerConflicts(added.id);
+            window.renderOversleptPage();
+          }
+        };
+      
+        // Wrap quick-text add ("dentist 15:00 60m") to auto-adjust too
+        const origQuick = window.parseQuickOversleptTask;
+        window.parseQuickOversleptTask = function() {
+          const beforeIds = new Set((osState.tasks || []).map(t => t.id));
+          if (typeof origQuick === 'function') origQuick();
+          const added = (osState.tasks || []).find(t => !beforeIds.has(t.id));
+          if (added) {
+            window.autoResolvePlannerConflicts(added.id);
+            window.renderOversleptPage();
+          }
+        };
+      
+        // Wrap locking a task as Fixed so overlapping flexible tasks move out of the way
+        const origToggle = window.toggleOsField;
+        window.toggleOsField = function(id, field) {
+          if (typeof origToggle === 'function') origToggle(id, field);
+          if (field === 'fixed') {
+            window.autoResolvePlannerConflicts(null);
+            window.renderOversleptPage();
+          }
+        };
+      
+        // Fix horizontal 14-column hour ruler so 08:00 -> 21:00 sit side-by-side
+        const origRender = window.renderOversleptPage;
+        window.renderOversleptPage = function() {
+          if (typeof origRender === 'function') origRender();
+          const ruler = document.getElementById('osTimelineRuler');
+          if (ruler) {
+            ruler.style.display = 'grid';
+            ruler.style.gridTemplateColumns = 'repeat(14, minmax(0, 1fr))';
+          }
+        };
+      })();
+    </script>
   </body>
 </html>
