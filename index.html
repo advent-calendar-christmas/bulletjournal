@@ -8843,5 +8843,153 @@
         };
       })();
     </script>
+    <style>
+      /* Reliable mobile slide-out menu (does not affect desktop >= 1024px) */
+      @media (max-width: 1023px) {
+        #mobileSidebar {
+          position: fixed !important;
+          top: 0;
+          left: 0;
+          height: 100dvh !important;
+          z-index: 100 !important;
+          transform: translateX(-100%) !important;
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        #mobileSidebar.mobile-open {
+          transform: translateX(0) !important;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+        #mobileMenuBackdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.42);
+          backdrop-filter: blur(2px);
+          z-index: 95;
+        }
+      }
+    </style>
+    
+    <script>
+      /* =========================================================
+         FIX: MOBILE MENU ON PHONES + ALL TRACKER SIDEBAR LINKS
+         ========================================================= */
+      (function repairMobileMenuAndNav() {
+        // 1. Create tap-outside backdrop for mobile sidebar
+        let backdrop = document.getElementById('mobileMenuBackdrop');
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.id = 'mobileMenuBackdrop';
+          backdrop.className = 'hidden lg:hidden';
+          backdrop.addEventListener('click', () => window.toggleMobileSidebar(false));
+          document.body.appendChild(backdrop);
+        }
+      
+        // 2. Replace toggleMobileSidebar with a reliable phone-friendly version
+        window.toggleMobileSidebar = function(forceOpen) {
+          const sidebar = document.getElementById('mobileSidebar');
+          if (!sidebar) return;
+          const isCurrentlyOpen = sidebar.classList.contains('mobile-open');
+          const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !isCurrentlyOpen;
+      
+          sidebar.classList.toggle('mobile-open', shouldOpen);
+          sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+          sidebar.classList.toggle('translate-x-0', shouldOpen);
+          backdrop.classList.toggle('hidden', !shouldOpen);
+          document.body.style.overflow = shouldOpen && window.innerWidth < 1024 ? 'hidden' : '';
+        };
+      
+        // 3. Ensure a visible mobile menu button exists on phones
+        function ensureMobileMenuButton() {
+          const existingTrigger = document.querySelector(
+            '[onclick*="toggleMobileSidebar(true)"], [onclick="toggleMobileSidebar()"]'
+          );
+          if (existingTrigger) return;
+      
+          const fab = document.createElement('button');
+          fab.type = 'button';
+          fab.id = 'mobileMenuFallbackBtn';
+          fab.setAttribute('aria-label', 'Open menu');
+          fab.className = 'lg:hidden fixed top-3.5 left-3.5 z-[90] px-3.5 py-2 rounded-full paper-card border border-ink shadow-md text-xs font-semibold flex items-center gap-1.5';
+          fab.innerHTML = '<span>☰</span><span>Menu</span>';
+          fab.addEventListener('click', () => window.toggleMobileSidebar(true));
+          document.body.appendChild(fab);
+        }
+      
+        // 4. Guarantee EVERY tracker & page link in the sidebar opens and renders visibly
+        const prevNavigateTo = window.navigateTo;
+        window.navigateTo = function(pageId) {
+          // Run existing handler safely so an error in one widget never blocks switching pages
+          if (typeof prevNavigateTo === 'function') {
+            try { prevNavigateTo(pageId); } catch (e) { console.warn('navigateTo warning:', e); }
+          }
+      
+          // Explicitly show the target section and hide all others
+          const targetSection = document.getElementById('page-' + pageId);
+          if (targetSection) {
+            document.querySelectorAll('.page-view').forEach(sec => sec.classList.add('hidden'));
+            targetSection.classList.remove('hidden');
+      
+            // Ensure scroll-reveal cards on the opened tracker are immediately visible
+            targetSection.querySelectorAll('.scroll-reveal-item').forEach(el => {
+              el.classList.add('is-visible');
+            });
+          }
+      
+          // Highlight the active sidebar button
+          document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+            btn.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+            btn.classList.add('hover:bg-secondary');
+          });
+          const activeBtn = document.getElementById('nav-' + pageId);
+          if (activeBtn) {
+            activeBtn.classList.add('bg-primary', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('hover:bg-secondary');
+          }
+      
+          // Auto-close the slide-out menu on phones after tapping a link
+          if (window.innerWidth < 1024) {
+            window.toggleMobileSidebar(false);
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      
+        // 5. Make Vision Board button also close the mobile menu on phones
+        const prevScrollVB = window.scrollToVisionBoard;
+        window.scrollToVisionBoard = function() {
+          window.navigateTo('blog-feed');
+          if (typeof prevScrollVB === 'function') {
+            try { prevScrollVB(); } catch (e) {}
+          }
+          const vb = document.getElementById('visionBoardSection');
+          if (vb) vb.scrollIntoView({ behavior: 'smooth' });
+        };
+      
+        // 6. Wire up any sidebar buttons directly so taps always work on mobile Safari
+        function bindSidebarLinks() {
+          ensureMobileMenuButton();
+          const sidebar = document.getElementById('mobileSidebar');
+          if (!sidebar) return;
+      
+          sidebar.querySelectorAll('.sidebar-nav-btn[id^="nav-"]').forEach(btn => {
+            if (btn.dataset.navFixed) return;
+            btn.dataset.navFixed = '1';
+            const pageId = btn.id.replace(/^nav-/, '');
+            if (pageId === 'vision-board') return;
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              window.navigateTo(pageId);
+            });
+          });
+        }
+      
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', bindSidebarLinks);
+        } else {
+          bindSidebarLinks();
+        }
+      })();
+    </script>
   </body>
 </html>
