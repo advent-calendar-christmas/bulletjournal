@@ -542,6 +542,57 @@
         100% { transform: translate3d(60px, 105vh, 0) rotate(260deg); opacity: 0; }
       }
     </style>
+    <style>
+      /* Hide the old falling petals layer & button */
+      #ambientSparkleLayer, #ambientToggleBtn {
+        display: none !important;
+      }
+    
+      /* Smooth scrolling everywhere */
+      html {
+        scroll-behavior: smooth;
+      }
+    
+      /* Subtle top scroll progress line */
+      #scrollProgressBar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0%;
+        background: var(--accent-primary, #8b68c4);
+        z-index: 99;
+        transition: width 0.08s linear;
+        pointer-events: none;
+      }
+    
+      /* Editorial Scroll-Reveal (11s video style: soft blur -> crisp glide up) */
+      .scroll-reveal-item {
+        opacity: 0;
+        transform: translateY(28px) scale(0.985);
+        filter: blur(6px);
+        transition:
+          opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: opacity, transform, filter;
+      }
+      .scroll-reveal-item.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    
+      /* Gentle hover lift on revealed cards */
+      .paper-card.is-visible:hover {
+        transform: translateY(-3px);
+      }
+    
+      /* Smooth parallax transition for Vision Board centerpiece */
+      #visionCanvas {
+        transition: transform 0.15s ease-out;
+      }
+    </style>
   </head>
   <body class="antialiased paper-dot-grid">
   
@@ -8336,6 +8387,92 @@
       }
       
       window.addEventListener('load', syncPumpkyVetLinksUI);
+    </script>
+    <script>
+      /* =========================================================
+         EDITORIAL SCROLL-REVEAL & PARALLAX ANIMATIONS
+         ========================================================= */
+      (function initScrollAnimations() {
+        // 1. Cleanly remove old falling petals if present
+        localStorage.setItem('yasmina_ambient_petals_v1', 'off');
+        const oldPetals = document.getElementById('ambientSparkleLayer');
+        if (oldPetals) oldPetals.remove();
+      
+        // 2. Add thin scroll progress bar at top of screen
+        if (!document.getElementById('scrollProgressBar')) {
+          const bar = document.createElement('div');
+          bar.id = 'scrollProgressBar';
+          document.body.appendChild(bar);
+        }
+      
+        // 3. IntersectionObserver for smooth scroll-in reveal on every card/section
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+            } else if (entry.boundingClientRect.top > window.innerHeight) {
+              // Re-arms gently if you scroll back up past it
+              entry.target.classList.remove('is-visible');
+            }
+          });
+        }, {
+          threshold: 0.08,
+          rootMargin: '0px 0px -40px 0px'
+        });
+      
+        function registerScrollElements() {
+          const targets = document.querySelectorAll(
+            '.page-view:not(.hidden) .paper-card, ' +
+            '.page-view:not(.hidden) .icad-passport, ' +
+            '.page-view:not(.hidden) .bookcase-frame, ' +
+            '.page-view:not(.hidden) #blogFeedGrid > div'
+          );
+      
+          targets.forEach((el, idx) => {
+            if (!el.classList.contains('scroll-reveal-item')) {
+              el.classList.add('scroll-reveal-item');
+              el.style.transitionDelay = `${Math.min((idx % 4) * 70, 210)}ms`;
+              observer.observe(el);
+            }
+          });
+        }
+      
+        // 4. Scroll-linked progress bar + Vision Board subtle parallax zoom
+        window.addEventListener('scroll', () => {
+          const scrollTop = window.scrollY || document.documentElement.scrollTop;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const bar = document.getElementById('scrollProgressBar');
+          if (bar && docHeight > 0) {
+            bar.style.width = Math.min(100, (scrollTop / docHeight) * 100) + '%';
+          }
+      
+          // Gentle Vision Board depth shift as you scroll down to the Blog
+          const vb = document.getElementById('visionCanvas');
+          if (vb && scrollTop < 900) {
+            const shift = Math.min(scrollTop * 0.06, 40);
+            const scale = Math.max(0.95, 1 - scrollTop * 0.00008);
+            vb.style.transform = `translateY(${shift}px) scale(${scale})`;
+          }
+        }, { passive: true });
+      
+        // 5. Re-run whenever you switch sidebar pages
+        const prevNav = window.navigateTo;
+        window.navigateTo = function(pageId) {
+          if (typeof prevNav === 'function') prevNav(pageId);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(registerScrollElements, 60);
+        };
+      
+        window.addEventListener('load', () => {
+          registerScrollElements();
+          // Catch dynamically rendered cards (blog posts, habits, books, recap)
+          const mainEl = document.querySelector('main');
+          if (mainEl) {
+            new MutationObserver(() => registerScrollElements())
+              .observe(mainEl, { childList: true, subtree: true });
+          }
+        });
+      })();
     </script>
   </body>
 </html>
