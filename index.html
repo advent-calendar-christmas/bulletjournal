@@ -1728,9 +1728,11 @@
                     <h3 class="font-heading text-2xl font-semibold">📍 Coordonnées du Vétérinaire</h3>
                     <p class="text-xs text-muted">Clinic details, phone &amp; address always within reach.</p>
                   </div>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <a id="vetCallLink" href="#" class="hidden px-3 py-1.5 rounded-full bg-secondary hover:opacity-90 text-[11px] font-medium transition">📞 Appeler</a>
                     <a id="vetMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-full border border-ink hover:bg-secondary text-[11px] font-medium transition">🗺️ Maps</a>
+                    <a id="vetWebLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-full border border-ink hover:bg-secondary text-[11px] font-medium transition">🌐 Site</a>
+                    <a id="vetRdvLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-full bg-primary text-white hover:opacity-90 text-[11px] font-medium transition">📅 Prendre RDV</a>
                   </div>
                 </div>
   
@@ -1754,6 +1756,14 @@
                   <div>
                     <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Urgences / Horaires</label>
                     <input type="text" id="vetHoursInput" placeholder="Lun–Sam 9h–19h · Urgences..." oninput="updatePumpkyVetContact('hours', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Site Web</label>
+                    <input type="url" id="vetWebsiteInput" placeholder="https://www.vetoarsenal.com" oninput="updatePumpkyVetLink('website', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-muted mb-1">Prendre RDV</label>
+                    <input type="url" id="vetRdvInput" placeholder="https://www.planningveto.com/..." oninput="updatePumpkyVetLink('prendrerdv', this.value)" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
                   </div>
                 </div>
               </div>
@@ -3076,7 +3086,7 @@
           idCard: {
             photo: '',
             name: 'Pumpkin',
-            chip: '',
+            chip: '250268782548061',
             insertDate: '2026-12-26',
             location: 'Gouttière jugulaire gauche',
             dob: '2026-08-25',
@@ -3088,88 +3098,64 @@
             fur: 'Court',
             coat: 'Blanc et roux',
             ownerTitle: 'Madame',
-            ownerFirst: '',
-            ownerLast: '',
-            ownerAddress: '',
-            ownerCity: '',
-            ownerZip: '',
+            ownerFirst: 'Yasmina',
+            ownerLast: 'Rechdan',
+            ownerAddress: '2 Rue du Plateau',
+            ownerCity: 'Rueil-Malmaison',
+            ownerZip: '92500',
             ownerCountry: 'France',
-            ownerPhone: '',
-            ownerEmail: '',
+            ownerPhone: '06 27 01 47 21',
+            ownerEmail: 'rechdanyasmina@gmail.com',
             hideOwner: false
           },
           vetContact: {
-            clinic: '',
-            phone: '',
-            address: '',
-            email: '',
-            hours: ''
+            clinic: 'Clinique Vétérinaire de l'Arsenal',
+            phone: '01 47 51 31 58 ou 01 47 51 14 50',
+            address: '23 Rue du Plateau, 92500 Rueil-Malmaison',
+            email: 'cvmv92@gmail.com ou vetoarsenal92@gmail.com',
+            hours: 'Lundi–Samedi 8AM–8PM; Dimanche 9AM–12PM (🚨RDV)',
+            website: 'https://www.vetoarsenal.com',
+            prendrerdv: 'https://www.planningveto.com/rendez-vous-veto-clinique-bouvresse-frey-234841'
           },
           vetAppts: [],
           expenses: []
         },
         studySubjects: [
-          { id: 's1', name: 'Computer Science', color: '#8b68c4' },
-          { id: 's2', name: 'Mathematics', color: '#2b7bb9' },
-          { id: 's3', name: 'Literature', color: '#c95f7a' }
         ],
         studyTodos: [
-          { id: 't1', text: 'Summarize chapter 4 notes', done: false },
-          { id: 't2', text: 'Complete weekly practice sheet', done: true }
         ],
         exams: [
-          {
-            id: 'ex-1',
-            name: 'Algorithms Midterm',
-            subject: 'Computer Science',
-            date: '2027-01-18',
-            topics: [
-              { text: 'Sorting & Divide-and-Conquer', done: true },
-              { text: 'Graph Traversal (BFS/DFS)', done: false },
-              { text: 'Dynamic Programming Practice', done: false }
-            ]
-          },
-          {
-            id: 'ex-2',
-            name: 'Linear Algebra Quiz',
-            subject: 'Mathematics',
-            date: '2027-01-25',
-            topics: [
-              { text: 'Eigenvalues & Eigenvectors', done: false },
-              { text: 'Orthogonality Exercises', done: false }
-            ]
-          }
         ],
         bujoData: {
           '2027-01': {
-            moods: { 1: 'happy', 2: 'calm', 3: 'excited', 4: 'calm', 5: 'happy', 6: 'tired' },
-            moodReflection: 'A fresh start to 2027 with slow mornings and lots of reading.',
-            habits: { h1: { 1: true, 2: true }, h2: { 1: true }, h3: { 1: true, 2: true } },
-            screenTime: { 1: '<2h', 2: '2-4h', 3: '2-4h' },
-            shower: { 1: 'shower', 2: 'hair', 3: 'shower' },
-            sleep: { 1: '8h', 2: '7h', 3: '8h', 4: '9h+' },
-            water: { 1: 6, 2: 8, 3: 7 },
-            coffee: { 1: 1, 2: 2, 3: 1 },
-            steps: { 1: '8k-10k', 2: '6k-8k', 3: '10k+' },
-            weather: { 1: 'sunny', 2: 'cloudy', 3: 'rainy' },
+            moods: {},
+            moodReflection: ,
+            habits: { },
+            screenTime: { },
+            shower: {},
+            sleep: {},
+            water: {},
+            coffee: {},
+            steps: {},
+            weather: {},
             spending: {},
             spendingAmounts: {},
             expenses: [],
             noSpendDays: {},
-            savingsGoal: 150,
+            savingsGoal: 350,
             savingsLogs: [],
             bills: [],
             pumpkyDaily: {},
             period: {},
             periodSymptoms: {},
-            dreams: { 1: 'peaceful', 2: 'vivid' },
-            dreamNotes: { 2: 'Dreamt of a sunlit library overlooking the ocean.' },
+            dreams: {},
+            dreamNotes: {},
             studySessions: []
           }
         },
         visionBoard: {
           yearText: '2027',
-          subtitle: 'the year i become her ♡',
+          subtitle: 'the year i improve ♡',
           showCenterpiece: true,
           fullImage: '',
           collapsed: false,
@@ -8302,6 +8288,54 @@
       }
       
       window.addEventListener('load', renderBfBucketList);
+    </script>
+    <script>
+      /* =========================================================
+         PUMPKY VET LINKS: "🌐 Site" + "📅 Prendre RDV"
+         ========================================================= */
+      function syncPumpkyVetLinksUI() {
+        if (typeof state === 'undefined' || !state.pumpky) return;
+        if (!state.pumpky.vetContact) state.pumpky.vetContact = {};
+      
+        // Auto-fill your defaults if your existing synced data doesn't have them yet
+        if (!state.pumpky.vetContact.website) {
+          state.pumpky.vetContact.website = 'https://www.vetoarsenal.com';
+        }
+        if (!state.pumpky.vetContact.prendrerdv) {
+          state.pumpky.vetContact.prendrerdv = 'https://www.planningveto.com/rendez-vous-veto-clinique-bouvresse-frey-234841';
+        }
+      
+        const pairs = [
+          { key: 'website',    inputId: 'vetWebsiteInput', linkId: 'vetWebLink' },
+          { key: 'prendrerdv', inputId: 'vetRdvInput',     linkId: 'vetRdvLink' }
+        ];
+      
+        pairs.forEach(({ key, inputId, linkId }) => {
+          const input = document.getElementById(inputId);
+          const link = document.getElementById(linkId);
+          const url = (state.pumpky.vetContact[key] || '').trim();
+          if (input) input.value = url;
+          if (link) {
+            if (url) {
+              link.href = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+              link.classList.remove('hidden');
+            } else {
+              link.classList.add('hidden');
+            }
+          }
+        });
+      }
+      
+      function updatePumpkyVetLink(field, val) {
+        if (typeof updatePumpkyVetContact === 'function') {
+          updatePumpkyVetContact(field, val);
+        } else if (typeof state !== 'undefined' && state.pumpky?.vetContact) {
+          state.pumpky.vetContact[field] = val;
+        }
+        syncPumpkyVetLinksUI();
+      }
+      
+      window.addEventListener('load', syncPumpkyVetLinksUI);
     </script>
   </body>
 </html>
