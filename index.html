@@ -1890,17 +1890,17 @@
                 <p class="text-sm text-muted mt-1">Pick a tag, click the days you saw each other, and save cute notes from your dates.</p>
               </div>
               <div class="month-picker-slot">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-ink paper-card text-xs">
-            <button type="button" onclick="changeMonth(-1)" class="w-7 h-7 rounded-full hover:bg-secondary flex items-center justify-center font-bold transition" title="Previous month">‹</button>
-            <select onchange="setMonthYear(parseInt(this.value, 10), state.ui.year)" class="bg-transparent font-medium focus:outline-none cursor-pointer">
-              <option value="0" selected="">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
-            </select>
-            <select onchange="setMonthYear(state.ui.month, parseInt(this.value, 10))" class="bg-transparent font-medium focus:outline-none cursor-pointer">
-              <option value="2027" selected="">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option>
-            </select>
-            <button type="button" onclick="changeMonth(1)" class="w-7 h-7 rounded-full hover:bg-secondary flex items-center justify-center font-bold transition" title="Next month">›</button>
-          </div>
-        </div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-ink paper-card text-xs">
+                  <button type="button" onclick="changeMonth(-1)" class="w-7 h-7 rounded-full hover:bg-secondary flex items-center justify-center font-bold transition" title="Previous month">‹</button>
+                  <select onchange="setMonthYear(parseInt(this.value, 10), state.ui.year)" class="bg-transparent font-medium focus:outline-none cursor-pointer">
+                    <option value="0" selected="">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+                  </select>
+                  <select onchange="setMonthYear(state.ui.month, parseInt(this.value, 10))" class="bg-transparent font-medium focus:outline-none cursor-pointer">
+                    <option value="2027" selected="">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option>
+                  </select>
+                  <button type="button" onclick="changeMonth(1)" class="w-7 h-7 rounded-full hover:bg-secondary flex items-center justify-center font-bold transition" title="Next month">›</button>
+                </div>
+              </div>
             </div>
   
             <!-- Summary Counters -->
@@ -1987,6 +1987,51 @@
                 </div>
               </div>
               <div id="bfMuralDisplay"></div>
+            </div>
+            <!-- 2027 COUPLES BUCKET LIST -->
+            <div class="paper-card rounded-3xl p-6 sm:p-8 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <span class="font-script text-2xl text-primary block">things to do together this year</span>
+                  <h3 class="font-heading text-3xl font-semibold">✨ Our 2027 Bucket List</h3>
+                  <p class="text-xs text-muted mt-0.5">Add dream dates, trips, and cozy nights — check them off as you go.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="text-right">
+                    <span id="bfBucketCount" class="font-heading text-2xl font-semibold text-primary block leading-none">0 / 0</span>
+                    <span class="text-[10px] uppercase tracking-wider text-muted">completed</span>
+                  </div>
+                  <div class="w-24 h-2.5 rounded-full bg-secondary overflow-hidden border border-ink">
+                    <div id="bfBucketProgressBar" class="h-full bg-primary transition-all duration-300" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+      
+              <!-- Add New Bucket List Item -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+                <input type="text" id="bfBucketInput" placeholder="e.g., Picnic by the Seine at sunset, weekend trip, pottery class..." onkeydown="if(event.key==='Enter') addBfBucketItem()" class="sm:col-span-6 px-3.5 py-2.5 rounded-xl border border-ink bg-transparent focus:outline-none">
+                <select id="bfBucketCat" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-ink bg-transparent cursor-pointer">
+                  <option value="Dates">🍷 Date</option>
+                  <option value="Travel">✈️ Travel</option>
+                  <option value="Cozy">🛋️ Cozy</option>
+                  <option value="Fun">🎢 Fun</option>
+                  <option value="Milestone">🤍 Milestone</option>
+                </select>
+                <select id="bfBucketSeason" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-ink bg-transparent cursor-pointer">
+                  <option value="Anytime">✨ Anytime</option>
+                  <option value="Winter">❄️ Winter</option>
+                  <option value="Spring">🌸 Spring</option>
+                  <option value="Summer">☀️ Summer</option>
+                  <option value="Autumn">🍂 Autumn</option>
+                </select>
+                <button type="button" onclick="addBfBucketItem()" class="sm:col-span-2 bg-primary px-4 py-2.5 rounded-full font-medium shadow-xs hover:opacity-90 transition">+ Add</button>
+              </div>
+      
+              <!-- Category & Status Filter Pills -->
+              <div id="bfBucketFilters" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+      
+              <!-- Bucket List Items -->
+              <div id="bfBucketList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
           </section>
   
@@ -8112,6 +8157,151 @@
           btn.innerHTML = '<span>✨ Analyze My Day &amp; Suggest What to Eat</span>';
         }
       };
+    </script>
+    <script>
+      /* =========================================================
+         2027 COUPLES BUCKET LIST (Inside Boyfriend Page)
+         ========================================================= */
+      const BF_BUCKET_KEY = 'yasmina_bf_bucket_2027_v1';
+      const BF_BUCKET_CATS = {
+        Dates:     { emoji: '🍷', bg: '#f7dce3' },
+        Travel:    { emoji: '✈️', bg: '#d6eaf8' },
+        Cozy:      { emoji: '🛋️', bg: '#e9dff7' },
+        Fun:       { emoji: '🎢', bg: '#faefc8' },
+        Milestone: { emoji: '🤍', bg: '#dde8d5' }
+      };
+      
+      let bfBucketFilter = 'All';
+      let bfBucketItems = loadBfBucket();
+      
+      function loadBfBucket() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(BF_BUCKET_KEY) || 'null');
+          if (Array.isArray(saved)) return saved;
+        } catch (e) {}
+        return [];
+      }
+      
+      function saveBfBucket() {
+        localStorage.setItem(BF_BUCKET_KEY, JSON.stringify(bfBucketItems));
+      }
+      
+      function escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+      
+      function setBfBucketFilter(f) {
+        bfBucketFilter = f;
+        renderBfBucketList();
+      }
+      
+      function addBfBucketItem() {
+        const input = document.getElementById('bfBucketInput');
+        const title = (input?.value || '').trim();
+        if (!title) return;
+        const cat = document.getElementById('bfBucketCat')?.value || 'Dates';
+        const season = document.getElementById('bfBucketSeason')?.value || 'Anytime';
+      
+        bfBucketItems.unshift({
+          id: 'bkl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title,
+          cat,
+          season,
+          done: false,
+          doneDate: '',
+          note: ''
+        });
+        input.value = '';
+        saveBfBucket();
+        renderBfBucketList();
+      }
+      
+      function toggleBfBucketDone(id) {
+        const item = bfBucketItems.find(x => x.id === id);
+        if (!item) return;
+        item.done = !item.done;
+        item.doneDate = item.done ? new Date().toISOString().slice(0, 10) : '';
+        saveBfBucket();
+        renderBfBucketList();
+      }
+      
+      function updateBfBucketNote(id, val) {
+        const item = bfBucketItems.find(x => x.id === id);
+        if (!item) return;
+        item.note = val;
+        saveBfBucket();
+      }
+      
+      function deleteBfBucketItem(id) {
+        bfBucketItems = bfBucketItems.filter(x => x.id !== id);
+        saveBfBucket();
+        renderBfBucketList();
+      }
+      
+      function renderBfBucketList() {
+        const listEl = document.getElementById('bfBucketList');
+        const filterEl = document.getElementById('bfBucketFilters');
+        if (!listEl || !filterEl) return;
+      
+        bfBucketItems = loadBfBucket();
+        const total = bfBucketItems.length;
+        const doneCount = bfBucketItems.filter(i => i.done).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      
+        const countEl = document.getElementById('bfBucketCount');
+        const barEl = document.getElementById('bfBucketProgressBar');
+        if (countEl) countEl.textContent = `${doneCount} / ${total}`;
+        if (barEl) barEl.style.width = `${pct}%`;
+      
+        // Filter pills
+        const pills = ['All', 'To Do', 'Done', ...Object.keys(BF_BUCKET_CATS)];
+        filterEl.innerHTML = pills.map(p => {
+          const active = bfBucketFilter === p;
+          const emoji = BF_BUCKET_CATS[p] ? BF_BUCKET_CATS[p].emoji + ' ' : '';
+          return `<button type="button" onclick="setBfBucketFilter('${p}')" class="px-3 py-1 rounded-full border border-ink transition ${active ? 'bg-primary text-white border-transparent font-medium' : 'hover:bg-secondary text-muted'}">${emoji}${p}</button>`;
+        }).join('');
+      
+        // Filtered + sorted (unchecked first, checked at bottom)
+        const visible = bfBucketItems
+          .filter(item => {
+            if (bfBucketFilter === 'To Do') return !item.done;
+            if (bfBucketFilter === 'Done') return item.done;
+            if (BF_BUCKET_CATS[bfBucketFilter]) return item.cat === bfBucketFilter;
+            return true;
+          })
+          .sort((a, b) => Number(a.done) - Number(b.done));
+      
+        if (!visible.length) {
+          listEl.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl border border-dashed border-ink text-xs text-muted">No bucket list items here yet — add your first 2027 idea together above 💌</div>`;
+          return;
+        }
+      
+        listEl.innerHTML = visible.map(item => {
+          const meta = BF_BUCKET_CATS[item.cat] || BF_BUCKET_CATS.Dates;
+          return `
+            <div class="p-4 rounded-2xl border border-ink transition space-y-2.5 ${item.done ? 'bg-secondary/35 opacity-85' : 'bg-transparent'}">
+              <div class="flex items-start justify-between gap-2.5">
+                <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleBfBucketDone('${item.id}')" class="mt-0.5 w-4 h-4 rounded cursor-pointer accent-current flex-shrink-0">
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium leading-snug ${item.done ? 'line-through text-muted' : 'text-ink'}">${escHtml(item.title)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px]">
+                      <span class="px-2 py-0.5 rounded-full text-[#2c2238] font-medium" style="background:${meta.bg}">${meta.emoji} ${escHtml(item.cat)}</span>
+                      <span class="px-2 py-0.5 rounded-full border border-ink text-muted">${escHtml(item.season)}</span>
+                      ${item.done && item.doneDate ? `<span class="text-primary font-medium">✓ ${escHtml(item.doneDate)}</span>` : ''}
+                    </div>
+                  </div>
+                </label>
+                <button type="button" onclick="deleteBfBucketItem('${item.id}')" class="text-muted hover:text-red-500 text-xs px-1 flex-shrink-0" title="Remove">✕</button>
+              </div>
+              ${item.done ? `
+                <input type="text" value="${escHtml(item.note)}" oninput="updateBfBucketNote('${item.id}', this.value)" placeholder="Add a little memory from when you did this..." class="w-full px-3 py-1.5 rounded-xl bg-white/70 border border-ink text-[11px] focus:outline-none">
+              ` : ''}
+            </div>`;
+        }).join('');
+      }
+      
+      window.addEventListener('load', renderBfBucketList);
     </script>
   </body>
 </html>
