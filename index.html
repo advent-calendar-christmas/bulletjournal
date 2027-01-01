@@ -2595,7 +2595,30 @@
                 <button type="button" onclick="parseQuickOversleptTask()" class="bg-primary px-4 py-2.5 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition flex-shrink-0">Add</button>
               </div>
             </div>
+
+            <!-- MULTI-DAY PLANNER DATE BAR & 7-DAY STRIP -->
+            <div class="paper-card rounded-3xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="shiftPlannerDay(-1)" class="w-8 h-8 rounded-full border border-ink hover:bg-secondary flex items-center justify-center text-sm font-bold transition" title="Previous day">‹</button>
+                  <input type="date" id="osDatePicker" onchange="selectPlannerDate(this.value)" class="px-3.5 py-1.5 rounded-full border border-ink bg-transparent text-xs font-semibold cursor-pointer focus:outline-none">
+                  <button type="button" onclick="shiftPlannerDay(1)" class="w-8 h-8 rounded-full border border-ink hover:bg-secondary flex items-center justify-center text-sm font-bold transition" title="Next day">›</button>
+                  <button type="button" onclick="selectPlannerDate(getTodayKey())" class="px-3 py-1.5 rounded-full bg-secondary hover:opacity-90 text-[11px] font-medium transition">Today</button>
+                </div>
       
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="osDayBadge" class="px-3 py-1 rounded-full bg-secondary/60 text-[11px] font-medium text-primary">Today</span>
+                  <button type="button" onclick="copyPlannerDayToNext()" class="px-3 py-1.5 rounded-full border border-ink hover:bg-secondary text-[11px] font-medium transition" title="Copy this day's blocks to the next day">📋 Copy to Next Day</button>
+                </div>
+              </div>
+      
+              <!-- Clickable 7-Day Week Strip -->
+              <div id="osWeekStrip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      
+              <!-- Quick Jump Pills for Other Planned Future Days -->
+              <div id="osUpcomingDaysRow" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-ink text-[11px]"></div>
+            </div>
+            
             <!-- Energy / Low Power Mode Bar (from Video 8) -->
             <div class="paper-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-4">
@@ -8472,6 +8495,212 @@
               .observe(mainEl, { childList: true, subtree: true });
           }
         });
+      })();
+    </script>
+    <script>
+      /* =========================================================
+         MULTI-DAY PLANNER UPGRADE (Plan Today + Any Future Day)
+         ========================================================= */
+      (function upgradeMultiDayPlanner() {
+        const MULTI_OS_KEY = 'yasmina_overslept_multiday_v2';
+        const LEGACY_OS_KEY = 'yasmina_overslept_planner_v1';
+      
+        window.getTodayKey = function() {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+      
+        function parseDateKey(key) {
+          const [y, m, d] = (key || getTodayKey()).split('-').map(Number);
+          return new Date(y, (m || 1) - 1, d || 1);
+        }
+      
+        function formatDateKey(dateObj) {
+          return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+      
+        let osSelectedDate = getTodayKey();
+      
+        function loadAllDaysStore() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(MULTI_OS_KEY) || 'null');
+            if (saved && saved.days) return saved;
+          } catch (e) {}
+      
+          // One-time migration: preserve your existing Today schedule
+          const store = { days: {} };
+          try {
+            const legacy = JSON.parse(localStorage.getItem(LEGACY_OS_KEY) || 'null');
+            if (legacy && Array.isArray(legacy.tasks)) {
+              store.days[getTodayKey()] = legacy;
+            }
+          } catch (e) {}
+          return store;
+        }
+      
+        function saveAllDaysStore(store) {
+          localStorage.setItem(MULTI_OS_KEY, JSON.stringify(store));
+        }
+      
+        function getDayRecord(dateKey) {
+          const store = loadAllDaysStore();
+          if (store.days[dateKey]) return store.days[dateKey];
+          // Today gets starter example blocks only if completely empty; future days start clean
+          const isToday = dateKey === getTodayKey();
+          return {
+            wakeTime: '08:30',
+            energy: 100,
+            tasks: isToday && typeof DEFAULT_OS_TASKS !== 'undefined' ? structuredClone(DEFAULT_OS_TASKS) : [],
+            movedIds: []
+          };
+        }
+      
+        // Override loadOsState & saveOsState so all existing buttons work per-date
+        window.loadOsState = function() {
+          return getDayRecord(osSelectedDate);
+        };
+      
+        window.saveOsState = function() {
+          const store = loadAllDaysStore();
+          store.days[osSelectedDate] = osState;
+          saveAllDaysStore(store);
+        };
+      
+        window.selectPlannerDate = function(dateKey) {
+          if (!dateKey) return;
+          osSelectedDate = dateKey;
+          osState = loadOsState();
+          const banner = document.getElementById('osStatusBanner');
+          if (banner) banner.classList.add('hidden');
+          window.renderOversleptPage();
+        };
+      
+        window.shiftPlannerDay = function(delta) {
+          const d = parseDateKey(osSelectedDate);
+          d.setDate(d.getDate() + delta);
+          window.selectPlannerDate(formatDateKey(d));
+        };
+      
+        window.copyPlannerDayToNext = function() {
+          if (!osState.tasks || !osState.tasks.length) {
+            alert('Add at least one block to this day before copying it!');
+            return;
+          }
+          const nextDate = parseDateKey(osSelectedDate);
+          nextDate.setDate(nextDate.getDate() + 1);
+          const nextKey = formatDateKey(nextDate);
+      
+          const store = loadAllDaysStore();
+          store.days[nextKey] = {
+            wakeTime: osState.wakeTime || '08:30',
+            energy: 100,
+            movedIds: [],
+            tasks: osState.tasks.map((t, i) => ({
+              ...structuredClone(t),
+              id: 'os-' + Date.now() + '-' + i,
+              startMin: t.origStart ?? t.startMin,
+              done: false,
+              deferred: false
+            }))
+          };
+          saveAllDaysStore(store);
+          window.selectPlannerDate(nextKey);
+        };
+      
+        // Wrap renderOversleptPage to also render the Date Bar, 7-Day Strip & Upcoming Pills
+        const baseRenderOverslept = window.renderOversleptPage;
+        window.renderOversleptPage = function() {
+          osState = loadOsState();
+          if (typeof baseRenderOverslept === 'function') baseRenderOverslept();
+      
+          const todayKey = getTodayKey();
+          const selDate = parseDateKey(osSelectedDate);
+          const store = loadAllDaysStore();
+      
+          // Update date picker + subtitle
+          const picker = document.getElementById('osDatePicker');
+          if (picker) picker.value = osSelectedDate;
+      
+          const dateSub = document.getElementById('oversleptDateSub');
+          if (dateSub) {
+            dateSub.textContent = selDate.toLocaleDateString('en-US', {
+              weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            });
+          }
+      
+          // Relative badge (Today / Tomorrow / Past / In X days)
+          const badge = document.getElementById('osDayBadge');
+          if (badge) {
+            const diffDays = Math.round((selDate - parseDateKey(todayKey)) / 86400000);
+            if (diffDays === 0) badge.textContent = '✨ Today';
+            else if (diffDays === 1) badge.textContent = '🌤️ Tomorrow';
+            else if (diffDays === -1) badge.textContent = 'Yesterday';
+            else if (diffDays > 1) badge.textContent = `📅 In ${diffDays} days`;
+            else badge.textContent = `${Math.abs(diffDays)} days ago`;
+          }
+      
+          // Render 7-Day Strip centered around selected week (Mon -> Sun)
+          const strip = document.getElementById('osWeekStrip');
+          if (strip) {
+            const monday = new Date(selDate);
+            const jsDay = monday.getDay(); // 0=Sun..6=Sat
+            monday.setDate(monday.getDate() - (jsDay === 0 ? 6 : jsDay - 1));
+      
+            const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            strip.innerHTML = Array.from({ length: 7 }, (_, i) => {
+              const d = new Date(monday);
+              d.setDate(monday.getDate() + i);
+              const key = formatDateKey(d);
+              const isSel = key === osSelectedDate;
+              const isToday = key === todayKey;
+              const count = (store.days[key]?.tasks || []).length;
+      
+              return `
+                <button type="button" onclick="selectPlannerDate('${key}')" class="py-2 px-1 rounded-2xl border text-center transition flex flex-col items-center gap-0.5 ${
+                  isSel
+                    ? 'bg-primary text-white border-transparent shadow-xs'
+                    : isToday
+                      ? 'border-primary bg-secondary/45 text-ink'
+                      : 'border-ink hover:bg-secondary/50 text-ink'
+                }">
+                  <span class="text-[9px] uppercase tracking-wider ${isSel ? 'text-white/80' : 'text-muted'}">${dayNames[i]}</span>
+                  <span class="font-heading text-lg font-semibold leading-tight">${d.getDate()}</span>
+                  <span class="h-1.5 flex items-center gap-0.5">
+                    ${count ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-primary'}"></span>` : ''}
+                  </span>
+                </button>`;
+            }).join('');
+          }
+      
+          // Render Upcoming Planned Future Days pills (beyond today)
+          const upRow = document.getElementById('osUpcomingDaysRow');
+          if (upRow) {
+            const futureKeys = Object.keys(store.days)
+              .filter(k => k > todayKey && (store.days[k]?.tasks || []).length > 0)
+              .sort()
+              .slice(0, 6);
+      
+            if (futureKeys.length) {
+              upRow.classList.remove('hidden');
+              upRow.classList.add('flex');
+              upRow.innerHTML = `<span class="text-muted mr-1">Planned ahead:</span>` + futureKeys.map(k => {
+                const d = parseDateKey(k);
+                const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const n = store.days[k].tasks.length;
+                return `<button type="button" onclick="selectPlannerDate('${k}')" class="px-2.5 py-0.5 rounded-full border border-ink transition ${k === osSelectedDate ? 'bg-primary text-white border-transparent' : 'hover:bg-secondary'}">${label} (${n})</button>`;
+              }).join('');
+            } else {
+              upRow.classList.add('hidden');
+              upRow.classList.remove('flex');
+            }
+          }
+      
+          // Friendly empty state on blank future days
+          const taskList = document.getElementById('osTaskList');
+          if (taskList && !osState.tasks.length) {
+            taskList.innerHTML = `<p class="text-xs text-muted italic py-3 text-center">Nothing planned for this day yet — add a block above or type it like a text ✨</p>`;
+          }
+        };
       })();
     </script>
   </body>
