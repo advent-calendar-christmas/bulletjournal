@@ -2383,8 +2383,8 @@
                 <p class="text-sm text-muted mt-1">Drop photos, videos, and monthly highlights all year long — then play your 2027 recap reel anytime.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openRecapReel(true)" class="bg-primary px-5 py-2.5 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">🎬 Play 2027 Reel</button>
-                <button type="button" onclick="openRecapReel(false)" class="px-4 py-2.5 rounded-full border border-ink paper-card text-xs font-medium hover:bg-secondary transition">▶ Play This Month</button>
+                <button type="button" onclick="openVideoExportModal()" class="bg-primary px-5 py-2.5 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">✨ Generate 1-Min Video</button>
+                <button type="button" onclick="openRecapReel(true)" class="px-4 py-2.5 rounded-full border border-ink paper-card text-xs font-medium hover:bg-secondary transition">▶ Preview Slideshow</button>
               </div>
             </div>
       
@@ -7472,6 +7472,646 @@
           }
         };
       })();
+    </script>
+    <!-- ==========================================
+     MODAL: 2027 AUTO 1-MINUTE VIDEO GENERATOR
+     ========================================== -->
+    <div id="recapVideoExportModal" class="hidden fixed inset-0 z-[95] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="paper-card rounded-3xl w-full max-w-lg p-6 sm:p-7 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-heading text-2xl font-semibold">🎬 Generate 2027 Recap Video</h3>
+            <p class="text-xs text-muted mt-0.5">Auto-edits your exact photos, videos &amp; captions into a downloadable video (max 60s).</p>
+          </div>
+          <button type="button" onclick="closeVideoExportModal()" class="text-muted hover:text-ink text-sm px-2">✕</button>
+        </div>
+    
+        <!-- Settings -->
+        <div id="vidGenSettings" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-muted font-semibold mb-1">What to Include</label>
+              <select id="vidGenScope" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent">
+                <option value="all">All 2027 Memories</option>
+                <option value="starred">Only ⭐ Starred Favorites</option>
+                <option value="month">Current Month Dump</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-muted font-semibold mb-1">Video Format</label>
+              <select id="vidGenFormat" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent">
+                <option value="vertical">📱 Vertical 9:16 (Reels/TikTok)</option>
+                <option value="landscape">💻 Horizontal 16:9</option>
+              </select>
+            </div>
+          </div>
+    
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-muted font-semibold mb-1">Max Length (sec)</label>
+              <input type="number" id="vidGenMaxSec" value="60" min="10" max="60" class="w-full px-3 py-2 rounded-xl border border-ink bg-transparent font-mono">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-muted font-semibold mb-1">🎵 Background Song (Optional)</label>
+              <input type="file" id="vidGenAudioInput" accept="audio/*" class="w-full text-[11px] text-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-secondary file:text-ink cursor-pointer">
+            </div>
+          </div>
+        </div>
+    
+        <!-- Live Render Preview & Progress -->
+        <div id="vidGenProgressWrap" class="hidden space-y-3">
+          <div class="rounded-2xl overflow-hidden bg-black flex items-center justify-center max-h-[340px]">
+            <canvas id="vidGenCanvas" class="max-h-[340px] max-w-full object-contain"></canvas>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="vidGenStatusText" class="font-medium text-primary">Preparing clips...</span>
+              <span id="vidGenPctText" class="font-mono text-muted">0%</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-secondary overflow-hidden">
+              <div id="vidGenProgressBar" class="h-full bg-primary transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+    
+        <!-- Final Downloadable Video Player -->
+        <div id="vidGenResultWrap" class="hidden space-y-3">
+          <video id="vidGenResultVideo" controls playsinline class="w-full max-h-[360px] rounded-2xl bg-black"></video>
+          <div class="flex items-center justify-between gap-2">
+            <span id="vidGenResultInfo" class="text-xs text-muted">Ready to save!</span>
+            <a id="vidGenDownloadBtn" download="2027-recap.webm" class="bg-primary px-5 py-2 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">⬇️ Download Video</a>
+          </div>
+        </div>
+    
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink">
+          <button type="button" id="vidGenCancelBtn" onclick="cancelVideoGeneration()" class="hidden px-4 py-2 rounded-full border border-red-300 text-red-500 text-xs font-medium">Stop</button>
+          <button type="button" id="vidGenStartBtn" onclick="start2027VideoGeneration()" class="bg-primary px-6 py-2.5 rounded-full text-xs font-medium shadow-sm hover:opacity-90 transition">🎬 Build My 2027 Video</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      /* =========================================================
+         AUTO 1-MINUTE 2027 RECAP VIDEO GENERATOR (Canvas + MediaRecorder)
+         ========================================================= */
+      let vidGenAbort = false;
+      let vidGenRecorder = null;
+      let vidGenAudioCtx = null;
+      
+      function openVideoExportModal() {
+        vidGenAbort = false;
+        document.getElementById('vidGenSettings').classList.remove('hidden');
+        document.getElementById('vidGenProgressWrap').classList.add('hidden');
+        document.getElementById('vidGenResultWrap').classList.add('hidden');
+        document.getElementById('vidGenStartBtn').classList.remove('hidden');
+        document.getElementById('vidGenCancelBtn').classList.add('hidden');
+        document.getElementById('recapVideoExportModal').classList.remove('hidden');
+      }
+      
+      function closeVideoExportModal() {
+        cancelVideoGeneration();
+        document.getElementById('recapVideoExportModal').classList.add('hidden');
+      }
+      
+      function cancelVideoGeneration() {
+        vidGenAbort = true;
+        if (vidGenRecorder && vidGenRecorder.state === 'recording') {
+          try { vidGenRecorder.stop(); } catch (e) {}
+        }
+        if (vidGenAudioCtx) {
+          try { vidGenAudioCtx.close(); } catch (e) {}
+          vidGenAudioCtx = null;
+        }
+      }
+      
+      // Helper: draw image/video with blurred ambient fill + crisp centered media + subtle zoom
+      function drawRecapFrame(ctx, W, H, mediaEl, mediaW, mediaH, zoom, alpha, badgeText, captionText) {
+        ctx.save();
+        ctx.fillStyle = '#14111a';
+        ctx.fillRect(0, 0, W, H);
+      
+        if (mediaEl && mediaW && mediaH) {
+          ctx.globalAlpha = alpha;
+          // 1. Blurred full-bleed background fill
+          const coverScale = Math.max(W / mediaW, H / mediaH) * 1.12;
+          const bw = mediaW * coverScale, bh = mediaH * coverScale;
+          ctx.save();
+          ctx.filter = 'blur(26px) brightness(0.45)';
+          ctx.drawImage(mediaEl, (W - bw) / 2, (H - bh) / 2, bw, bh);
+          ctx.restore();
+      
+          // 2. Crisp foreground media with gentle Ken Burns zoom
+          const fitScale = Math.min(W / mediaW, H / mediaH) * zoom;
+          const fw = mediaW * fitScale, fh = mediaH * fitScale;
+          ctx.drawImage(mediaEl, (W - fw) / 2, (H - fh) / 2, fw, fh);
+        }
+      
+        // 3. Soft bottom gradient for readable captions
+        const grad = ctx.createLinearGradient(0, H * 0.72, 0, H);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.72)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, H * 0.72, W, H * 0.28);
+      
+        // 4. Month pill badge (top-left)
+        if (badgeText) {
+          ctx.font = '600 26px Inter, sans-serif';
+          const tw = ctx.measureText(badgeText).width;
+          const px = 36, py = 44, padX = 20, pillH = 44;
+          ctx.fillStyle = 'rgba(0,0,0,0.52)';
+          ctx.beginPath();
+          ctx.roundRect(px, py, tw + padX * 2, pillH, 999);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, px + padX, py + pillH / 2);
+        }
+      
+        // 5. Caption at bottom
+        if (captionText) {
+          ctx.font = '600 32px Georgia, serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          wrapCanvasText(ctx, captionText, W / 2, H - 56, W - 96, 40);
+          ctx.textAlign = 'left';
+        }
+        ctx.restore();
+      }
+      
+      function drawTitleCard(ctx, W, H, mainText, subText, alpha) {
+        ctx.save();
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#2c2238');
+        bg.addColorStop(1, '#6f4ea8');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+      
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 84px Georgia, serif';
+        ctx.fillText(mainText, W / 2, H / 2 - 28);
+      
+        if (subText) {
+          ctx.font = 'italic 34px Georgia, serif';
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          wrapCanvasText(ctx, subText, W / 2, H / 2 + 48, W - 120, 44);
+        }
+        ctx.restore();
+      }
+      
+      function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+        const words = text.split(' ');
+        let line = '', lines = [];
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        const startY = y - (lines.length - 1) * lineH;
+        lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineH));
+      }
+      
+      function loadImageElement(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+      
+      function loadVideoElement(src) {
+        return new Promise((resolve) => {
+          const v = document.createElement('video');
+          v.crossOrigin = 'anonymous';
+          v.muted = true;
+          v.playsInline = true;
+          v.onloadedmetadata = () => resolve(v);
+          v.onerror = () => resolve(null);
+          v.src = src;
+        });
+      }
+      
+      async function start2027VideoGeneration() {
+        vidGenAbort = false;
+        const scope = document.getElementById('vidGenScope').value;
+        const format = document.getElementById('vidGenFormat').value;
+        const maxSec = Math.min(60, Math.max(10, parseInt(document.getElementById('vidGenMaxSec').value, 10) || 60));
+      
+        // Gather exact items in chronological order
+        let pool = (recapState.items || []).filter(item => {
+          if (scope === 'starred') return item.starred;
+          if (scope === 'month' && recapActiveMonth !== 'all') return item.month === recapActiveMonth;
+          return true;
+        });
+        pool.sort((a, b) => (a.month - b.month) || (a.date || '').localeCompare(b.date || ''));
+      
+        if (!pool.length) {
+          alert('Add at least one photo or video to your 2027 Recap first!');
+          return;
+        }
+      
+        // UI switch to rendering mode
+        document.getElementById('vidGenSettings').classList.add('hidden');
+        document.getElementById('vidGenResultWrap').classList.add('hidden');
+        document.getElementById('vidGenStartBtn').classList.add('hidden');
+        document.getElementById('vidGenProgressWrap').classList.remove('hidden');
+        document.getElementById('vidGenCancelBtn').classList.remove('hidden');
+      
+        const canvas = document.getElementById('vidGenCanvas');
+        const W = format === 'vertical' ? 720 : 1280;
+        const H = format === 'vertical' ? 1280 : 720;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+      
+        // Pacing math: strictly <= maxSec (default 60s)
+        const introDur = 2.4;
+        const outroDur = 2.0;
+        const mediaBudget = Math.max(4, maxSec - introDur - outroDur);
+        const perItemSec = Math.min(3.0, Math.max(0.55, mediaBudget / pool.length));
+        const totalEstSec = Math.min(maxSec, introDur + outroDur + perItemSec * pool.length);
+      
+        // Setup stream + optional background audio
+        const stream = canvas.captureStream(30);
+        const audioFile = document.getElementById('vidGenAudioInput').files[0];
+        let audioSource = null;
+      
+        if (audioFile) {
+          try {
+            vidGenAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const arrBuf = await audioFile.arrayBuffer();
+            const decoded = await vidGenAudioCtx.decodeAudioData(arrBuf);
+            const dest = vidGenAudioCtx.createMediaStreamDestination();
+            audioSource = vidGenAudioCtx.createBufferSource();
+            audioSource.buffer = decoded;
+            audioSource.loop = true;
+            audioSource.connect(dest);
+            dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+          } catch (e) { console.warn('Audio skipped:', e); }
+        }
+      
+        // Pick best browser video MIME type
+        const mimeCandidates = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const chunks = [];
+        vidGenRecorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 4500000 } : undefined);
+        vidGenRecorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      
+        const recordingDone = new Promise(resolve => { vidGenRecorder.onstop = resolve; });
+        vidGenRecorder.start(200);
+        if (audioSource) audioSource.start();
+      
+        const startTime = performance.now();
+        const updateProgress = (label) => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          const pct = Math.min(99, Math.round((elapsed / totalEstSec) * 100));
+          document.getElementById('vidGenStatusText').textContent = `${label} (${elapsed.toFixed(0)}s / ~${Math.round(totalEstSec)}s)`;
+          document.getElementById('vidGenPctText').textContent = pct + '%';
+          document.getElementById('vidGenProgressBar').style.width = pct + '%';
+        };
+      
+        // Helper to animate a segment for `sec` seconds
+        const runFrames = (sec, drawFn) => new Promise(resolve => {
+          const t0 = performance.now();
+          function tick(now) {
+            if (vidGenAbort) return resolve();
+            const p = Math.min(1, (now - t0) / (sec * 1000));
+            drawFn(p);
+            if (p < 1) requestAnimationFrame(tick);
+            else resolve();
+          }
+          requestAnimationFrame(tick);
+        });
+      
+        // 1. Intro Card
+        updateProgress('Rendering intro...');
+        const yearSub = [recapState.yearMeta.word, recapState.yearMeta.song ? '♪ ' + recapState.yearMeta.song : ''].filter(Boolean).join('  ·  ');
+        await runFrames(introDur, (p) => {
+          const alpha = p < 0.2 ? p / 0.2 : p > 0.85 ? (1 - p) / 0.15 : 1;
+          drawTitleCard(ctx, W, H, '2027 Recap', yearSub || 'core memories', alpha);
+        });
+      
+        // 2. Render each exact photo / video clip
+        for (let i = 0; i < pool.length; i++) {
+          if (vidGenAbort) break;
+          const elapsedSoFar = (performance.now() - startTime) / 1000;
+          if (elapsedSoFar >= maxSec - outroDur) break; // hard 60s cap
+      
+          const item = pool[i];
+          const badge = `${RECAP_MONTHS[item.month] || ''} 2027`;
+          const src = await resolveMediaSrc(item);
+          if (!src) continue;
+      
+          updateProgress(`Clip ${i + 1} of ${pool.length} (${badge})`);
+          const clipSec = Math.min(perItemSec, (maxSec - outroDur) - elapsedSoFar);
+          if (clipSec <= 0.2) break;
+      
+          if (item.type === 'video') {
+            const vid = await loadVideoElement(src);
+            if (vid) {
+              vid.currentTime = 0;
+              await vid.play().catch(() => {});
+              const playSec = Math.min(clipSec, vid.duration || clipSec);
+              await runFrames(playSec, (p) => {
+                const alpha = p < 0.12 ? p / 0.12 : p > 0.9 ? (1 - p) / 0.1 : 1;
+                drawRecapFrame(ctx, W, H, vid, vid.videoWidth, vid.videoHeight, 1.0, alpha, badge, item.caption);
+              });
+              vid.pause();
+            }
+          } else {
+            const img = await loadImageElement(src);
+            if (img) {
+              await runFrames(clipSec, (p) => {
+                const alpha = p < 0.15 ? p / 0.15 : p > 0.88 ? (1 - p) / 0.12 : 1;
+                const zoom = 1.0 + p * 0.06; // subtle Ken Burns zoom
+                drawRecapFrame(ctx, W, H, img, img.naturalWidth, img.naturalHeight, zoom, alpha, badge, item.caption);
+              });
+            }
+          }
+        }
+      
+        // 3. Outro Card
+        if (!vidGenAbort) {
+          updateProgress('Finishing outro...');
+          await runFrames(outroDur, (p) => {
+            const alpha = p < 0.25 ? p / 0.25 : p > 0.8 ? (1 - p) / 0.2 : 1;
+            drawTitleCard(ctx, W, H, 'That was 2027 ✨', 'saved forever in my journal', alpha);
+          });
+        }
+      
+        // Stop & assemble final downloadable video
+        if (audioSource) { try { audioSource.stop(); } catch (e) {} }
+        if (vidGenRecorder.state === 'recording') vidGenRecorder.stop();
+        await recordingDone;
+        if (vidGenAudioCtx) { try { vidGenAudioCtx.close(); } catch (e) {} vidGenAudioCtx = null; }
+      
+        if (vidGenAbort) return;
+      
+        const finalMime = vidGenRecorder.mimeType || 'video/webm';
+        const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: finalMime });
+        const url = URL.createObjectURL(blob);
+      
+        document.getElementById('vidGenProgressWrap').classList.add('hidden');
+        document.getElementById('vidGenCancelBtn').classList.add('hidden');
+        document.getElementById('vidGenResultWrap').classList.remove('hidden');
+        document.getElementById('vidGenStartBtn').classList.remove('hidden');
+        document.getElementById('vidGenStartBtn').textContent = '↻ Generate Again';
+      
+        const resultVid = document.getElementById('vidGenResultVideo');
+        resultVid.src = url;
+        const dlBtn = document.getElementById('vidGenDownloadBtn');
+        dlBtn.href = url;
+        dlBtn.download = `yasmina-2027-recap.${ext}`;
+        document.getElementById('vidGenResultInfo').textContent = `Done! (${(blob.size / (1024 * 1024)).toFixed(1)} MB · .${ext})`;
+      }
+    </script>
+    <script>
+      /* =========================================================
+         FIX 1: WORKING "AUTO-GENERATE REAL SPINE" (Canvas 3D Spine)
+         ========================================================= */
+      window.autoGenerateBookSpine = async function() {
+        const btn = document.getElementById('revAutoSpineBtn');
+        const title = (document.getElementById('revTitle')?.value || 'Untitled Book').trim();
+        const author = (document.getElementById('revAuthor')?.value || '').trim();
+        const baseColor = document.getElementById('revSpineColor')?.value || '#8b68c4';
+      
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>✨ Generating spine...</span>';
+        }
+      
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 600;
+          const ctx = canvas.getContext('2d');
+      
+          // Compute light/dark text contrast from spine color
+          const hex = baseColor.replace('#', '');
+          const r = parseInt(hex.slice(0, 2), 16) || 139;
+          const g = parseInt(hex.slice(2, 4), 16) || 104;
+          const b = parseInt(hex.slice(4, 6), 16) || 196;
+          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const inkColor = luminance > 0.62 ? '#231b2e' : '#faf6f0';
+          const accentColor = luminance > 0.62 ? 'rgba(35,27,46,0.35)' : 'rgba(255,245,220,0.45)';
+      
+          // 1. Base spine fill
+          ctx.fillStyle = baseColor;
+          ctx.fillRect(0, 0, 180, 600);
+      
+          // 2. Realistic 3D cylindrical spine shading
+          const grad = ctx.createLinearGradient(0, 0, 180, 0);
+          grad.addColorStop(0.0, 'rgba(0,0,0,0.32)');
+          grad.addColorStop(0.14, 'rgba(255,255,255,0.16)');
+          grad.addColorStop(0.28, 'rgba(255,255,255,0.03)');
+          grad.addColorStop(0.82, 'rgba(0,0,0,0.06)');
+          grad.addColorStop(1.0, 'rgba(0,0,0,0.36)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 180, 600);
+      
+          // 3. Subtle spine crease lines
+          ctx.fillStyle = 'rgba(0,0,0,0.18)';
+          ctx.fillRect(14, 0, 2, 600);
+          ctx.fillRect(164, 0, 2, 600);
+      
+          // 4. Decorative top & bottom foil bands
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 3;
+          [34, 44, 548, 558].forEach(y => {
+            ctx.beginPath();
+            ctx.moveTo(22, y);
+            ctx.lineTo(158, y);
+            ctx.stroke();
+          });
+      
+          // 5. Vertical Title (centered)
+          ctx.save();
+          ctx.translate(90, 285);
+          ctx.rotate(Math.PI / 2);
+          ctx.fillStyle = inkColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+      
+          let fontSize = 36;
+          ctx.font = `700 ${fontSize}px Georgia, "EB Garamond", serif`;
+          while (ctx.measureText(title).width > 340 && fontSize > 16) {
+            fontSize -= 2;
+            ctx.font = `700 ${fontSize}px Georgia, "EB Garamond", serif`;
+          }
+          ctx.fillText(title, 0, 0);
+          ctx.restore();
+      
+          // 6. Author name near bottom
+          if (author) {
+            ctx.save();
+            ctx.translate(90, 495);
+            ctx.rotate(Math.PI / 2);
+            ctx.fillStyle = inkColor;
+            ctx.globalAlpha = 0.85;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            let aSize = 18;
+            ctx.font = `600 ${aSize}px Inter, sans-serif`;
+            const upperAuthor = author.toUpperCase();
+            while (ctx.measureText(upperAuthor).width > 110 && aSize > 10) {
+              aSize -= 1;
+              ctx.font = `600 ${aSize}px Inter, sans-serif`;
+            }
+            ctx.fillText(upperAuthor, 0, 0);
+            ctx.restore();
+          }
+      
+          // 7. Tiny top ornament
+          ctx.fillStyle = inkColor;
+          ctx.globalAlpha = 0.7;
+          ctx.font = '20px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('✦', 90, 24);
+      
+          const dataUrl = canvas.toDataURL('image/png');
+      
+          // Save into your existing book state + update live preview
+          if (typeof updateBookField === 'function') {
+            updateBookField('spineCover', dataUrl);
+          }
+          const prevWrap = document.getElementById('revSpinePreviewWrap');
+          const prevImg = document.getElementById('revSpinePreviewImg');
+          const clearBtn = document.getElementById('revClearSpineBtn');
+          if (prevImg) prevImg.src = dataUrl;
+          if (prevWrap) prevWrap.classList.remove('hidden');
+          if (clearBtn) clearBtn.classList.remove('hidden');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>✨ Auto-Generate Real Spine</span>';
+          }
+        }
+      };
+      
+      /* =========================================================
+         FIX 2: WORKING "AI NUTRITION CHECK-IN" (No Backend Needed)
+         ========================================================= */
+      window.analyzeNutritionDay = async function() {
+        const btn = document.getElementById('nutAnalyzeBtn');
+        const out = document.getElementById('nutAnalysisResult');
+        const listEl = document.getElementById('nutMealsList');
+        if (!out || !listEl) return;
+      
+        // Extract logged food items directly from the visible list
+        const foods = Array.from(listEl.children)
+          .map(el => el.innerText.replace(/[×✕]/g, '').replace(/🍽️|🥗|☕|🥤/g, '').trim())
+          .filter(Boolean);
+      
+        if (!foods.length) {
+          out.innerHTML = `<div class="p-4 rounded-2xl border border-ink bg-secondary/30 text-xs text-muted">Log at least one meal or drink on the left first, then tap Analyze!</div>`;
+          return;
+        }
+      
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>✨ Checking your balance...</span>';
+        }
+      
+        // Short natural pause so the UI feels responsive
+        await new Promise(r => setTimeout(r, 450));
+      
+        const joined = foods.join(' ').toLowerCase();
+        const has = (rx) => rx.test(joined);
+      
+        const hasProtein = has(/chicken|poulet|beef|steak|fish|salmon|tuna|thon|egg|oeuf|tofu|lentil|bean|yogurt|yaourt|cheese|fromage|turkey|shrimp|ham|jambon|protein|meat|viande/);
+        const hasCarb    = has(/noodle|pasta|pâtes|rice|riz|bread|pain|toast|oat|cereal|potato|pomme de terre|fries|wrap|sandwich|bagel|croissant|couscous|quinoa|pizza|burger/);
+        const hasVeg     = has(/salad|salade|broccoli|spinach|carrot|tomato|cucumber|avocado|pepper|onion|courgette|zucchini|veggie|vegetable|légume|soup|soupe|green|bean|pea|mushroom/);
+        const hasFruit   = has(/apple|pomme|banana|banane|berry|berries|strawberry|fraise|orange|grape|mango|peach|pear|fruit|smoothie|kiwi|melon/);
+        const hasCaff    = has(/coffee|café|nescafe|latte|espresso|matcha|cappuccino|energy|redbull|monster|cola|coke/);
+        const hasTreat   = has(/cookie|cake|chocolate|chocolat|candy|ice cream|glace|brownie|pastry|donut|chips|crisp|nutella|sugar|3in1/);
+        const hasWater   = has(/water|eau|tea|thé|tisane|infusion/);
+      
+        const great = [];
+        const missing = [];
+        const nextIdeas = [];
+      
+        if (hasProtein) great.push('Solid protein included — this helps keep your energy steady and keeps you full longer.');
+        else {
+          missing.push('A clear protein source');
+          nextIdeas.push('Add eggs, Greek yogurt, chicken, tuna, or hummus + pita to your next meal.');
+        }
+      
+        if (hasCarb) great.push('Good energy base from carbs to fuel your brain and uni work.');
+        else if (foods.length >= 2) missing.push('Steady complex carbs for lasting energy');
+      
+        if (hasVeg || hasFruit) great.push('Nice job getting some vitamins and fiber in today.');
+        else {
+          missing.push('Fresh veggies or fruit (fiber + micronutrients)');
+          nextIdeas.push('Easy win: toss a handful of cherry tomatoes, cucumber, or a side salad with dinner, or grab an apple/berries.');
+        }
+      
+        if (hasCaff && !hasWater) {
+          missing.push('Extra hydration alongside caffeine');
+          nextIdeas.push('Drink a big glass of water right now to balance out the coffee/caffeine.');
+        }
+      
+        if (hasTreat && !hasVeg) {
+          great.push('Love that you included something you enjoy — zero guilt, balance is about adding, not restricting.');
+        }
+      
+        if (!great.length) great.push('You checked in and logged your day — awareness is already a huge win.');
+        if (!nextIdeas.length) nextIdeas.push('Keep it simple: a balanced dinner with protein + a colorful veggie + a glass of water.');
+      
+        // Score calculation
+        let score = 45;
+        if (hasProtein) score += 20;
+        if (hasCarb) score += 10;
+        if (hasVeg) score += 15;
+        if (hasFruit) score += 10;
+        if (foods.length >= 3) score += 5;
+        score = Math.min(100, score);
+      
+        const tier = score >= 75
+          ? { label: 'Well Balanced', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+          : score >= 55
+            ? { label: 'Good Start', badge: 'bg-amber-100 text-amber-800 border-amber-200' }
+            : { label: 'Needs a Boost', badge: 'bg-rose-100 text-rose-800 border-rose-200' };
+      
+        out.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-ink">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-muted font-semibold block">Daily Balance Score</span>
+                <span class="font-heading text-2xl font-semibold">${score} / 100</span>
+              </div>
+              <span class="px-3 py-1 rounded-full border text-[11px] font-semibold ${tier.badge}">${tier.label}</span>
+            </div>
+      
+            <div class="p-3.5 rounded-2xl bg-secondary/35 border border-ink space-y-1.5">
+              <p class="font-semibold text-primary">✨ What's Great</p>
+              <ul class="list-disc pl-4 space-y-1 text-ink/90">${great.map(g => `<li>${g}</li>`).join('')}</ul>
+            </div>
+      
+            ${missing.length ? `
+            <div class="p-3.5 rounded-2xl border border-ink space-y-1.5">
+              <p class="font-semibold">🌱 What Could Round Out Your Day</p>
+              <ul class="list-disc pl-4 space-y-1 text-muted">${missing.map(m => `<li>${m}</li>`).join('')}</ul>
+            </div>` : ''}
+      
+            <div class="p-3.5 rounded-2xl bg-secondary/20 border border-ink space-y-1.5">
+              <p class="font-semibold">🍽️ Easy Next Meal / Snack Ideas</p>
+              <ul class="list-disc pl-4 space-y-1 text-ink/90">${nextIdeas.map(n => `<li>${n}</li>`).join('')}</ul>
+            </div>
+          </div>
+        `;
+      
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>✨ Analyze My Day &amp; Suggest What to Eat</span>';
+        }
+      };
     </script>
   </body>
 </html>
