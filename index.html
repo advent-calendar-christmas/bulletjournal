@@ -9905,5 +9905,81 @@
         window.addEventListener('load', syncBfLookUI);
       })();
     </script>
+    <script>
+      /* =========================================================
+         AUTO-FILL ALL PUMPKY VET CONTACT FIELDS + CALL/MAPS LINKS
+         ========================================================= */
+      (function forceFillPumpkyVetContact() {
+        function applyVetDefaultsAndUI(shouldSave) {
+          if (typeof state === 'undefined' || typeof DEFAULT_STATE === 'undefined') return;
+          if (!state.pumpky) state.pumpky = {};
+          if (!state.pumpky.vetContact) state.pumpky.vetContact = {};
+      
+          const defaults = DEFAULT_STATE.pumpky?.vetContact || {};
+          let changed = false;
+      
+          Object.keys(defaults).forEach((k) => {
+            if (!(state.pumpky.vetContact[k] || '').trim() && defaults[k]) {
+              state.pumpky.vetContact[k] = defaults[k];
+              changed = true;
+            }
+          });
+      
+          const vc = state.pumpky.vetContact;
+          const inputs = {
+            vetClinicInput: vc.clinic,
+            vetPhoneInput: vc.phone,
+            vetAddressInput: vc.address,
+            vetEmailInput: vc.email,
+            vetHoursInput: vc.hours,
+            vetWebsiteInput: vc.website,
+            vetRdvInput: vc.prendrerdv
+          };
+      
+          Object.entries(inputs).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el && document.activeElement !== el) el.value = val || '';
+          });
+      
+          // Show 📞 Appeler and 🗺️ Maps buttons
+          const callLink = document.getElementById('vetCallLink');
+          if (callLink) {
+            const cleanPhone = (vc.phone || '').replace(/[^\d+]/g, '');
+            if (cleanPhone) {
+              callLink.href = 'tel:' + cleanPhone;
+              callLink.classList.remove('hidden');
+            } else {
+              callLink.classList.add('hidden');
+            }
+          }
+      
+          const mapsLink = document.getElementById('vetMapsLink');
+          if (mapsLink) {
+            const query = [vc.clinic, vc.address].filter(Boolean).join(', ').trim();
+            if (query) {
+              mapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+              mapsLink.classList.remove('hidden');
+            } else {
+              mapsLink.classList.add('hidden');
+            }
+          }
+      
+          if (typeof syncPumpkyVetLinksUI === 'function') syncPumpkyVetLinksUI();
+          if (changed && shouldSave && typeof saveState === 'function') saveState();
+        }
+      
+        const origRenderPumpky = window.renderPumpkyPage;
+        window.renderPumpkyPage = function() {
+          if (typeof origRenderPumpky === 'function') origRenderPumpky();
+          applyVetDefaultsAndUI(false);
+        };
+      
+        window.addEventListener('load', () => {
+          applyVetDefaultsAndUI(true);
+          // Re-apply once more after cloud auto-pull finishes
+          setTimeout(() => applyVetDefaultsAndUI(true), 2000);
+        });
+      })();
+    </script>
   </body>
 </html>
