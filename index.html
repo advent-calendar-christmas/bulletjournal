@@ -2001,9 +2001,9 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-[11px] uppercase tracking-wider text-muted font-semibold">🎨 Our Cartoon Style &amp; Look</span>
                   <select id="bfCartoonStyleSelect" onchange="updateBfCartoonProfile('style', this.value)" class="px-3 py-1 rounded-full border border-ink bg-transparent text-xs focus:outline-none cursor-pointer">
+                    <option value="warm French storybook gouache painting">Storybook Gouache</option>
                     <option value="cozy Studio Ghibli inspired watercolor cartoon illustration">Cozy Watercolor Cartoon</option>
                     <option value="cute pastel chibi kawaii doodle illustration">Cute Pastel Chibi</option>
-                    <option value="warm French storybook gouache painting">Storybook Gouache</option>
                     <option value="minimalist aesthetic soft-line editorial cartoon">Aesthetic Soft-Line</option>
                   </select>
                 </div>
@@ -3144,7 +3144,7 @@
         bfCartoonProfile: {
           me: '',
           him: '',
-          style: 'cozy Studio Ghibli inspired watercolor cartoon illustration'
+          style: 'warm French storybook gouache painting'
         },
         customVibes: [],
         autoMonthlyTheme: true,
@@ -10167,6 +10167,171 @@
         };
       
         window.addEventListener('load', syncBfLookUI);
+      })();
+    </script>
+    <script>
+      /* =========================================================
+         STORYBOOK GOUACHE ART STYLE + GITHUB PAGES API KEY WIRING
+         ========================================================= */
+      (function upgradeStorybookGouacheStyle() {
+        const GOUACHE_STYLE_PROMPT =
+          'hand-painted semi-realistic gouache and watercolor illustration on textured cold-press cotton paper, ' +
+          'delicate fine warm-brown ink and colored-pencil outlines, naturalistic human proportions and expressive warm smiles (not chibi, not 3D, not anime), ' +
+          'rich matte opaque gouache brushstrokes with soft layered shading on hair, skin, and casual everyday clothing, ' +
+          'dreamy blended watercolor wash background with soft golden-hour peach, muted dusty blue, and warm cream tones, ' +
+          'intimate nostalgic French storybook & travel-journal painting aesthetic';
+      
+        // 1. Set this exact style as the Storybook Gouache option & default
+        function applyGouacheDefault() {
+          const sel = document.getElementById('bfCartoonStyleSelect');
+          if (sel) {
+            const opt = Array.from(sel.options).find(o => o.textContent.toLowerCase().includes('gouache'));
+            if (opt) opt.value = GOUACHE_STYLE_PROMPT;
+          }
+          if (typeof state !== 'undefined' && state.bfCartoonProfile) {
+            if (!state.bfCartoonProfile.style || state.bfCartoonProfile.style.includes('gouache') || state.bfCartoonProfile.style.includes('Ghibli')) {
+              state.bfCartoonProfile.style = GOUACHE_STYLE_PROMPT;
+            }
+            if (sel) sel.value = state.bfCartoonProfile.style;
+          }
+        }
+      
+        function getActiveKey() {
+          let key = typeof window.getGeminiApiKey === 'function' ? window.getGeminiApiKey() : '';
+          if (!key && typeof window.promptGeminiApiKey === 'function') key = window.promptGeminiApiKey();
+          return (key || '').trim();
+        }
+      
+        function buildCoupleDesc() {
+          const prof = (state && state.bfCartoonProfile) || {};
+          return [
+            prof.me ? `The young woman looks like: ${prof.me}.` : 'A smiling young woman with natural features.',
+            prof.him ? `The young man looks like: ${prof.him}.` : 'A smiling young man with natural features.'
+          ].join(' ');
+        }
+      
+        // 2. Daily Date Painting (uses your exact gouache style + saved API key)
+        window.generateBoyfriendDayCartoon = async function(day) {
+          const data = getMonthData();
+          const note = data.boyfriendNotes[day];
+          if (!note) { showToast('Add a memory note for this day first!'); return; }
+      
+          const apiKey = getActiveKey();
+          if (!apiKey) return;
+      
+          const btn = document.getElementById('bfCartoonizeBtn');
+          const prevBtnHtml = btn ? btn.innerHTML : '';
+          if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Painting...</span>'; }
+          showToast(`Painting Day ${day} in Storybook Gouache... 🎨`);
+      
+          const style = (state.bfCartoonProfile?.style) || GOUACHE_STYLE_PROMPT;
+          const prompt =
+            `Create a ${style} of a happy young couple on a date: "${note}". ` +
+            `${buildCoupleDesc()} ` +
+            `Candid affectionate pose, warm natural lighting, visible watercolor paper grain, square composition, no text, no words, no borders.`;
+      
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+          };
+      
+          try {
+            const result = await fetchGeminiWithBackoff(apiUrl, payload);
+            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!part?.inlineData?.data) throw new Error('No image returned');
+            const rawUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+            const compressed = await compressDataUrl(rawUrl, 480, 0.82);
+            data.boyfriendCartoons[day] = compressed;
+            saveState();
+            renderBoyfriendPage();
+            showToast(`Day ${day} gouache painting saved ✨`);
+          } catch (err) {
+            console.error('Gouache generation error:', err);
+            showToast('Could not paint right now — check your 🔑 API Key or try again.');
+          } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = prevBtnHtml; }
+          }
+        };
+      
+        // 3. Panoramic Date Mural (uses your exact gouache style + saved API key)
+        window.generateBoyfriendMural = async function() {
+          const scope = (document.getElementById('bfMuralScopeSelect')?.value) || 'month';
+          const data = getMonthData();
+          const moments = [];
+      
+          if (scope === 'all') {
+            Object.keys(state.bujoData || {}).sort().forEach(mk => {
+              const mObj = state.bujoData[mk];
+              if (mObj?.boyfriendNotes) {
+                Object.entries(mObj.boyfriendNotes).forEach(([day, text]) => {
+                  if (text) moments.push(`${mk}-${String(day).padStart(2, '0')}: ${text}`);
+                });
+              }
+            });
+          } else {
+            Object.entries(data.boyfriendNotes || {})
+              .sort((a, b) => Number(a[0]) - Number(b[0]))
+              .forEach(([day, text]) => {
+                if (text) moments.push(`Day ${day}: ${text}`);
+              });
+          }
+      
+          if (!moments.length) {
+            showToast('Add at least one date memory first so I can paint your mural!');
+            return;
+          }
+      
+          const apiKey = getActiveKey();
+          if (!apiKey) return;
+      
+          const btn = document.getElementById('bfMuralBtn');
+          const muralEl = document.getElementById('bfMuralDisplay');
+          if (btn) { btn.disabled = true; btn.textContent = '🎨 Painting mural...'; }
+          if (muralEl) {
+            muralEl.innerHTML = `
+              <div class="p-10 rounded-2xl border border-ink bg-secondary/25 text-center space-y-2 animate-pulse">
+                <span class="text-3xl block">🖌️✨</span>
+                <p class="text-sm font-medium">Painting your gouache mural of ${moments.length} date${moments.length > 1 ? 's' : ''}...</p>
+                <p class="text-xs text-muted">Blending all your memories on textured watercolor paper</p>
+              </div>`;
+          }
+      
+          const style = (state.bfCartoonProfile?.style) || GOUACHE_STYLE_PROMPT;
+          const prompt =
+            `Paint one big, cohesive, panoramic 16:9 ${style} that seamlessly weaves together these romantic date memories of the same young couple across a dreamy illustrated landscape and townscape: ${moments.slice(0, 14).join('; ')}. ` +
+            `${buildCoupleDesc()} ` +
+            `Each scene flows softly into the next with visible watercolor paper grain, golden-hour pastel skies, matte gouache brushwork, and delicate ink linework. No text, no labels, no split panels.`;
+      
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+              imageConfig: { aspectRatio: '16:9' }
+            }
+          };
+      
+          try {
+            const result = await fetchGeminiWithBackoff(apiUrl, payload);
+            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!part?.inlineData?.data) throw new Error('No mural image returned');
+            const rawUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+            const compressed = await compressDataUrl(rawUrl, 1100, 0.84);
+            data.boyfriendMural = compressed;
+            saveState();
+            renderBoyfriendPage();
+            showToast('Your gouache date mural is ready! 🖼️✨');
+          } catch (err) {
+            console.error('Mural gouache error:', err);
+            renderBoyfriendPage();
+            showToast('Could not paint the mural — check your 🔑 API Key or try again.');
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '✨ Paint Our Mural'; }
+          }
+        };
+      
+        window.addEventListener('load', applyGouacheDefault);
       })();
     </script>
   </body>
