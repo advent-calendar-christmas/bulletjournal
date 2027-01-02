@@ -4938,7 +4938,7 @@
         { id: 'weird', label: 'Weird', color: '#f9e09b' }, { id: 'peaceful', label: 'Lucid', color: '#b5d8eb' },
         { id: 'nightmare', label: 'Nightmare', color: '#e898a8' }, { id: 'none', label: 'None', color: '#e6e1eb' }
       ];
-      const GO_TO_DRINKS = ['☕ Iced Coffee', '🍵 Matcha', '🥛 Latte', '🫖 Tea', '⚡ Espresso'];
+      const GO_TO_DRINKS = ['☕ Nescafe', '🍵 Iced Vanilla Matcha', '🧋 Iced Caramel Latte', '🫖 Cappuccino', '🍶 Hot Chocolate'];
   
       function switchBodyTab(tab, shouldSave = true) {
         state.ui.bodyTab = tab;
@@ -8989,6 +8989,311 @@
         } else {
           bindSidebarLinks();
         }
+      })();
+    </script>
+    <script>
+      /* =========================================================
+         ALL-IN-ONE BUG FIX:
+         1. Water, Coffee/Matcha & Period Symptoms
+         2. Spending & Savings (Subscriptions + Pumpky + comma fix)
+         3. Click-to-Erase on Moods, Habits & Trackers + Clear Month button
+         4. Non-editable Mood Key labels (click anywhere to select)
+         ========================================================= */
+      (function applyJournalBugFixes() {
+      
+        // --- 1. FIX WATER, COFFEE/MATCHA & PERIOD SYMPTOMS ---
+        window.cycleWaterDay = function(d) {
+          const data = getMonthData();
+          if (!data.water) data.water = {};
+          const cur = parseInt(data.water[d] || 0, 10);
+          data.water[d] = cur >= 8 ? 0 : cur + 1;
+          saveState();
+          renderBodyTrackers();
+        };
+      
+        window.cycleCoffeeDay = function(d) {
+          const data = getMonthData();
+          if (!data.coffee) data.coffee = {};
+          const cur = parseInt(data.coffee[d] || 0, 10);
+          data.coffee[d] = cur >= 5 ? 0 : cur + 1;
+          saveState();
+          renderBodyTrackers();
+        };
+      
+        window.togglePeriodSymptom = function(sym) {
+          const data = getMonthData();
+          const d = state.ui.selectedPeriodDay || 1;
+          if (!data.periodSymptoms) data.periodSymptoms = {};
+          if (!Array.isArray(data.periodSymptoms[d])) data.periodSymptoms[d] = [];
+          const idx = data.periodSymptoms[d].indexOf(sym);
+          if (idx > -1) data.periodSymptoms[d].splice(idx, 1);
+          else data.periodSymptoms[d].push(sym);
+          saveState();
+          renderBodyTrackers();
+        };
+      
+        // --- 2. FIX CLICK-TO-ERASE (UNPAINT / UNCHECK) ON ALL TRACKERS ---
+        window.toggleMoodDay = function(day) {
+          const data = getMonthData();
+          if (data.moods[day] === state.ui.activeMoodId) delete data.moods[day];
+          else data.moods[day] = state.ui.activeMoodId;
+          saveState();
+          renderMoodTracker();
+        };
+      
+        window.toggleHabitDay = function(id, d) {
+          const data = getMonthData();
+          if (!data.habits[id]) data.habits[id] = {};
+          if (data.habits[id][d]) delete data.habits[id][d];
+          else data.habits[id][d] = true;
+          saveState();
+          renderHabitsTracker();
+        };
+      
+        window.toggleSleepDay = function(d) {
+          const o = getMonthData().sleep;
+          if (o[d] === state.ui.activeSleepKey) delete o[d]; else o[d] = state.ui.activeSleepKey;
+          saveState(); renderBodyTrackers();
+        };
+        window.toggleShowerDay = function(d) {
+          const o = getMonthData().shower;
+          if (o[d] === state.ui.activeShowerKey) delete o[d]; else o[d] = state.ui.activeShowerKey;
+          saveState(); renderBodyTrackers();
+        };
+        window.toggleStepsDay = function(d) {
+          const o = getMonthData().steps;
+          if (o[d] === state.ui.activeStepsKey) delete o[d]; else o[d] = state.ui.activeStepsKey;
+          saveState(); renderBodyTrackers();
+        };
+        window.togglePeriodDay = function(d) {
+          state.ui.selectedPeriodDay = d;
+          const o = getMonthData().period;
+          if (o[d] === state.ui.activePeriodKey) delete o[d]; else o[d] = state.ui.activePeriodKey;
+          saveState(); renderBodyTrackers();
+        };
+        window.toggleScreenDay = function(d) {
+          const o = getMonthData().screenTime;
+          if (o[d] === state.ui.activeScreenKey) delete o[d]; else o[d] = state.ui.activeScreenKey;
+          saveState(); renderLifeTrackers();
+        };
+        window.toggleWeatherDay = function(d) {
+          const o = getMonthData().weather;
+          if (o[d] === state.ui.activeWeatherKey) delete o[d]; else o[d] = state.ui.activeWeatherKey;
+          saveState(); renderLifeTrackers();
+        };
+        window.toggleDreamDay = function(d) {
+          const data = getMonthData();
+          state.ui.selectedDreamDay = d;
+          if (data.dreams[d] === state.ui.activeDreamKey) delete data.dreams[d];
+          else data.dreams[d] = state.ui.activeDreamKey;
+          saveState(); renderLifeTrackers();
+        };
+        window.toggleBoyfriendDay = function(d) {
+          const data = getMonthData();
+          const activeKey = state.ui.activeBfKey || 'saw';
+          if (data.boyfriend[d] === activeKey) delete data.boyfriend[d];
+          else data.boyfriend[d] = activeKey;
+          state.ui.selectedBfDay = d;
+          saveState(); renderBoyfriendPage();
+        };
+      
+        // --- 3. FIX MOOD KEY (NON-EDITABLE LABELS + CLEAR MONTH BUTTON) ---
+        const origRenderMood = window.renderMoodTracker;
+        window.renderMoodTracker = function() {
+          if (typeof origRenderMood === 'function') origRenderMood();
+      
+          // Replace editable text inputs with plain clickable labels
+          const keyList = document.getElementById('moodKeyList');
+          if (keyList && Array.isArray(state.moodKey)) {
+            keyList.innerHTML = state.moodKey.map(item => {
+              const active = state.ui.activeMoodId === item.id;
+              return `
+                <div onclick="selectActiveMood('${item.id}')" class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer transition select-none ${active ? 'border-2 bg-secondary/70 shadow-xs' : 'border-ink hover:bg-secondary/30'}" style="${active ? 'border-color: var(--accent-primary)' : ''}">
+                  <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                    <input type="color" value="${item.color}" onclick="event.stopPropagation()" oninput="updateMoodKeyColor('${item.id}', this.value)" class="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent flex-shrink-0" title="Change color" />
+                    <span class="text-sm font-medium truncate">${item.label}</span>
+                  </div>
+                  ${state.moodKey.length > 2 ? `<button type="button" onclick="event.stopPropagation(); deleteMoodKey('${item.id}')" class="text-xs text-muted hover:text-red-500 px-1.5">✕</button>` : ''}
+                </div>`;
+            }).join('');
+          }
+      
+          // Add a clean "Clear Month" button right across from the shape badge
+          const badge = document.getElementById('moodShapeBadge');
+          if (badge && badge.parentElement && !document.getElementById('moodClearMonthBtn')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'moodClearMonthBtn';
+            btn.className = 'text-xs px-3 py-1 rounded-full border border-ink text-muted hover:text-red-500 hover:bg-secondary transition';
+            btn.textContent = '↺ Clear Month';
+            btn.onclick = () => {
+              askConfirm('Reset Month Moods?', 'Clear all painted days & reflection for this month?', () => {
+                const d = getMonthData();
+                d.moods = {};
+                d.moodReflection = '';
+                saveState();
+                renderMoodTracker();
+                showToast('Month cleared ✨');
+              });
+            };
+            badge.parentElement.appendChild(btn);
+          }
+        };
+      
+        // --- 4. FIX ALL SPENDING & SAVINGS ADD BUTTONS ---
+        function parseEuro(val) {
+          return parseFloat(String(val || '').replace(',', '.').trim());
+        }
+      
+        window.addSubscriptionItem = function() {
+          const nameEl = document.getElementById('finSubNameInput');
+          const amtEl = document.getElementById('finSubAmtInput');
+          const dayEl = document.getElementById('finSubDayInput');
+          const name = (nameEl?.value || '').trim();
+          const amount = parseEuro(amtEl?.value) || 0;
+          const day = (dayEl?.value || '').trim();
+          if (!name) { showToast('Enter a subscription name!'); return; }
+          if (!Array.isArray(state.subscriptions)) state.subscriptions = [];
+          state.subscriptions.push({ id: 'sub-' + Date.now(), name, amount, day });
+          nameEl.value = ''; amtEl.value = ''; dayEl.value = '';
+          saveState();
+          renderFinancePage();
+          showToast(`Added ${name} ✨`);
+        };
+      
+        window.deleteSubscriptionItem = function(id) {
+          state.subscriptions = (state.subscriptions || []).filter(s => s.id !== id);
+          saveState();
+          renderFinancePage();
+        };
+      
+        window.addPumpkyExpense = function() {
+          const catEl = document.getElementById('finPumpkyCatInput');
+          const amtEl = document.getElementById('finPumpkyAmtInput');
+          const noteEl = document.getElementById('finPumpkyNoteInput');
+          const cat = catEl?.value || 'Other';
+          const amount = parseEuro(amtEl?.value);
+          const note = (noteEl?.value || '').trim();
+          if (isNaN(amount) || amount <= 0) { showToast('Enter an amount for Pumpky!'); return; }
+          if (!state.pumpky) state.pumpky = { vetAppts: [], expenses: [] };
+          if (!Array.isArray(state.pumpky.expenses)) state.pumpky.expenses = [];
+          state.pumpky.expenses.unshift({
+            id: 'pexp-' + Date.now(),
+            monthKey: getMonthKey(),
+            cat,
+            amount,
+            note
+          });
+          amtEl.value = ''; noteEl.value = '';
+          saveState();
+          renderFinancePage();
+          showToast(`Logged €${amount.toFixed(2)} for Pumpky 🐾`);
+        };
+      
+        window.deletePumpkyExpense = function(id) {
+          if (!state.pumpky || !Array.isArray(state.pumpky.expenses)) return;
+          state.pumpky.expenses = state.pumpky.expenses.filter(e => e.id !== id);
+          saveState();
+          renderFinancePage();
+        };
+      
+        // Make existing Savings, Bills & Daily Spend buttons support commas too
+        window.addSavingsEntry = function() {
+          const amt = parseEuro(document.getElementById('finSaveAmtInput')?.value);
+          const note = (document.getElementById('finSaveNoteInput')?.value || '').trim();
+          if (isNaN(amt) || amt <= 0) { showToast('Enter an amount to save!'); return; }
+          getMonthData().savingsLogs.unshift({ id: 'sav-' + Date.now(), amount: amt, note });
+          document.getElementById('finSaveAmtInput').value = '';
+          document.getElementById('finSaveNoteInput').value = '';
+          saveState(); renderFinancePage(); showToast(`Saved €${amt.toFixed(2)} ✨`);
+        };
+      
+        window.addBillItem = function() {
+          const name = (document.getElementById('finBillNameInput')?.value || '').trim();
+          const amount = parseEuro(document.getElementById('finBillAmtInput')?.value) || 0;
+          const due = (document.getElementById('finBillDueInput')?.value || '').trim();
+          if (!name) { showToast('Enter what you have to pay!'); return; }
+          getMonthData().bills.push({ id: 'bill-' + Date.now(), name, amount, due, paid: false });
+          document.getElementById('finBillNameInput').value = '';
+          document.getElementById('finBillAmtInput').value = '';
+          document.getElementById('finBillDueInput').value = '';
+          saveState(); renderFinancePage();
+        };
+      
+        window.logDailyExpense = function() {
+          const days = getDaysInMonth(state.ui.year, state.ui.month);
+          const d = state.ui.selectedFinanceDay || 1;
+          const amt = parseEuro(document.getElementById('finSpendAmtInput')?.value);
+          const note = (document.getElementById('finSpendNoteInput')?.value || '').trim();
+          if (isNaN(amt) || amt <= 0) { showToast('Enter an expense amount!'); return; }
+          const data = getMonthData();
+          data.expenses.push({ id: 'exp-' + Date.now(), day: d, amount: amt, note });
+          delete data.noSpendDays[d];
+          document.getElementById('finSpendAmtInput').value = '';
+          document.getElementById('finSpendNoteInput').value = '';
+          state.ui.selectedFinanceDay = getNextUnloggedDay(days, day => data.expenses.some(e => e.day === day) || !!data.noSpendDays[day]);
+          saveState(); renderFinancePage(); showToast(`Logged €${amt.toFixed(2)} for Day ${d}`);
+        };
+      
+        // Render Subscriptions + Pumpky Spending whenever Finance page renders
+        const origRenderFinance = window.renderFinancePage;
+        window.renderFinancePage = function() {
+          if (typeof origRenderFinance === 'function') origRenderFinance();
+      
+          // Monthly Subscriptions
+          const subs = Array.isArray(state.subscriptions) ? state.subscriptions : [];
+          const subsTotal = subs.reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+          const subsBadge = document.getElementById('finSubsTotalBadge');
+          const subsList = document.getElementById('finSubsList');
+          if (subsBadge) subsBadge.textContent = `€${subsTotal.toFixed(2)} / mo`;
+          if (subsList) {
+            subsList.innerHTML = subs.length
+              ? subs.map(s => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-secondary/40 text-xs">
+                  <span><strong>${s.name}</strong> ${s.day ? `<span class="text-muted">(${s.day})</span>` : ''}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold">€${parseFloat(s.amount || 0).toFixed(2)}</span>
+                    <button type="button" onclick="deleteSubscriptionItem('${s.id}')" class="text-muted hover:text-red-500">✕</button>
+                  </div>
+                </div>`).join('')
+              : '<p class="text-xs text-muted italic">No monthly subscriptions added yet.</p>';
+          }
+      
+          // Pumpky Spending
+          const pExps = Array.isArray(state.pumpky?.expenses) ? state.pumpky.expenses : [];
+          const mk = getMonthKey();
+          const monthTotal = pExps.filter(e => e.monthKey === mk).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+          const allTotal = pExps.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+          const pmBadge = document.getElementById('finPumpkyMonthBadge');
+          const paBadge = document.getElementById('finPumpkyAllBadge');
+          const pCats = document.getElementById('finPumpkyCatTotals');
+          const pList = document.getElementById('finPumpkyList');
+      
+          if (pmBadge) pmBadge.textContent = `€${monthTotal.toFixed(2)} this mo`;
+          if (paBadge) paBadge.textContent = `All-time: €${allTotal.toFixed(2)}`;
+          if (pCats) {
+            const byCat = {};
+            pExps.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (parseFloat(e.amount) || 0); });
+            pCats.innerHTML = Object.entries(byCat).map(([c, tot]) =>
+              `<span class="px-2.5 py-0.5 rounded-full bg-secondary/60 text-ink">${c}: <strong>€${tot.toFixed(2)}</strong></span>`
+            ).join('');
+          }
+          if (pList) {
+            pList.innerHTML = pExps.length
+              ? pExps.map(e => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-secondary/40 text-xs">
+                  <span><strong>${e.cat}</strong> · €${parseFloat(e.amount || 0).toFixed(2)} ${e.note ? '— ' + e.note : ''}</span>
+                  <button type="button" onclick="deletePumpkyExpense('${e.id}')" class="text-muted hover:text-red-500">✕</button>
+                </div>`).join('')
+              : '<p class="text-xs text-muted italic">No Pumpky expenses logged yet.</p>';
+          }
+        };
+      
+        // Re-render current view on load so fixes apply immediately
+        window.addEventListener('load', () => {
+          if (state.ui?.page === 'mood') window.renderMoodTracker();
+          if (state.ui?.page === 'finance') window.renderFinancePage();
+        });
       })();
     </script>
   </body>
