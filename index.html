@@ -9296,5 +9296,153 @@
         });
       })();
     </script>
+    <script>
+      /* =========================================================
+         MIX & MATCH DRINKS PER DAY (Coffees & Matcha Upgrade)
+         ========================================================= */
+      (function upgradeMixedDrinksTracker() {
+        const DRINK_OPTIONS = [
+          '☕ Iced Coffee',
+          '🍵 Matcha',
+          '🥛 Latte',
+          '🫖 Tea',
+          '⚡ Espresso',
+          '↩️ Remove'
+        ];
+      
+        function getDayDrinks(data, d) {
+          if (!data.coffee) data.coffee = {};
+          const val = data.coffee[d];
+          if (Array.isArray(val)) return val;
+          // Convert any old number-based logs automatically
+          if (typeof val === 'number' && val > 0) {
+            const fallback = (state.ui.goToDrink || '☕ Iced Coffee').split(' ')[0] || '☕';
+            return Array(val).fill(fallback);
+          }
+          return [];
+        }
+      
+        window.cycleCoffeeDay = function(d) {
+          const data = getMonthData();
+          const list = [...getDayDrinks(data, d)];
+          const selected = state.ui.goToDrink || '☕ Iced Coffee';
+      
+          if (selected.startsWith('↩️')) {
+            list.pop(); // Remove the last drink added to this day
+          } else if (list.length < 6) {
+            const icon = selected.split(' ')[0] || '☕';
+            list.push(icon);
+          } else {
+            showToast('Max 6 drinks per day (use ↩️ Remove to undo)');
+            return;
+          }
+      
+          if (list.length) data.coffee[d] = list;
+          else delete data.coffee[d];
+      
+          saveState();
+          renderBodyTrackers();
+        };
+      
+        const origRenderBody = window.renderBodyTrackers;
+        window.renderBodyTrackers = function() {
+          if (typeof origRenderBody === 'function') origRenderBody();
+      
+          const days = getDaysInMonth(state.ui.year, state.ui.month);
+          const data = getMonthData();
+          const activeDrink = state.ui.goToDrink || '☕ Iced Coffee';
+      
+          // Render drink picker pills + ↩️ Remove button
+          const pickerEl = document.getElementById('goToDrinkPicker');
+          if (pickerEl) {
+            pickerEl.innerHTML = DRINK_OPTIONS.map(dr => {
+              const isActive = activeDrink === dr;
+              const isUndo = dr.startsWith('↩️');
+              return `
+                <button type="button" onclick="setGoToDrink('${dr}')"
+                  class="px-3 py-1 rounded-full text-[11px] border transition ${
+                    isActive
+                      ? (isUndo ? 'bg-red-500 text-white border-transparent' : 'bg-primary text-white border-transparent')
+                      : 'border-ink hover:bg-secondary'
+                  }">${dr}</button>`;
+            }).join('');
+          }
+      
+          // Render 1–31 grid with exact mixed drink icons per day
+          const gridEl = document.getElementById('coffeeGrid');
+          let totalCups = 0;
+          const countsByIcon = {};
+          let html = '';
+      
+          for (let d = 1; d <= days; d++) {
+            const list = getDayDrinks(data, d);
+            totalCups += list.length;
+            list.forEach(ic => { countsByIcon[ic] = (countsByIcon[ic] || 0) + 1; });
+      
+            const displayIcons = list.length <= 3
+              ? list.join('')
+              : list.slice(0, 3).join('') + `+${list.length - 3}`;
+      
+            html += `
+              <button type="button" onclick="cycleCoffeeDay(${d})" title="Day ${d}: ${list.length ? list.join(' ') : 'No drinks'}"
+                class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs font-medium hover:scale-105 transition ${list.length ? 'bg-secondary' : ''}">
+                <span>${d}</span>
+                <span class="text-[10px] leading-none mt-0.5">${displayIcons}</span>
+              </button>`;
+          }
+      
+          if (gridEl) gridEl.innerHTML = html;
+      
+          // Update badge with total + mini breakdown (e.g., "4 cups · 2☕ 2🍵")
+          const badgeEl = document.getElementById('coffeeTotalBadge');
+          if (badgeEl) {
+            const breakdown = Object.entries(countsByIcon).map(([ic, n]) => `${n}${ic}`).join(' ');
+            badgeEl.textContent = breakdown ? `${totalCups} cups · ${breakdown}` : '0 cups';
+          }
+        };
+      })();
+    </script>
+    <script>
+      /* =========================================================
+         INCLUDE SUBSCRIPTIONS, PUMPKY & PAID BILLS IN SPENT TOTAL
+         ========================================================= */
+      (function fixMonthlySpentTotal() {
+        const prevRenderFinance = window.renderFinancePage;
+      
+        window.renderFinancePage = function() {
+          if (typeof prevRenderFinance === 'function') prevRenderFinance();
+      
+          const data = getMonthData();
+          const mk = getMonthKey();
+      
+          const dailySpent = (data.expenses || []).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+          const subsTotal = (state.subscriptions || []).reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+          const pumpkyMonth = (state.pumpky?.expenses || [])
+            .filter(e => !e.monthKey || e.monthKey === mk)
+            .reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+          const paidBills = (data.bills || [])
+            .filter(b => b.paid)
+            .reduce((s, b) => s + (parseFloat(b.amount) || 0), 0);
+      
+          const grandTotal = dailySpent + subsTotal + pumpkyMonth + paidBills;
+      
+          const spentEl = document.getElementById('finSpentCounter');
+          if (spentEl) spentEl.textContent = `€${grandTotal.toFixed(2)}`;
+      
+          const noSpendCount = Object.values(data.noSpendDays || {}).filter(Boolean).length;
+          const parts = [`${noSpendCount} no-spend day${noSpendCount === 1 ? '' : 's'} ✨`];
+          if (subsTotal > 0) parts.push(`Subs €${subsTotal.toFixed(2)}`);
+          if (pumpkyMonth > 0) parts.push(`Pumpky €${pumpkyMonth.toFixed(2)}`);
+          if (paidBills > 0) parts.push(`Bills €${paidBills.toFixed(2)}`);
+      
+          const subEl = document.getElementById('finNoSpendSub');
+          if (subEl) subEl.textContent = parts.join(' · ');
+        };
+      
+        window.addEventListener('load', () => {
+          if (state.ui?.page === 'finance') window.renderFinancePage();
+        });
+      })();
+    </script>
   </body>
 </html>
