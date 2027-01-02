@@ -9444,5 +9444,281 @@
         });
       })();
     </script>
+    <script>
+      /* =========================================================
+         DATE-CONNECTED SPENDING, SUBS, PUMPKY & BILLS ENGINE
+         ========================================================= */
+      (function connectFinanceByDate() {
+        // Parse day number (1-31) from "04/01", "Jan 30", "15th", "2027-01-04", or "15"
+        function parseDueDay(text, maxDays) {
+          const s = String(text || '').trim();
+          if (!s) return null;
+      
+          // 1. ISO date: 2027-01-04
+          let m = s.match(/\b\d{4}-(\d{1,2})-(\d{1,2})\b/);
+          if (m) return Math.min(maxDays, Math.max(1, parseInt(m[2], 10)));
+      
+          // 2. French DD/MM or DD/MM/YYYY (e.g., 04/01 -> day 4)
+          m = s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/);
+          if (m) return Math.min(maxDays, Math.max(1, parseInt(m[1], 10)));
+      
+          // 3. Month name + day (e.g., "Jan 30", "Jan 2") or day + month ("30 Jan")
+          m = s.match(/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i)
+           || s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\b/i);
+          if (m) return Math.min(maxDays, Math.max(1, parseInt(m[1], 10)));
+      
+          // 4. Plain day or ordinal ("15th", "5")
+          m = s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\b/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n >= 1 && n <= 31) return Math.min(maxDays, n);
+          }
+          return null;
+        }
+      
+        // Determine whether a day in the currently viewed month is today or in the past
+        function isDayDueOrPast(dayNum) {
+          if (!dayNum) return true;
+          const now = new Date();
+          const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const itemDate = new Date(state.ui.year, state.ui.month, dayNum);
+          return itemDate <= todayStart;
+        }
+      
+        function getOverrides(data) {
+          if (!data.paidOverrides) data.paidOverrides = {};
+          return data.paidOverrides;
+        }
+      
+        window.toggleUnifiedBillPaid = function(sourceType, id, currentPaid) {
+          const data = getMonthData();
+          if (sourceType === 'bill') {
+            const b = (data.bills || []).find(x => x.id === id);
+            if (b) {
+              b.paid = !currentPaid;
+              b.manualPaid = true;
+            }
+          } else {
+            const overrides = getOverrides(data);
+            overrides[sourceType + ':' + id] = !currentPaid;
+          }
+          saveState();
+          window.renderFinancePage();
+        };
+      
+        const baseRenderFinance = window.renderFinancePage;
+      
+        window.renderFinancePage = function() {
+          if (typeof baseRenderFinance === 'function') baseRenderFinance();
+      
+          const days = getDaysInMonth(state.ui.year, state.ui.month);
+          const data = getMonthData();
+          const mk = getMonthKey();
+          const overrides = getOverrides(data);
+          const monthShort = (typeof MONTHS_SHORT !== 'undefined' ? MONTHS_SHORT[state.ui.month] : '') || '';
+          const selDay = Math.min(days, Math.max(1, state.ui.selectedFinanceDay || 1));
+      
+          // Build ONE unified list of all scheduled obligations (Bills + Subs + Pumpky)
+          const unified = [];
+      
+          // 1. Manual Bills ("What I Have to Pay")
+          (data.bills || []).forEach(b => {
+            const dueDay = parseDueDay(b.due, days);
+            const isPaid = b.manualPaid
+              ? !!b.paid
+              : (dueDay ? isDayDueOrPast(dueDay) : !!b.paid);
+            unified.push({
+              source: 'bill',
+              id: b.id,
+              name: b.name,
+              amount: parseFloat(b.amount) || 0,
+              dueDay,
+              dueLabel: dueDay ? `${monthShort} ${dueDay}` : (b.due || ''),
+              paid: isPaid,
+              badge: '🧾 Bill',
+              canDelete: true
+            });
+          });
+      
+          // 2. Monthly Subscriptions (recur every month on their day)
+          (state.subscriptions || []).forEach(s => {
+            const dueDay = parseDueDay(s.day, days);
+            const ovKey = 'sub:' + s.id;
+            const isPaid = (ovKey in overrides)
+              ? !!overrides[ovKey]
+              : (dueDay ? isDayDueOrPast(dueDay) : true);
+            unified.push({
+              source: 'sub',
+              id: s.id,
+              name: s.name,
+              amount: parseFloat(s.amount) || 0,
+              dueDay,
+              dueLabel: dueDay ? `${monthShort} ${dueDay}` : (s.day || 'Monthly'),
+              paid: isPaid,
+              badge: '🔄 Sub',
+              canDelete: false
+            });
+          });
+      
+          // 3. Pumpky Spending for this month
+          (state.pumpky?.expenses || [])
+            .filter(e => !e.monthKey || e.monthKey === mk)
+            .forEach(p => {
+              const dueDay = parseDueDay(p.note, days);
+              const ovKey = 'pumpky:' + p.id;
+              const isPaid = (ovKey in overrides)
+                ? !!overrides[ovKey]
+                : (dueDay ? isDayDueOrPast(dueDay) : true);
+              unified.push({
+                source: 'pumpky',
+                id: p.id,
+                name: `Pumpky: ${p.cat}${p.note ? ' (' + p.note + ')' : ''}`,
+                amount: parseFloat(p.amount) || 0,
+                dueDay,
+                dueLabel: dueDay ? `${monthShort} ${dueDay}` : 'Logged',
+                paid: isPaid,
+                badge: '🐾 Pumpky',
+                canDelete: false
+              });
+            });
+      
+          // Sort: unpaid first, then chronologically by due day
+          unified.sort((a, b) => {
+            if (a.paid !== b.paid) return a.paid ? 1 : -1;
+            return (a.dueDay || 99) - (b.dueDay || 99);
+          });
+      
+          // --- UPDATE TOP COUNTERS ---
+          const dailySpent = (data.expenses || []).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+          const paidScheduled = unified.filter(u => u.paid).reduce((s, u) => s + u.amount, 0);
+          const unpaidItems = unified.filter(u => !u.paid);
+          const totalLeftToPay = unpaidItems.reduce((s, u) => s + u.amount, 0);
+          const totalSpentThisMonth = dailySpent + paidScheduled;
+      
+          const spentEl = document.getElementById('finSpentCounter');
+          if (spentEl) spentEl.textContent = `€${totalSpentThisMonth.toFixed(2)}`;
+      
+          const noSpendCount = Object.values(data.noSpendDays || {}).filter(Boolean).length;
+          const paidSubCount = unified.filter(u => u.paid).length;
+          const subEl = document.getElementById('finNoSpendSub');
+          if (subEl) {
+            subEl.textContent = `${noSpendCount} no-spend day${noSpendCount === 1 ? '' : 's'} ✨`
+              + (paidSubCount ? ` · ${paidSubCount} scheduled paid (€${paidScheduled.toFixed(2)})` : '');
+          }
+      
+          const toPayEl = document.getElementById('finToPayCounter');
+          const billsSubEl = document.getElementById('finBillsCountSub');
+          if (toPayEl) toPayEl.textContent = `€${totalLeftToPay.toFixed(2)}`;
+          if (billsSubEl) {
+            billsSubEl.textContent = `${unpaidItems.length} upcoming / unpaid item${unpaidItems.length === 1 ? '' : 's'}`;
+          }
+      
+          // --- RENDER UNIFIED "WHAT I HAVE TO PAY" CHECKLIST ---
+          const billsListEl = document.getElementById('finBillsList');
+          if (billsListEl) {
+            billsListEl.innerHTML = unified.length
+              ? unified.map(u => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-ink text-xs ${u.paid ? 'opacity-65 bg-secondary/20' : ''}">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" ${u.paid ? 'checked' : ''} onchange="toggleUnifiedBillPaid('${u.source}', '${u.id}', ${u.paid})" class="rounded flex-shrink-0 cursor-pointer" />
+                    <div class="min-w-0">
+                      <span class="${u.paid ? 'line-through text-muted' : 'font-medium'} block truncate">${u.name}</span>
+                      <div class="flex items-center gap-1.5 mt-0.5 text-[10px]">
+                        <span class="px-1.5 py-0.5 rounded-full bg-secondary/70 text-ink">${u.badge}</span>
+                        ${u.dueLabel ? `<span class="text-muted">${u.paid ? 'Paid · ' : 'Due '}${u.dueLabel}</span>` : ''}
+                      </div>
+                    </div>
+                  </label>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="font-semibold ${u.paid ? 'text-muted line-through' : 'text-primary'}">€${u.amount.toFixed(2)}</span>
+                    ${u.canDelete ? `<button type="button" onclick="deleteBillItem('${u.id}')" class="text-muted hover:text-red-500">✕</button>` : ''}
+                  </div>
+                </div>`).join('')
+              : '<p class="text-xs text-muted italic">Nothing to pay listed yet.</p>';
+          }
+      
+          // --- UPDATE DAILY SPENDING CALENDAR WITH SCHEDULED DATES ---
+          const dayPaidTotals = {};
+          const dayUpcomingTotals = {};
+      
+          (data.expenses || []).forEach(e => {
+            dayPaidTotals[e.day] = (dayPaidTotals[e.day] || 0) + (parseFloat(e.amount) || 0);
+          });
+          unified.forEach(u => {
+            if (!u.dueDay) return;
+            if (u.paid) dayPaidTotals[u.dueDay] = (dayPaidTotals[u.dueDay] || 0) + u.amount;
+            else dayUpcomingTotals[u.dueDay] = (dayUpcomingTotals[u.dueDay] || 0) + u.amount;
+          });
+      
+          const gridEl = document.getElementById('finDailyGrid');
+          if (gridEl) {
+            let gridHtml = '';
+            for (let d = 1; d <= days; d++) {
+              const paidAmt = dayPaidTotals[d] || 0;
+              const upAmt = dayUpcomingTotals[d] || 0;
+              const isNoSpend = !!(data.noSpendDays && data.noSpendDays[d]) && paidAmt === 0;
+              let style = '';
+      
+              if (paidAmt > 0) {
+                const bg = paidAmt < 20 ? '#f9e09b' : paidAmt <= 50 ? '#f4b69c' : '#e898a8';
+                style = `background-color:${bg}; color:#221d29; border-color:${bg};`;
+              } else if (isNoSpend) {
+                style = 'background-color:#b8e0c2; color:#221d29; border-color:#b8e0c2;';
+              } else if (upAmt > 0) {
+                style = 'border-style:dashed; border-color:var(--accent-primary); background-color:color-mix(in srgb, var(--accent-secondary) 45%, transparent);';
+              }
+      
+              const ring = d === selDay ? 'active-day-ring' : '';
+              const subLabel = paidAmt > 0
+                ? `€${Math.round(paidAmt)}${upAmt > 0 ? '+' : ''}`
+                : upAmt > 0
+                  ? `📅€${Math.round(upAmt)}`
+                  : isNoSpend ? '✨' : '';
+      
+              gridHtml += `<button type="button" onclick="selectFinanceDay(${d})" style="${style}" class="h-12 rounded-xl border border-ink flex flex-col items-center justify-center text-xs font-medium transition hover:scale-105 ${ring}">
+                <span>${d}</span>
+                <span class="text-[9px] leading-none">${subLabel}</span>
+              </button>`;
+            }
+            gridEl.innerHTML = gridHtml;
+          }
+      
+          // --- SHOW SCHEDULED ITEMS IN THE EXPENSE LOG TOO ---
+          const expListEl = document.getElementById('finExpensesList');
+          if (expListEl) {
+            const combinedLog = [
+              ...(data.expenses || []).map(e => ({
+                day: e.day,
+                amount: parseFloat(e.amount) || 0,
+                label: e.note || 'Daily spend',
+                tag: '🛍️',
+                paid: true,
+                delId: e.id
+              })),
+              ...unified.filter(u => u.dueDay).map(u => ({
+                day: u.dueDay,
+                amount: u.amount,
+                label: u.name,
+                tag: u.paid ? u.badge.split(' ')[0] : '📅',
+                paid: u.paid,
+                delId: null
+              }))
+            ].sort((a, b) => b.day - a.day);
+      
+            expListEl.innerHTML = combinedLog.length
+              ? combinedLog.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl text-xs ${item.paid ? 'bg-secondary/40' : 'border border-dashed border-ink'}">
+                  <span><strong>Day ${item.day}</strong> · ${item.tag} €${item.amount.toFixed(2)} — ${item.label} ${item.paid ? '' : '<span class="text-primary font-medium">(Upcoming)</span>'}</span>
+                  ${item.delId ? `<button type="button" onclick="deleteDailyExpense('${item.delId}')" class="text-muted hover:text-red-500">✕</button>` : ''}
+                </div>`).join('')
+              : '<p class="text-xs text-muted italic">No expenses logged yet this month.</p>';
+          }
+        };
+      
+        window.addEventListener('load', () => {
+          if (state.ui?.page === 'finance') window.renderFinancePage();
+        });
+      })();
+    </script>
   </body>
 </html>
