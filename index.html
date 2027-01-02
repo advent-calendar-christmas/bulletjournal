@@ -10334,5 +10334,126 @@
         window.addEventListener('load', applyGouacheDefault);
       })();
     </script>
+    <script>
+      /* =========================================================
+         AQ. API KEY HEADER SUPPORT + CLEAR ERROR MESSAGES
+         ========================================================= */
+      (function upgradeForAQKeys() {
+        async function callGeminiWithHeader(model, payload, apiKey) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = data?.error?.message || `HTTP ${res.status}`;
+            throw new Error(msg);
+          }
+          return data;
+        }
+      
+        function getKeyOrPrompt() {
+          let key = typeof window.getGeminiApiKey === 'function' ? window.getGeminiApiKey() : '';
+          if (!key && typeof window.promptGeminiApiKey === 'function') key = window.promptGeminiApiKey();
+          return (key || '').trim();
+        }
+      
+        // 1. Solo Photo Describer (uses x-goog-api-key + gemini-3.5-flash-lite)
+        window.extractSinglePersonLook = async function(e, who) {
+          const input = e.target;
+          const file = input.files && input.files[0];
+          if (!file) return;
+      
+          const apiKey = getKeyOrPrompt();
+          if (!apiKey) { input.value = ''; return; }
+      
+          const isMe = who === 'me';
+          const btnEl = document.getElementById(isMe ? 'bfPhotoBtnMe' : 'bfPhotoBtnHim');
+          const lblEl = document.getElementById(isMe ? 'bfPhotoLabelMe' : 'bfPhotoLabelHim');
+          const statusEl = document.getElementById('bfPhotoStatusMsg');
+      
+          if (btnEl) btnEl.classList.add('opacity-60', 'pointer-events-none');
+          if (lblEl) lblEl.textContent = '⏳ Reading photo...';
+          if (statusEl) statusEl.textContent = `✨ Describing ${isMe ? 'your' : 'his'} look...`;
+      
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+            const resized = typeof compressDataUrl === 'function'
+              ? await compressDataUrl(dataUrl, 768, 0.8)
+              : dataUrl;
+            const base64Data = resized.split(',')[1];
+            const mimeType = (resized.match(/^data:([^;]+);/) || [])[1] || 'image/jpeg';
+            input.value = '';
+      
+            const json = await callGeminiWithHeader('gemini-3.5-flash-lite', {
+              contents: [{
+                parts: [
+                  {
+                    text: 'Describe the single person in this photo as a short, warm visual character description ' +
+                          '(hair color/length/texture, skin tone, eye color, glasses, facial hair if any, general style — no names). ' +
+                          'Return ONLY a single plain-text phrase under 18 words, no quotes or markdown.'
+                  },
+                  { inlineData: { mimeType, data: base64Data } }
+                ]
+              }]
+            }, apiKey);
+      
+            const desc = (json?.candidates?.[0]?.content?.parts?.[0]?.text || '')
+              .replace(/^["'`]+|["'`]+$/g, '')
+              .trim();
+            if (!desc) throw new Error('Empty description returned');
+      
+            if (!state.bfCartoonProfile) state.bfCartoonProfile = {};
+            state.bfCartoonProfile[who] = desc;
+            const inp = document.getElementById(isMe ? 'bfLookMeInput' : 'bfLookHimInput');
+            if (inp) inp.value = desc;
+      
+            saveState();
+            renderBoyfriendPage();
+            if (statusEl) statusEl.textContent = `✓ ${isMe ? 'Your' : 'His'} look saved & photo deleted!`;
+            showToast(`${isMe ? 'Your' : 'His'} look saved & photo deleted ✨`);
+          } catch (err) {
+            console.error('Solo photo describe error:', err);
+            if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+            showToast('Error: ' + err.message.slice(0, 75));
+          } finally {
+            input.value = '';
+            if (btnEl) btnEl.classList.remove('opacity-60', 'pointer-events-none');
+          }
+        };
+      
+        // 2. Patch fetchGeminiWithBackoff so Daily Painting & Mural also use x-goog-api-key header
+        window.fetchGeminiWithBackoff = async function(url, payload) {
+          const u = new URL(url);
+          const key = u.searchParams.get('key') || getKeyOrPrompt();
+          u.searchParams.delete('key');
+          const res = await fetch(u.toString(), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = data?.error?.message || `HTTP ${res.status}`;
+            showToast('API Error: ' + msg.slice(0, 80));
+            throw new Error(msg);
+          }
+          return data;
+        };
+      })();
+    </script>
   </body>
 </html>
