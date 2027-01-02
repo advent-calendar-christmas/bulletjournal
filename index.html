@@ -1996,10 +1996,10 @@
                 </div>
               </div>
   
-              <!-- Optional Cartoon Look & Style Customizer -->
+              <!-- Optional Cartoon Look & Style Customizer (One-Time Photo Auto-Describe) -->
               <div class="p-4 rounded-2xl border border-ink bg-secondary/25 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[11px] uppercase tracking-wider text-muted font-semibold">🎨 Our Cartoon Style &amp; Look (Optional)</span>
+                  <span class="text-[11px] uppercase tracking-wider text-muted font-semibold">🎨 Our Cartoon Style &amp; Look</span>
                   <select id="bfCartoonStyleSelect" onchange="updateBfCartoonProfile('style', this.value)" class="px-3 py-1 rounded-full border border-ink bg-transparent text-xs focus:outline-none cursor-pointer">
                     <option value="cozy Studio Ghibli inspired watercolor cartoon illustration">Cozy Watercolor Cartoon</option>
                     <option value="cute pastel chibi kawaii doodle illustration">Cute Pastel Chibi</option>
@@ -2007,9 +2007,33 @@
                     <option value="minimalist aesthetic soft-line editorial cartoon">Aesthetic Soft-Line</option>
                   </select>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  <input type="text" id="bfLookMeInput" oninput="updateBfCartoonProfile('me', this.value)" placeholder="How I look (e.g., long dark wavy hair, cozy sweater)" class="px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
-                  <input type="text" id="bfLookHimInput" oninput="updateBfCartoonProfile('him', this.value)" placeholder="How he looks (e.g., curly brown hair, glasses, hoodie)" class="px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+
+                <!-- Collapsed "Saved & Photo Discarded" State -->
+                <div id="bfLookSavedBar" class="hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/70 border border-ink text-xs">
+                  <span class="text-ink font-medium">✨ Couple look saved <span class="text-muted font-normal">(photo deleted)</span></span>
+                  <button type="button" onclick="toggleBfLookEditor(true)" class="text-primary font-medium hover:underline flex-shrink-0">Edit / New photo</button>
+                </div>
+
+                <!-- One-Time Photo Upload Area -->
+                <div id="bfLookSetupArea" class="space-y-2.5 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label id="bfPhotoUploadBtn" class="bg-primary px-4 py-2 rounded-full text-xs font-medium shadow-xs hover:opacity-90 transition cursor-pointer inline-flex items-center gap-1.5">
+                      <span>📸 Upload a Photo of Us Once</span>
+                      <input type="file" id="bfCouplePhotoInput" accept="image/*" onchange="extractCoupleLookFromPhoto(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="toggleBfManualLookInputs()" class="px-3 py-2 rounded-full border border-ink hover:bg-secondary text-[11px] text-muted transition">Type manually</button>
+                    <button type="button" onclick="promptGeminiApiKey()" class="px-2.5 py-2 rounded-full border border-ink hover:bg-secondary text-[11px] text-muted transition" title="Set Gemini API Key">🔑 API Key</button>
+                  </div>
+
+                  <p id="bfPhotoStatusMsg" class="text-[11px] text-muted">
+                    Upload one picture of you two — AI writes your descriptions and immediately deletes the photo.
+                  </p>
+
+                  <!-- Hidden manual/preview inputs (only shown if you click Edit or Type manually) -->
+                  <div id="bfManualLookInputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <input type="text" id="bfLookMeInput" oninput="updateBfCartoonProfile('me', this.value)" placeholder="How I look (auto-filled from photo)" class="px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+                    <input type="text" id="bfLookHimInput" oninput="updateBfCartoonProfile('him', this.value)" placeholder="How he looks (auto-filled from photo)" class="px-3 py-2 rounded-xl border border-ink bg-transparent focus:outline-none">
+                  </div>
                 </div>
               </div>
   
@@ -3184,10 +3208,10 @@
           },
           vetContact: {
             clinic: "Clinique Vétérinaire de l'Arsenal",
-            phone: '01 47 51 31 58 ou 01 47 51 14 50',
+            phone: '01 47 51 31 58',
             address: '23 Rue du Plateau, 92500 Rueil-Malmaison',
-            email: 'cvmv92@gmail.com ou vetoarsenal92@gmail.com',
-            hours: 'Lundi–Samedi 8AM–8PM; Dimanche 9AM–12PM (🚨RDV)',
+            email: 'cvmv92@gmail.com',
+            hours: 'Lun–Sam 8h–20h; Dim 9h–12h (🚨RDV)',
             website: 'https://www.vetoarsenal.com',
             prendrerdv: 'https://www.planningveto.com/rendez-vous-veto-clinique-bouvresse-frey-234841'
           },
@@ -3296,7 +3320,7 @@
           },
           pumpky: {
             idCard: { ...DEFAULT_STATE.pumpky.idCard, ...(parsed.pumpky?.idCard || {}) },
-            vetContact: { ...DEFAULT_STATE.pumpky.vetContact, ...(parsed.pumpky?.vetContact || {}) },
+            vetContact: Object.fromEntries(Object.keys(DEFAULT_STATE.pumpky.vetContact).map(k => [k, (parsed.pumpky?.vetContact?.[k] || '').trim() || DEFAULT_STATE.pumpky.vetContact[k]])),
             vetAppts: Array.isArray(parsed.pumpky?.vetAppts) ? parsed.pumpky.vetAppts : [],
             expenses: Array.isArray(parsed.pumpky?.expenses) ? parsed.pumpky.expenses : []
           },
@@ -9718,6 +9742,167 @@
         window.addEventListener('load', () => {
           if (state.ui?.page === 'finance') window.renderFinancePage();
         });
+      })();
+    </script>
+    <script>
+      /* =========================================================
+         ONE-TIME COUPLE PHOTO -> AUTO DESCRIPTION (PHOTO DISCARDED)
+         ========================================================= */
+      (function initCouplePhotoDescriber() {
+        const GEMINI_KEY_STORAGE = 'yasmina_gemini_api_key_v1';
+      
+        window.getGeminiApiKey = function() {
+          return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        };
+      
+        window.promptGeminiApiKey = function() {
+          const current = window.getGeminiApiKey();
+          const entered = prompt(
+            'Paste your free Gemini API Key from aistudio.google.com/apikey\n(Saved privately in your browser & synced via your private Gist):',
+            current
+          );
+          if (entered === null) return current;
+          const clean = entered.trim();
+          if (clean) {
+            localStorage.setItem(GEMINI_KEY_STORAGE, clean);
+            showToast('Gemini API Key saved 🔑');
+          } else {
+            localStorage.removeItem(GEMINI_KEY_STORAGE);
+            showToast('API Key cleared');
+          }
+          return clean;
+        };
+      
+        window.toggleBfLookEditor = function(show) {
+          const savedBar = document.getElementById('bfLookSavedBar');
+          const setupArea = document.getElementById('bfLookSetupArea');
+          const manualBox = document.getElementById('bfManualLookInputs');
+          if (savedBar) savedBar.classList.toggle('hidden', show);
+          if (setupArea) setupArea.classList.toggle('hidden', !show);
+          if (manualBox && show) manualBox.classList.remove('hidden');
+        };
+      
+        window.toggleBfManualLookInputs = function() {
+          document.getElementById('bfManualLookInputs')?.classList.toggle('hidden');
+        };
+      
+        function syncBfLookUI() {
+          const prof = state.bfCartoonProfile || {};
+          const hasLook = !!((prof.me || '').trim() || (prof.him || '').trim());
+          const savedBar = document.getElementById('bfLookSavedBar');
+          const setupArea = document.getElementById('bfLookSetupArea');
+          if (!savedBar || !setupArea) return;
+      
+          if (hasLook) {
+            savedBar.classList.remove('hidden');
+            setupArea.classList.add('hidden');
+          } else {
+            savedBar.classList.add('hidden');
+            setupArea.classList.remove('hidden');
+          }
+        }
+      
+        window.extractCoupleLookFromPhoto = async function(e) {
+          const input = e.target;
+          const file = input.files && input.files[0];
+          if (!file) return;
+      
+          let apiKey = window.getGeminiApiKey();
+          if (!apiKey) {
+            apiKey = window.promptGeminiApiKey();
+            if (!apiKey) {
+              input.value = '';
+              return;
+            }
+          }
+      
+          const statusEl = document.getElementById('bfPhotoStatusMsg');
+          const btnEl = document.getElementById('bfPhotoUploadBtn');
+          const origBtnHtml = btnEl ? btnEl.innerHTML : '';
+      
+          if (btnEl) btnEl.classList.add('opacity-60', 'pointer-events-none');
+          if (statusEl) statusEl.textContent = '✨ Reading your look from the photo...';
+      
+          try {
+            // Read & resize in memory ONLY (never saved to localStorage)
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+      
+            const resized = typeof compressDataUrl === 'function'
+              ? await compressDataUrl(dataUrl, 768, 0.8)
+              : dataUrl;
+      
+            const base64Data = resized.split(',')[1];
+            const mimeType = (resized.match(/^data:([^;]+);/) || [])[1] || 'image/jpeg';
+      
+            // Clear the file input immediately so the photo is gone from the DOM
+            input.value = '';
+      
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const promptText =
+              'Look at this couple photo and write two short, warm cartoon-character visual descriptions ' +
+              '(hair color/length/texture, skin tone, eye color, glasses, facial hair, general vibe/style — no names). ' +
+              'Return ONLY valid JSON with two keys: {"me": "description of the woman/girl", "him": "description of the man/boy"}. ' +
+              'Keep each description under 18 words.';
+      
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: promptText },
+                    { inlineData: { mimeType, data: base64Data } }
+                  ]
+                }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            });
+      
+            if (!res.ok) throw new Error('Gemini API error ' + res.status);
+            const json = await res.json();
+            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+      
+            if (!state.bfCartoonProfile) state.bfCartoonProfile = {};
+            if (parsed.me) state.bfCartoonProfile.me = parsed.me.trim();
+            if (parsed.him) state.bfCartoonProfile.him = parsed.him.trim();
+      
+            const meInp = document.getElementById('bfLookMeInput');
+            const himInp = document.getElementById('bfLookHimInput');
+            if (meInp) meInp.value = state.bfCartoonProfile.me || '';
+            if (himInp) himInp.value = state.bfCartoonProfile.him || '';
+      
+            saveState();
+            syncBfLookUI();
+            showToast('Look saved & photo deleted ✨');
+          } catch (err) {
+            console.error('Couple photo describe error:', err);
+            if (statusEl) {
+              statusEl.textContent = 'Could not read photo — check your 🔑 API Key or try again.';
+            }
+            showToast('Could not analyze photo — check your API Key');
+          } finally {
+            input.value = '';
+            if (btnEl) {
+              btnEl.classList.remove('opacity-60', 'pointer-events-none');
+              btnEl.innerHTML = origBtnHtml;
+            }
+          }
+        };
+      
+        // Keep the collapsed/expanded state synced whenever Boyfriend page renders
+        const origRenderBf = window.renderBoyfriendPage;
+        window.renderBoyfriendPage = function() {
+          if (typeof origRenderBf === 'function') origRenderBf();
+          syncBfLookUI();
+        };
+      
+        window.addEventListener('load', syncBfLookUI);
       })();
     </script>
   </body>
